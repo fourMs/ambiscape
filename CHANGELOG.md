@@ -17,6 +17,7 @@ been carrying feature work throughout a pre-1.0 life.
 ## [Unreleased]
 
 ### Added
+- `analysis.period_ratios`: whether a set of periods nests the way beat, bar and phrase do; every pair is matched to the nearest ratio built from 2 and 3, with the chance rate of the same test on random ratios. A test pins down that `dominant_cycles` reports one period per band, so it cannot feed this alone (2026-11-26).
 - `ambiscape run SESSION`, `ambiscape init SESSION` and `ambiscape.runner`: the whole chain on one session folder, driven by its `session.json`, in seven stages (`analyze`, `birdnet`, `speechgate`, `iso`, `tags`, `post`, `report`), each pass in its own process so tensorflow and torch do not meet. The post stage writes `energy.json`, `tag_groups.json`, `tag_timeline.png`, `split.json`, `supply.json`, `tables.json` and listening clips; the report stage fills `REPORT.template.md` into `REPORT.md` (2026-10-04).
 - `enf.supply_signature` and `ambiscape supply`: power-supply pickup against hum in the air, from the direction ratio of each mains line in X, Y and Z against W relative to its surround; `enf.line_bearing` for the bearing of a steady line (2026-10-04).
 - `ml.tag_session`, `ml.tag_groups`, `ml.TAG_GROUPS`: frame-wise tags over every take with a per-take cache, pooled into groups on the session clock; `figures.tag_timeline` (2026-10-04).

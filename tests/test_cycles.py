@@ -126,3 +126,49 @@ def test_a_room_with_only_its_rhythm_has_no_anomalies():
                                max_period_s=6 * 3600)
     assert r["period_s"] is not None
     assert r["anomalies"] == []
+
+
+# --- period ratios: do a room's periods nest, the way beat, bar and phrase do? ---------------
+
+def test_period_ratios_flags_nested_periods():
+    """Twenty, forty and a hundred and twenty minutes nest at 2:1, 3:1 and 6:1."""
+    out = analysis.period_ratios([1200.0, 2400.0, 7230.0])
+    assert out["n_pairs"] == 3
+    assert out["n_commensurate"] == 3
+    near = sorted(p["nearest"] for p in out["pairs"])
+    assert near == ["2", "3", "6"]
+
+
+def test_period_ratios_leaves_an_irrational_ratio_alone():
+    """A ratio of the square root of two sits between 4:3 and 3:2 and is neither."""
+    out = analysis.period_ratios([1000.0, 1000.0 * 2 ** 0.5])
+    assert out["n_commensurate"] == 0
+    assert out["pairs"][0]["nearest"] in ("4/3", "3/2")
+
+
+def test_period_ratios_reports_its_own_chance_rate():
+    """With a tolerance, some random ratios pass by luck; the rate grows with the tolerance."""
+    lo = analysis.period_ratios([1.0, 2.0], tol=0.01)["chance_per_pair"]
+    hi = analysis.period_ratios([1.0, 2.0], tol=0.05)["chance_per_pair"]
+    assert 0.0 < lo < hi < 1.0
+
+
+def test_period_ratios_beyond_the_range_is_not_commensurate():
+    """A day against a minute is 1440:1, outside the range the test looks at."""
+    out = analysis.period_ratios([60.0, 86400.0], max_ratio=64.0)
+    assert out["pairs"][0]["nearest"] is None
+    assert out["n_commensurate"] == 0
+
+
+def test_dominant_cycles_reports_one_period_per_band():
+    """Two machines in the same band come back as one period, nested or not.
+
+    This is why a ratio check must not be fed from dominant_cycles alone. It keeps one period per
+    band, and its harmonic rule drops peaks near a low whole multiple of a shorter one, so two
+    machines at twenty and forty minutes, or at twenty and fifty-six and a half, both give a
+    single period: the pairs a ratio check looks for cannot reach it.
+    """
+    for second in (2400.0, 3390.0):
+        db, dt = _levels(48, cycles=((1200.0, 12.0, 0.3), (second, 12.0, 0.4)), seed=3)
+        found = analysis.dominant_cycles(db, dt, min_period_s=300, max_period_s=6 * 3600, top=5)
+        assert len(found) == 1

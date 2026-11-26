@@ -297,6 +297,32 @@ the period holds.
     `has_sub_daily_cycle`. A diurnal rhythm with nothing underneath it is an
     recorder breathing, not a home.
 
+### Do the periods nest?
+
+Metre needs periods in small whole-number ratios, so that one cycle fits a whole number of times
+inside the next. `period_ratios` asks that of any set of periods: every pair is matched to the
+nearest ratio built from 2 and 3 (2, 3, 4, 6, 8, 9, 12, 16 and on, and 3/2, 4/3, 8/3 and 9/4
+below 4), and called commensurate when it is within a tolerance of it.
+
+```python
+analysis.period_ratios([1440, 32400, 86400])
+# pairs: 22.5 (nearest 24, off by 6.7 %), 60 (nearest 64, off by 6.7 %), 2.667 (8/3, exact)
+# chance_per_pair: 0.28
+```
+
+Read `n_commensurate / n_pairs` against `chance_per_pair`, the share of random ratios that pass
+the same test. Nestable ratios crowd together as they grow, so at the default 3 % tolerance
+about a quarter of random pairs between 1 and 64 pass by luck.
+
+!!! warning "Separate the sources before asking"
+
+    Do not feed this from `dominant_cycles` alone. It keeps one period per band, and drops peaks
+    near a low whole multiple of a shorter one as harmonics, so two machines in the same band
+    reach it as one period, whatever their ratio. A single level series cannot tell one
+    machine's harmonics from two machines in a whole-number ratio either. Take the periods from
+    sources that are already separate: each machine's on/off cycle from `resolve`, a band-limited
+    level, a direction, or a timetable.
+
 ### Anomaly is the complement of rhythm
 
 An outlier detector run on a kitchen flags the fridge thirty times a day. It

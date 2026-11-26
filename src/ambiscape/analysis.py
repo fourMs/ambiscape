@@ -907,6 +907,88 @@ MOTION_RISE = 0.25
 AUDIO_RISE = 0.75
 
 
+def _nestable_ratios(primes=(2, 3), max_den: int = 4, max_ratio: float = 64.0,
+                     max_fraction: float = 4.0) -> dict:
+    """The ratios at or above 1 that metre can nest.
+
+    Whole numbers built from ``primes`` up to ``max_ratio`` (2, 3, 4, 6, 8, 9, 12, 16 ...), and
+    fractions n/d with d up to ``max_den``, both built from ``primes``, below ``max_fraction``
+    (3/2, 4/3, 8/3, 9/4): the hemiola kind belongs to neighbouring levels, not distant ones.
+    """
+    def smooth(k):
+        for p in primes:
+            while k % p == 0:
+                k //= p
+        return k == 1
+    out = {}
+    for d in range(1, max_den + 1):
+        if not smooth(d):
+            continue
+        top = max_ratio if d == 1 else min(max_ratio, max_fraction)
+        for n in range(d, int(top * d) + 1):
+            if smooth(n) and np.gcd(n, d) == 1:
+                out[n / d] = f"{n}" if d == 1 else f"{n}/{d}"
+    return dict(sorted(out.items()))
+
+
+def period_ratios(periods_s, primes=(2, 3), max_den: int = 4, max_ratio: float = 64.0,
+                  max_fraction: float = 4.0, tol: float = 0.03) -> dict:
+    """Whether a set of periods nests, the way beat, bar and phrase do.
+
+    Metre needs periods in small whole-number ratios, so that one cycle fits a whole number of
+    times inside the next. This takes periods from any source (machine on/off cycles, peaks of
+    :func:`cycle_spectrum`, a schedule) and, for every pair, finds the nearest ratio built from
+    ``primes``: a whole number up to ``max_ratio`` (2, 3, 4, 6, 8, 9, 12, 16 ...) or, below
+    ``max_fraction``, a fraction over a denominator up to ``max_den`` (3/2, 4/3, 8/3) --- and
+    calls the pair commensurate when the ratio lies within ``tol`` of it, on a log scale. Pairs
+    further apart than ``max_ratio`` are not compared with anything (``nearest`` is ``None``).
+
+    With a tolerance, some ratios pass by chance, and more of them the wider the range, because
+    nestable ratios crowd together as they grow. ``chance_per_pair`` is the share of log-uniform
+    ratios between 1 and ``max_ratio`` that would pass, which is the rate to compare
+    ``n_commensurate / n_pairs`` against.
+
+    Do not feed this from :func:`dominant_cycles` alone. It keeps one period per band, and its
+    harmonic rule drops any peak near a low whole multiple of a shorter accepted period, so two
+    machines in the same band reach it as one period whatever their ratio. A level series by itself also cannot tell one machine's harmonics from two machines in a
+    whole-number ratio; separate the sources first (by state, band or direction).
+
+    Returns ``{"pairs": [...], "n_pairs", "n_commensurate", "chance_per_pair"}``; each pair
+    carries ``short_s``, ``long_s``, ``ratio``, ``nearest`` (a label such as ``"8/3"``),
+    ``deviation`` (relative) and ``commensurate``.
+    """
+    cand = _nestable_ratios(primes, max_den, max_ratio, max_fraction)
+    vals = np.array(list(cand.keys()))
+    labels = list(cand.values())
+    half = np.log1p(tol)
+    p = sorted(float(x) for x in periods_s if x and np.isfinite(x) and x > 0)
+    pairs = []
+    for i in range(len(p)):
+        for j in range(i + 1, len(p)):
+            r = p[j] / p[i]
+            rec = {"short_s": round(p[i], 3), "long_s": round(p[j], 3), "ratio": round(r, 4),
+                   "nearest": None, "deviation": None, "commensurate": False}
+            if r <= max_ratio * (1 + tol):
+                k = int(np.argmin(np.abs(np.log(r / vals))))
+                dev = abs(np.log(r / vals[k]))
+                rec.update(nearest=labels[k], deviation=round(float(np.expm1(dev)), 4),
+                           commensurate=bool(dev <= half))
+            pairs.append(rec)
+    # Chance: the share of [0, ln max_ratio] covered by the union of the tolerance intervals.
+    top = np.log(max_ratio)
+    iv = sorted((max(0.0, np.log(v) - half), min(top, np.log(v) + half)) for v in vals)
+    covered, end = 0.0, 0.0
+    for a, b in iv:
+        if b <= end:
+            continue
+        covered += b - max(a, end)
+        end = b
+    chance = covered / top if max_ratio > 1 else 0.0
+    return {"pairs": pairs, "n_pairs": len(pairs),
+            "n_commensurate": sum(q["commensurate"] for q in pairs),
+            "chance_per_pair": round(float(chance), 4)}
+
+
 def series_onset(series, rise: float = ONSET_RISE):
     """First index where a series passes `rise` of its own floor-to-peak range.
 

@@ -21,6 +21,21 @@ ambiscape doavalidate STARSS23/foa_dev/dev-test-sony \
 # wrote .../analysis/doavalidate.json, .../analysis/doavalidate.png
 ```
 
+## What it finds on STARSS23
+
+Run on the four development folds of STARSS23 (about 140,000 single-source frames), the estimator's
+median absolute azimuth error is 20 to 23 degrees in every fold, with about half of the frames within
+20 degrees; a random direction would give 90. The bias is the recording team's: the Sony rooms sit
+about 10 to 12 degrees one way and the Tampere rooms 2 to 5 degrees the other, so read a bias of that
+size in your own recordings as a question about how the microphone was oriented before reading it
+as anything in the room.
+
+The error depends on the source. Steady sources are found well (a water tap, music, a domestic
+appliance: often 10 to 25 degrees). Impulsive and floor-borne ones are not: footsteps come out at 42
+to 121 degrees and clapping at 56 to 86 in the folds with more than a hundred frames of them, because
+a short event at the floor is dominated by its reflections. A pass-by or an azimuth rose built from
+footsteps is therefore a statement about the room's reflections as much as about the walker.
+
 ## The STARSS format
 
 Clips are 4-channel WAVs, 24 kHz, 16 bit — first-order ambisonics (ACN

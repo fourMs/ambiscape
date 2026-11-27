@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -949,6 +949,17 @@
   
     <nav class="md-nav" aria-label="The rhythm is the signal">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#do-the-periods-nest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do the periods nest?
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#anomaly-is-the-complement-of-rhythm" class="md-nav__link">
@@ -2227,6 +2238,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#do-the-periods-nest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do the periods nest?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#anomaly-is-the-complement-of-rhythm" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2644,6 +2666,27 @@ from the by-hour test, not from <code>dominant_cycles</code>; see the caution ab
 <code>has_sub_daily_cycle</code>. A diurnal rhythm with nothing underneath it is an
 recorder breathing, not a home.</p>
 </div>
+<h3 id="do-the-periods-nest">Do the periods nest?</h3>
+<p>Metre needs periods in small whole-number ratios, so that one cycle fits a whole number of times
+inside the next. <code>period_ratios</code> asks that of any set of periods: every pair is matched to the
+nearest ratio built from 2 and 3 (2, 3, 4, 6, 8, 9, 12, 16 and on, and 3/2, 4/3, 8/3 and 9/4
+below 4), and called commensurate when it is within a tolerance of it.</p>
+<div class="highlight"><pre><span></span><code><span class="n">analysis</span><span class="o">.</span><span class="n">period_ratios</span><span class="p">([</span><span class="mi">1440</span><span class="p">,</span> <span class="mi">32400</span><span class="p">,</span> <span class="mi">86400</span><span class="p">])</span>
+<span class="c1"># pairs: 22.5 (nearest 24, off by 6.7 %), 60 (nearest 64, off by 6.7 %), 2.667 (8/3, exact)</span>
+<span class="c1"># chance_per_pair: 0.28</span>
+</code></pre></div>
+<p>Read <code>n_commensurate / n_pairs</code> against <code>chance_per_pair</code>, the share of random ratios that pass
+the same test. Nestable ratios crowd together as they grow, so at the default 3 % tolerance
+about a quarter of random pairs between 1 and 64 pass by luck.</p>
+<div class="admonition warning">
+<p class="admonition-title">Separate the sources before asking</p>
+<p>Do not feed this from <code>dominant_cycles</code> alone. It keeps one period per band, and drops peaks
+near a low whole multiple of a shorter one as harmonics, so two machines in the same band
+reach it as one period, whatever their ratio. A single level series cannot tell one
+machine's harmonics from two machines in a whole-number ratio either. Take the periods from
+sources that are already separate: each machine's on/off cycle from <code>resolve</code>, a band-limited
+level, a direction, or a timetable.</p>
+</div>
 <h3 id="anomaly-is-the-complement-of-rhythm">Anomaly is the complement of rhythm</h3>
 <p>An outlier detector run on a kitchen flags the fridge thirty times a day. It
 is a good detector answering the wrong question: what makes the fridge normal
@@ -2815,7 +2858,7 @@ audio pass.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="September 3, 2026 20:17:37 UTC">September 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 19:21:15 UTC">November 26, 2026</span>
   </span>
 
     
@@ -2880,10 +2923,10 @@ audio pass.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

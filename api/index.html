@@ -2721,6 +2721,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ambiscape.analysis.release_candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release_candidates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.analysis.decay_from_releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decay_from_releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ambiscape.analysis.pick_segments" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7073,6 +7095,28 @@
     <span class="md-ellipsis">
       
         decay_from_transients
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.analysis.release_candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release_candidates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.analysis.decay_from_releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decay_from_releases
       
     </span>
   </a>
@@ -17232,6 +17276,1191 @@ the median. It is the honest number when no measured impulse response exists; me
 <div class="doc doc-object doc-function">
 
 
+<h2 id="ambiscape.analysis.release_candidates" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">release_candidates</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">detect_band</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">4000</span><span class="p">),</span> <span class="n">hold_s</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">plateau_db</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">min_drop_db</span><span class="o">=</span><span class="mf">25.0</span><span class="p">,</span> <span class="n">min_snr_db</span><span class="o">=</span><span class="mf">35.0</span><span class="p">,</span> <span class="n">reattack_db</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">max_decay_s</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">hop_s</span><span class="o">=</span><span class="mf">0.005</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Note releases followed by a free decay, for the interrupted-source method.</p>
+<p>A wind player's note is a sustained source that stops abruptly: the player stops the air,
+and the room decays on its own until the next note. That is the excitation of the ISO 3382
+interrupted-noise method, played rather than switched. A release counts here when the
+level in <code>detect_band</code> has held within <code>plateau_db</code> of its median for <code>hold_s</code>, at
+least <code>min_snr_db</code> above the running floor, then falls below the plateau and keeps
+falling by at least <code>min_drop_db</code> before the next re-attack (a rise of <code>reattack_db</code>
+over the running minimum) or the floor.</p>
+<p>The plateau condition is what separates a release from a diminuendo, and it is not a
+proof: a note faded out by the player at the rate of the room cannot be told from the
+room by level alone. The constants are set for wind and brass playing and for speech.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mono samples.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fs</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sample rate.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>detect_band</code>
+            </td>
+            <td>
+                  <code><span title="tuple">tuple</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Band (Hz) the release is detected in. Defaults to 250–4000 Hz.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(250, 4000)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hold_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sustained part needed before a release. Defaults to 0.15 s.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.15</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>plateau_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half-width of the sustained level. Defaults to 3 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>3.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_drop_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fall needed before the next sound. Defaults to 25 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>25.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_snr_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Plateau above the running floor. Defaults to 35 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>35.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reattack_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Rise over the running minimum that ends a decay. Defaults to 6 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>6.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_decay_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Longest decay followed. Defaults to 3 s.</p>
+              </div>
+            </td>
+            <td>
+                  <code>3.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hop_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Level frame. Defaults to 5 ms.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.005</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>list</code></td>            <td>
+                  <code><span title="list">list</span>[<span title="dict">dict</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One dict per release in time order: <code>t</code> (s, end of the plateau), <code>t_end</code></p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="list">list</span>[<span title="dict">dict</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(s, end of the free decay), <code>pre_db</code> and <code>floor_db</code> (dBFS), <code>range_db</code> (fall</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="list">list</span>[<span title="dict">dict</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>observed), <code>ended</code> ("reattack", "floor" or "max").</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/ambiscape/analysis.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1569</span>
+<span class="normal">1570</span>
+<span class="normal">1571</span>
+<span class="normal">1572</span>
+<span class="normal">1573</span>
+<span class="normal">1574</span>
+<span class="normal">1575</span>
+<span class="normal">1576</span>
+<span class="normal">1577</span>
+<span class="normal">1578</span>
+<span class="normal">1579</span>
+<span class="normal">1580</span>
+<span class="normal">1581</span>
+<span class="normal">1582</span>
+<span class="normal">1583</span>
+<span class="normal">1584</span>
+<span class="normal">1585</span>
+<span class="normal">1586</span>
+<span class="normal">1587</span>
+<span class="normal">1588</span>
+<span class="normal">1589</span>
+<span class="normal">1590</span>
+<span class="normal">1591</span>
+<span class="normal">1592</span>
+<span class="normal">1593</span>
+<span class="normal">1594</span>
+<span class="normal">1595</span>
+<span class="normal">1596</span>
+<span class="normal">1597</span>
+<span class="normal">1598</span>
+<span class="normal">1599</span>
+<span class="normal">1600</span>
+<span class="normal">1601</span>
+<span class="normal">1602</span>
+<span class="normal">1603</span>
+<span class="normal">1604</span>
+<span class="normal">1605</span>
+<span class="normal">1606</span>
+<span class="normal">1607</span>
+<span class="normal">1608</span>
+<span class="normal">1609</span>
+<span class="normal">1610</span>
+<span class="normal">1611</span>
+<span class="normal">1612</span>
+<span class="normal">1613</span>
+<span class="normal">1614</span>
+<span class="normal">1615</span>
+<span class="normal">1616</span>
+<span class="normal">1617</span>
+<span class="normal">1618</span>
+<span class="normal">1619</span>
+<span class="normal">1620</span>
+<span class="normal">1621</span>
+<span class="normal">1622</span>
+<span class="normal">1623</span>
+<span class="normal">1624</span>
+<span class="normal">1625</span>
+<span class="normal">1626</span>
+<span class="normal">1627</span>
+<span class="normal">1628</span>
+<span class="normal">1629</span>
+<span class="normal">1630</span>
+<span class="normal">1631</span>
+<span class="normal">1632</span>
+<span class="normal">1633</span>
+<span class="normal">1634</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">release_candidates</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">detect_band</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">4000</span><span class="p">),</span> <span class="n">hold_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.15</span><span class="p">,</span>
+                       <span class="n">plateau_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">min_drop_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">25.0</span><span class="p">,</span>
+                       <span class="n">min_snr_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">35.0</span><span class="p">,</span> <span class="n">reattack_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span>
+                       <span class="n">max_decay_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">hop_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.005</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Note releases followed by a free decay, for the interrupted-source method.</span>
+
+<span class="sd">    A wind player's note is a sustained source that stops abruptly: the player stops the air,</span>
+<span class="sd">    and the room decays on its own until the next note. That is the excitation of the ISO 3382</span>
+<span class="sd">    interrupted-noise method, played rather than switched. A release counts here when the</span>
+<span class="sd">    level in ``detect_band`` has held within ``plateau_db`` of its median for ``hold_s``, at</span>
+<span class="sd">    least ``min_snr_db`` above the running floor, then falls below the plateau and keeps</span>
+<span class="sd">    falling by at least ``min_drop_db`` before the next re-attack (a rise of ``reattack_db``</span>
+<span class="sd">    over the running minimum) or the floor.</span>
+
+<span class="sd">    The plateau condition is what separates a release from a diminuendo, and it is not a</span>
+<span class="sd">    proof: a note faded out by the player at the rate of the room cannot be told from the</span>
+<span class="sd">    room by level alone. The constants are set for wind and brass playing and for speech.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        x: Mono samples.</span>
+<span class="sd">        fs (int): Sample rate.</span>
+<span class="sd">        detect_band (tuple): Band (Hz) the release is detected in. Defaults to 250–4000 Hz.</span>
+<span class="sd">        hold_s (float): Sustained part needed before a release. Defaults to 0.15 s.</span>
+<span class="sd">        plateau_db (float): Half-width of the sustained level. Defaults to 3 dB.</span>
+<span class="sd">        min_drop_db (float): Fall needed before the next sound. Defaults to 25 dB.</span>
+<span class="sd">        min_snr_db (float): Plateau above the running floor. Defaults to 35 dB.</span>
+<span class="sd">        reattack_db (float): Rise over the running minimum that ends a decay. Defaults to 6 dB.</span>
+<span class="sd">        max_decay_s (float): Longest decay followed. Defaults to 3 s.</span>
+<span class="sd">        hop_s (float): Level frame. Defaults to 5 ms.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        list: One dict per release in time order: ``t`` (s, end of the plateau), ``t_end``</span>
+<span class="sd">        (s, end of the free decay), ``pre_db`` and ``floor_db`` (dBFS), ``range_db`` (fall</span>
+<span class="sd">        observed), ``ended`` ("reattack", "floor" or "max").</span>
+<span class="sd">    """</span>
+    <span class="n">hop</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">hop_s</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)))</span>
+    <span class="n">dt</span> <span class="o">=</span> <span class="n">hop</span> <span class="o">/</span> <span class="n">fs</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">hold_s</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)</span> <span class="o">+</span> <span class="n">hop</span> <span class="o">*</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">_smooth_db</span><span class="p">(</span><span class="n">_reverse_band_power</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">detect_band</span><span class="p">,</span> <span class="n">hop</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">0.01</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))))</span>
+    <span class="n">F</span> <span class="o">=</span> <span class="n">_running_floor_db</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">hold_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">h</span> <span class="o">+</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">win</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">stride_tricks</span><span class="o">.</span><span class="n">sliding_window_view</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">h</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># win[k] = L[k:k+h]</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">))</span>                                      <span class="c1"># frame right after window</span>
+    <span class="n">med</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">win</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="n">win</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">win</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="p">((</span><span class="n">span</span> <span class="o">&lt;=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">plateau_db</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">med</span> <span class="o">-</span> <span class="n">plateau_db</span><span class="p">)</span>
+          <span class="o">&amp;</span> <span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="n">idx</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">med</span> <span class="o">-</span> <span class="n">plateau_db</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">med</span> <span class="o">-</span> <span class="n">F</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">min_snr_db</span><span class="p">))</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">busy</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">max_n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">max_decay_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">ok</span><span class="p">):</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">idx</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">busy</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">end</span><span class="p">,</span> <span class="n">why</span><span class="p">,</span> <span class="n">low</span> <span class="o">=</span> <span class="n">_follow_decay</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">reattack_db</span><span class="p">,</span> <span class="n">max_n</span><span class="p">)</span>
+        <span class="n">rng_db</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">med</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span>
+        <span class="n">busy</span> <span class="o">=</span> <span class="n">end</span>
+        <span class="k">if</span> <span class="n">rng_db</span> <span class="o">&lt;</span> <span class="n">min_drop_db</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"t"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"t_end"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">end</span> <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+                    <span class="s2">"pre_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">med</span><span class="p">[</span><span class="n">k</span><span class="p">]),</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"floor_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="mi">1</span><span class="p">),</span>
+                    <span class="s2">"range_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">rng_db</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"ended"</span><span class="p">:</span> <span class="n">why</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="ambiscape.analysis.decay_from_releases" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">decay_from_releases</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="n">RELEASE_BANDS</span><span class="p">,</span> <span class="n">releases</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fit_db</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">45.0</span><span class="p">),</span> <span class="n">span_db</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">min_span_db</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">min_t60_s</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">sys_factor</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">hold_s</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">smooth_s</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">hop_s</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">min_drop_db</span><span class="o">=</span><span class="mf">25.0</span><span class="p">,</span> <span class="n">min_snr_db</span><span class="o">=</span><span class="mf">35.0</span><span class="p">,</span> <span class="n">plateau_db</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">reattack_db</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">detect_band</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">4000</span><span class="p">),</span> <span class="n">max_decay_s</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">min_releases</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_boot</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reverberation per octave band from the releases of sustained notes.</p>
+<p>The interrupted-source method of ISO 3382 with the musician as the source. Each release
+found by :func:<code>release_candidates</code> (or each time in <code>releases</code>) is followed in every
+band, normalised to the band's own sustained level, and the steepest straight
+<code>span_db</code> of its fall (20 dB, a T20) between <code>fit_db[0]</code> and <code>fit_db[1]</code> is fitted
+and extrapolated to 60 dB. The steepest part is taken, not the first, because a player
+often tapers a note before stopping it, and a taper can only make the fall slower than
+the room, never faster.</p>
+<p>A release is refused, and counted under <code>refused</code>, when the band was not itself
+sustained or fell through every range in a straight line too seldom (<code>shape</code>: a bent
+decay, from breath noise, a second source or a taper that never stopped), when the floor
+leaves less than <code>min_span_db</code> of range 10 dB above it (<code>range</code>), when the next note
+comes before 20 dB of decay (<code>gap</code>), or when the fall is faster than the analysis can
+resolve (<code>resolution</code>). Bands are filtered in reversed time, so the filter's ringing
+falls before the release rather than into the decay; the chain's own decay, <code>T_sys</code>,
+is measured on noise switched off into silence, and a decay shorter than <code>sys_factor</code>
+× <code>T_sys</code> or <code>min_t60_s</code> is a dry release, not a room. A band with fewer than
+<code>min_releases</code> accepted decays reports nothing.</p>
+<p>What comes back per band is the median of the accepted decays with a bootstrap 90 %
+interval and the interquartile range. <code>drop_30ms_db</code>, how far the level falls in the
+first 30 ms, grows with the direct-to-reverberant ratio at the microphone. In the lowest
+bands of a brass instrument the air column's own ring-down adds to the room's;
+<code>T60_p10</code>, the shortest tenth of the accepted decays, bounds source and chain together
+from above. On a synthetic note train in a room of known T60 the median comes within
+10 % in every octave band from 125 Hz to 8 kHz.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mono samples (average the channels of a stereo file first).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fs</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sample rate.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bands</code>
+            </td>
+            <td>
+                  <code><span title="tuple">tuple</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Octave bands as (lo, hi) pairs. Defaults to 125–8000 Hz.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="ambiscape.analysis.RELEASE_BANDS">RELEASE_BANDS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>releases</code>
+            </td>
+            <td>
+                  <code><span title="list">list</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Release times in seconds to use instead of detecting them, for
+example to read the same releases on two devices. Each is followed to its
+re-attack.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fit_db</code>
+            </td>
+            <td>
+                  <code><span title="tuple">tuple</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Levels, relative to the sustained level, between which the fitted range may
+lie. Defaults to −5 to −45 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(-5.0, -45.0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>span_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width of the fitted range. Defaults to 20 dB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>20.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_span_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Narrowest range accepted when the floor raises the bottom.</p>
+              </div>
+            </td>
+            <td>
+                  <code>15.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_t60_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Shortest decay accepted. Defaults to 0.1 s.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sys_factor</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Shortest decay accepted as a multiple of <code>T_sys</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>2.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hold_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.15</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>plateau_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>3.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_drop_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>25.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_snr_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>35.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reattack_db</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>6.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>detect_band</code>
+            </td>
+            <td>
+                  <code><span title="tuple">tuple</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(250, 4000)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_decay_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed to :func:<code>release_candidates</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>3.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>smooth_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Envelope smoothing. Defaults to 10 ms.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.01</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hop_s</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Envelope frame. Defaults to 1 ms.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.001</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_releases</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fewest decays a band needs before it reports anything.</p>
+              </div>
+            </td>
+            <td>
+                  <code>5</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_boot</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bootstrap resamples for the interval of the median.</p>
+              </div>
+            </td>
+            <td>
+                  <code>500</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>dict</code></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>releases</code> (as from :func:<code>release_candidates</code>), <code>n_releases</code>,</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>estimates</code> (per release and band: <code>t</code>, <code>band</code>, <code>T60</code>, <code>start_db</code>,</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>fit_db</code>, <code>t_start</code>, <code>dr_db</code>, <code>drop_30ms_db</code>), <code>refused</code> (per band, counts</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>by reason, with <code>too_few</code> when fewer than <code>min_releases</code> were accepted), <code>bands</code></p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(per band: <code>n</code>, <code>T60_median</code>, <code>T60_ci90</code>, <code>T60_iqr</code>, <code>T60_p10</code>,</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>drop_30ms_db</code>, <code>dr_db</code>, <code>T_sys</code>) and <code>T60_mid</code> (median over the 500–1000</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>and 1000–2000 Hz decays). NaN and zero counts, never a boundary value, where nothing</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>qualifies.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/ambiscape/analysis.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1738</span>
+<span class="normal">1739</span>
+<span class="normal">1740</span>
+<span class="normal">1741</span>
+<span class="normal">1742</span>
+<span class="normal">1743</span>
+<span class="normal">1744</span>
+<span class="normal">1745</span>
+<span class="normal">1746</span>
+<span class="normal">1747</span>
+<span class="normal">1748</span>
+<span class="normal">1749</span>
+<span class="normal">1750</span>
+<span class="normal">1751</span>
+<span class="normal">1752</span>
+<span class="normal">1753</span>
+<span class="normal">1754</span>
+<span class="normal">1755</span>
+<span class="normal">1756</span>
+<span class="normal">1757</span>
+<span class="normal">1758</span>
+<span class="normal">1759</span>
+<span class="normal">1760</span>
+<span class="normal">1761</span>
+<span class="normal">1762</span>
+<span class="normal">1763</span>
+<span class="normal">1764</span>
+<span class="normal">1765</span>
+<span class="normal">1766</span>
+<span class="normal">1767</span>
+<span class="normal">1768</span>
+<span class="normal">1769</span>
+<span class="normal">1770</span>
+<span class="normal">1771</span>
+<span class="normal">1772</span>
+<span class="normal">1773</span>
+<span class="normal">1774</span>
+<span class="normal">1775</span>
+<span class="normal">1776</span>
+<span class="normal">1777</span>
+<span class="normal">1778</span>
+<span class="normal">1779</span>
+<span class="normal">1780</span>
+<span class="normal">1781</span>
+<span class="normal">1782</span>
+<span class="normal">1783</span>
+<span class="normal">1784</span>
+<span class="normal">1785</span>
+<span class="normal">1786</span>
+<span class="normal">1787</span>
+<span class="normal">1788</span>
+<span class="normal">1789</span>
+<span class="normal">1790</span>
+<span class="normal">1791</span>
+<span class="normal">1792</span>
+<span class="normal">1793</span>
+<span class="normal">1794</span>
+<span class="normal">1795</span>
+<span class="normal">1796</span>
+<span class="normal">1797</span>
+<span class="normal">1798</span>
+<span class="normal">1799</span>
+<span class="normal">1800</span>
+<span class="normal">1801</span>
+<span class="normal">1802</span>
+<span class="normal">1803</span>
+<span class="normal">1804</span>
+<span class="normal">1805</span>
+<span class="normal">1806</span>
+<span class="normal">1807</span>
+<span class="normal">1808</span>
+<span class="normal">1809</span>
+<span class="normal">1810</span>
+<span class="normal">1811</span>
+<span class="normal">1812</span>
+<span class="normal">1813</span>
+<span class="normal">1814</span>
+<span class="normal">1815</span>
+<span class="normal">1816</span>
+<span class="normal">1817</span>
+<span class="normal">1818</span>
+<span class="normal">1819</span>
+<span class="normal">1820</span>
+<span class="normal">1821</span>
+<span class="normal">1822</span>
+<span class="normal">1823</span>
+<span class="normal">1824</span>
+<span class="normal">1825</span>
+<span class="normal">1826</span>
+<span class="normal">1827</span>
+<span class="normal">1828</span>
+<span class="normal">1829</span>
+<span class="normal">1830</span>
+<span class="normal">1831</span>
+<span class="normal">1832</span>
+<span class="normal">1833</span>
+<span class="normal">1834</span>
+<span class="normal">1835</span>
+<span class="normal">1836</span>
+<span class="normal">1837</span>
+<span class="normal">1838</span>
+<span class="normal">1839</span>
+<span class="normal">1840</span>
+<span class="normal">1841</span>
+<span class="normal">1842</span>
+<span class="normal">1843</span>
+<span class="normal">1844</span>
+<span class="normal">1845</span>
+<span class="normal">1846</span>
+<span class="normal">1847</span>
+<span class="normal">1848</span>
+<span class="normal">1849</span>
+<span class="normal">1850</span>
+<span class="normal">1851</span>
+<span class="normal">1852</span>
+<span class="normal">1853</span>
+<span class="normal">1854</span>
+<span class="normal">1855</span>
+<span class="normal">1856</span>
+<span class="normal">1857</span>
+<span class="normal">1858</span>
+<span class="normal">1859</span>
+<span class="normal">1860</span>
+<span class="normal">1861</span>
+<span class="normal">1862</span>
+<span class="normal">1863</span>
+<span class="normal">1864</span>
+<span class="normal">1865</span>
+<span class="normal">1866</span>
+<span class="normal">1867</span>
+<span class="normal">1868</span>
+<span class="normal">1869</span>
+<span class="normal">1870</span>
+<span class="normal">1871</span>
+<span class="normal">1872</span>
+<span class="normal">1873</span>
+<span class="normal">1874</span>
+<span class="normal">1875</span>
+<span class="normal">1876</span>
+<span class="normal">1877</span>
+<span class="normal">1878</span>
+<span class="normal">1879</span>
+<span class="normal">1880</span>
+<span class="normal">1881</span>
+<span class="normal">1882</span>
+<span class="normal">1883</span>
+<span class="normal">1884</span>
+<span class="normal">1885</span>
+<span class="normal">1886</span>
+<span class="normal">1887</span>
+<span class="normal">1888</span>
+<span class="normal">1889</span>
+<span class="normal">1890</span>
+<span class="normal">1891</span>
+<span class="normal">1892</span>
+<span class="normal">1893</span>
+<span class="normal">1894</span>
+<span class="normal">1895</span>
+<span class="normal">1896</span>
+<span class="normal">1897</span>
+<span class="normal">1898</span>
+<span class="normal">1899</span>
+<span class="normal">1900</span>
+<span class="normal">1901</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">decay_from_releases</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">fs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bands</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="n">RELEASE_BANDS</span><span class="p">,</span> <span class="n">releases</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                        <span class="n">fit_db</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">45.0</span><span class="p">),</span> <span class="n">span_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
+                        <span class="n">min_span_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">15.0</span><span class="p">,</span> <span class="n">min_t60_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+                        <span class="n">sys_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">hold_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">smooth_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
+                        <span class="n">hop_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span> <span class="n">min_drop_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">25.0</span><span class="p">,</span>
+                        <span class="n">min_snr_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">35.0</span><span class="p">,</span> <span class="n">plateau_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
+                        <span class="n">reattack_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span> <span class="n">detect_band</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">4000</span><span class="p">),</span>
+                        <span class="n">max_decay_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">min_releases</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
+                        <span class="n">n_boot</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Reverberation per octave band from the releases of sustained notes.</span>
+
+<span class="sd">    The interrupted-source method of ISO 3382 with the musician as the source. Each release</span>
+<span class="sd">    found by :func:`release_candidates` (or each time in ``releases``) is followed in every</span>
+<span class="sd">    band, normalised to the band's own sustained level, and the steepest straight</span>
+<span class="sd">    ``span_db`` of its fall (20 dB, a T20) between ``fit_db[0]`` and ``fit_db[1]`` is fitted</span>
+<span class="sd">    and extrapolated to 60 dB. The steepest part is taken, not the first, because a player</span>
+<span class="sd">    often tapers a note before stopping it, and a taper can only make the fall slower than</span>
+<span class="sd">    the room, never faster.</span>
+
+<span class="sd">    A release is refused, and counted under ``refused``, when the band was not itself</span>
+<span class="sd">    sustained or fell through every range in a straight line too seldom (``shape``: a bent</span>
+<span class="sd">    decay, from breath noise, a second source or a taper that never stopped), when the floor</span>
+<span class="sd">    leaves less than ``min_span_db`` of range 10 dB above it (``range``), when the next note</span>
+<span class="sd">    comes before 20 dB of decay (``gap``), or when the fall is faster than the analysis can</span>
+<span class="sd">    resolve (``resolution``). Bands are filtered in reversed time, so the filter's ringing</span>
+<span class="sd">    falls before the release rather than into the decay; the chain's own decay, ``T_sys``,</span>
+<span class="sd">    is measured on noise switched off into silence, and a decay shorter than ``sys_factor``</span>
+<span class="sd">    × ``T_sys`` or ``min_t60_s`` is a dry release, not a room. A band with fewer than</span>
+<span class="sd">    ``min_releases`` accepted decays reports nothing.</span>
+
+<span class="sd">    What comes back per band is the median of the accepted decays with a bootstrap 90 %</span>
+<span class="sd">    interval and the interquartile range. ``drop_30ms_db``, how far the level falls in the</span>
+<span class="sd">    first 30 ms, grows with the direct-to-reverberant ratio at the microphone. In the lowest</span>
+<span class="sd">    bands of a brass instrument the air column's own ring-down adds to the room's;</span>
+<span class="sd">    ``T60_p10``, the shortest tenth of the accepted decays, bounds source and chain together</span>
+<span class="sd">    from above. On a synthetic note train in a room of known T60 the median comes within</span>
+<span class="sd">    10 % in every octave band from 125 Hz to 8 kHz.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        x: Mono samples (average the channels of a stereo file first).</span>
+<span class="sd">        fs (int): Sample rate.</span>
+<span class="sd">        bands: Octave bands as (lo, hi) pairs. Defaults to 125–8000 Hz.</span>
+<span class="sd">        releases (list): Release times in seconds to use instead of detecting them, for</span>
+<span class="sd">            example to read the same releases on two devices. Each is followed to its</span>
+<span class="sd">            re-attack.</span>
+<span class="sd">        fit_db (tuple): Levels, relative to the sustained level, between which the fitted range may</span>
+<span class="sd">            lie. Defaults to −5 to −45 dB.</span>
+<span class="sd">        span_db (float): Width of the fitted range. Defaults to 20 dB.</span>
+<span class="sd">        min_span_db (float): Narrowest range accepted when the floor raises the bottom.</span>
+<span class="sd">        min_t60_s (float): Shortest decay accepted. Defaults to 0.1 s.</span>
+<span class="sd">        sys_factor (float): Shortest decay accepted as a multiple of ``T_sys``.</span>
+<span class="sd">        hold_s (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        plateau_db (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        min_drop_db (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        min_snr_db (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        reattack_db (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        detect_band (tuple): Passed to :func:`release_candidates`.</span>
+<span class="sd">        max_decay_s (float): Passed to :func:`release_candidates`.</span>
+<span class="sd">        smooth_s (float): Envelope smoothing. Defaults to 10 ms.</span>
+<span class="sd">        hop_s (float): Envelope frame. Defaults to 1 ms.</span>
+<span class="sd">        min_releases (int): Fewest decays a band needs before it reports anything.</span>
+<span class="sd">        n_boot (int): Bootstrap resamples for the interval of the median.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        dict: ``releases`` (as from :func:`release_candidates`), ``n_releases``,</span>
+<span class="sd">        ``estimates`` (per release and band: ``t``, ``band``, ``T60``, ``start_db``,</span>
+<span class="sd">        ``fit_db``, ``t_start``, ``dr_db``, ``drop_30ms_db``), ``refused`` (per band, counts</span>
+<span class="sd">        by reason, with ``too_few`` when fewer than ``min_releases`` were accepted), ``bands``</span>
+<span class="sd">        (per band: ``n``, ``T60_median``, ``T60_ci90``, ``T60_iqr``, ``T60_p10``,</span>
+<span class="sd">        ``drop_30ms_db``, ``dr_db``, ``T_sys``) and ``T60_mid`` (median over the 500–1000</span>
+<span class="sd">        and 1000–2000 Hz decays). NaN and zero counts, never a boundary value, where nothing</span>
+<span class="sd">        qualifies.</span>
+<span class="sd">    """</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"decay_from_releases wants mono samples; average the channels first"</span><span class="p">)</span>
+    <span class="n">det</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">detect_band</span><span class="o">=</span><span class="n">detect_band</span><span class="p">,</span> <span class="n">hold_s</span><span class="o">=</span><span class="n">hold_s</span><span class="p">,</span> <span class="n">plateau_db</span><span class="o">=</span><span class="n">plateau_db</span><span class="p">,</span>
+               <span class="n">min_drop_db</span><span class="o">=</span><span class="n">min_drop_db</span><span class="p">,</span> <span class="n">min_snr_db</span><span class="o">=</span><span class="n">min_snr_db</span><span class="p">,</span> <span class="n">reattack_db</span><span class="o">=</span><span class="n">reattack_db</span><span class="p">,</span>
+               <span class="n">max_decay_s</span><span class="o">=</span><span class="n">max_decay_s</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">releases</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">rel</span> <span class="o">=</span> <span class="n">release_candidates</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="o">**</span><span class="n">det</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">hop5</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">0.005</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)))</span>
+        <span class="n">dt5</span> <span class="o">=</span> <span class="n">hop5</span> <span class="o">/</span> <span class="n">fs</span>
+        <span class="n">Lb</span> <span class="o">=</span> <span class="p">(</span><span class="n">_smooth_db</span><span class="p">(</span><span class="n">_reverse_band_power</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">detect_band</span><span class="p">,</span> <span class="n">hop5</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+              <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">hop5</span> <span class="o">*</span> <span class="mi">10</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([]))</span>
+        <span class="n">Fb</span> <span class="o">=</span> <span class="n">_running_floor_db</span><span class="p">(</span><span class="n">Lb</span><span class="p">,</span> <span class="n">dt5</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">Lb</span><span class="p">)</span> <span class="k">else</span> <span class="n">Lb</span>
+        <span class="n">rel</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">releases</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">t</span> <span class="o">/</span> <span class="n">dt5</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">Lb</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">end</span><span class="p">,</span> <span class="n">why</span><span class="p">,</span> <span class="n">low</span> <span class="o">=</span> <span class="n">_follow_decay</span><span class="p">(</span><span class="n">Lb</span><span class="p">,</span> <span class="n">Fb</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">reattack_db</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">max_decay_s</span> <span class="o">/</span> <span class="n">dt5</span><span class="p">)))</span>
+            <span class="n">pre</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">Lb</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">hold_s</span> <span class="o">/</span> <span class="n">dt5</span><span class="p">)):</span><span class="n">i</span><span class="p">]))</span>
+            <span class="n">rel</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"t"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="s2">"t_end"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">end</span> <span class="o">*</span> <span class="n">dt5</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"pre_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pre</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+                        <span class="s2">"floor_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">Fb</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"range_db"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pre</span> <span class="o">-</span> <span class="n">low</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+                        <span class="s2">"ended"</span><span class="p">:</span> <span class="n">why</span><span class="p">})</span>
+    <span class="n">hop</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">hop_s</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)))</span>
+    <span class="n">dt</span> <span class="o">=</span> <span class="n">hop</span> <span class="o">/</span> <span class="n">fs</span>
+    <span class="n">sm</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">smooth_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">)))</span>
+    <span class="n">hold_n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">hold_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"releases"</span><span class="p">:</span> <span class="n">rel</span><span class="p">,</span> <span class="s2">"n_releases"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rel</span><span class="p">),</span> <span class="s2">"estimates"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"refused"</span><span class="p">:</span> <span class="p">{},</span>
+                 <span class="s2">"bands"</span><span class="p">:</span> <span class="p">{}}</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">mids</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">bands</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">hi</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">t_sys</span> <span class="o">=</span> <span class="n">_system_t60</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">hop</span><span class="p">,</span> <span class="n">sm</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">25.0</span><span class="p">))</span> <span class="k">if</span> <span class="n">hi</span> <span class="o">&lt;</span> <span class="n">fs</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="n">floor_t60</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">min_t60_s</span><span class="p">,</span> <span class="n">sys_factor</span> <span class="o">*</span> <span class="n">t_sys</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">t_sys</span><span class="p">)</span> <span class="k">else</span> <span class="n">min_t60_s</span><span class="p">)</span>
+        <span class="n">refused</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"range"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"resolution"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"too_few"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+        <span class="n">recs</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="n">rel</span> <span class="ow">and</span> <span class="n">hi</span> <span class="o">&lt;</span> <span class="n">fs</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">P</span> <span class="o">=</span> <span class="n">_reverse_band_power</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">hop</span><span class="p">)</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">_smooth_db</span><span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">sm</span><span class="p">)</span>
+            <span class="n">Ls</span> <span class="o">=</span> <span class="n">_smooth_db</span><span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">sm</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">0.05</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))))</span>
+            <span class="k">del</span> <span class="n">P</span>
+            <span class="n">F</span> <span class="o">=</span> <span class="n">_running_floor_db</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+            <span class="n">guard</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">((</span><span class="mf">0.02</span> <span class="o">+</span> <span class="mf">3.0</span> <span class="o">/</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rel</span><span class="p">:</span>
+                <span class="n">i0</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"t"</span><span class="p">]</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"ended"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"reattack"</span><span class="p">:</span>
+                    <span class="n">i_end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">]</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span> <span class="o">-</span> <span class="n">guard</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">i_end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">),</span> <span class="n">i0</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">max_decay_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">)))</span>
+                <span class="k">if</span> <span class="n">i0</span> <span class="o">&lt;=</span> <span class="n">hold_n</span> <span class="ow">or</span> <span class="n">i_end</span> <span class="o">&lt;=</span> <span class="n">i0</span><span class="p">:</span>
+                    <span class="n">refused</span><span class="p">[</span><span class="s2">"gap"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="k">continue</span>
+                <span class="n">rec</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">_band_decay</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">Ls</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i_end</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">hold_n</span><span class="p">,</span> <span class="n">fit_db</span><span class="p">,</span> <span class="n">span_db</span><span class="p">,</span>
+                                       <span class="n">min_span_db</span><span class="p">,</span> <span class="n">reattack_db</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">refused</span><span class="p">[</span><span class="n">why</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="k">continue</span>
+                <span class="k">if</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"T60"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">floor_t60</span><span class="p">:</span>
+                    <span class="n">refused</span><span class="p">[</span><span class="s2">"resolution"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="k">continue</span>
+                <span class="n">rec</span><span class="p">[</span><span class="s2">"t"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"t"</span><span class="p">]</span>
+                <span class="n">recs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+            <span class="k">del</span> <span class="n">L</span><span class="p">,</span> <span class="n">Ls</span><span class="p">,</span> <span class="n">F</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">recs</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">min_releases</span><span class="p">:</span>
+            <span class="n">refused</span><span class="p">[</span><span class="s2">"too_few"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">recs</span><span class="p">)</span>
+            <span class="n">recs</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s2">"T60"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">])</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">recs</span><span class="p">),</span> <span class="s2">"T_sys"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">t_sys</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">t_sys</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+             <span class="s2">"T60_median"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">v</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+             <span class="s2">"T60_ci90"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span>
+             <span class="s2">"T60_iqr"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">25</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+             <span class="s2">"T60_p10"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+             <span class="s2">"drop_30ms_db"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s2">"drop_30ms_db"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">]))</span> <span class="k">if</span> <span class="n">recs</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+             <span class="s2">"dr_db"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s2">"dr_db"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">]))</span> <span class="k">if</span> <span class="n">recs</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">}</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n_boot</span><span class="p">:</span>
+            <span class="n">bs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="n">n_boot</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">))),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">b</span><span class="p">[</span><span class="s2">"T60_ci90"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">bs</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">bs</span><span class="p">,</span> <span class="mi">95</span><span class="p">))]</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s2">"estimates"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"t"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"t"</span><span class="p">],</span> <span class="s2">"band"</span><span class="p">:</span> <span class="n">key</span><span class="p">,</span> <span class="s2">"T60"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"T60"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span>
+                                     <span class="s2">"start_db"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"start_db"</span><span class="p">],</span> <span class="s2">"fit_db"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"fit_db"</span><span class="p">],</span>
+                                     <span class="s2">"t_start"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"t_start"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"dr_db"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"dr_db"</span><span class="p">],</span>
+                                     <span class="s2">"drop_30ms_db"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"drop_30ms_db"</span><span class="p">]})</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"bands"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"refused"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">refused</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"500-1000"</span><span class="p">,</span> <span class="s2">"1000-2000"</span><span class="p">):</span>
+            <span class="n">mids</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"T60_mid"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">mids</span><span class="p">))</span> <span class="k">if</span> <span class="n">mids</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"n_mid"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h2 id="ambiscape.analysis.pick_segments" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">pick_segments</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seg_s</span><span class="o">=</span><span class="mf">600.0</span><span class="p">)</span></code>
 
@@ -17252,42 +18481,42 @@ several identical "representative" segments.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/analysis.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1504</span>
-<span class="normal">1505</span>
-<span class="normal">1506</span>
-<span class="normal">1507</span>
-<span class="normal">1508</span>
-<span class="normal">1509</span>
-<span class="normal">1510</span>
-<span class="normal">1511</span>
-<span class="normal">1512</span>
-<span class="normal">1513</span>
-<span class="normal">1514</span>
-<span class="normal">1515</span>
-<span class="normal">1516</span>
-<span class="normal">1517</span>
-<span class="normal">1518</span>
-<span class="normal">1519</span>
-<span class="normal">1520</span>
-<span class="normal">1521</span>
-<span class="normal">1522</span>
-<span class="normal">1523</span>
-<span class="normal">1524</span>
-<span class="normal">1525</span>
-<span class="normal">1526</span>
-<span class="normal">1527</span>
-<span class="normal">1528</span>
-<span class="normal">1529</span>
-<span class="normal">1530</span>
-<span class="normal">1531</span>
-<span class="normal">1532</span>
-<span class="normal">1533</span>
-<span class="normal">1534</span>
-<span class="normal">1535</span>
-<span class="normal">1536</span>
-<span class="normal">1537</span>
-<span class="normal">1538</span>
-<span class="normal">1539</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pick_segments</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seg_s</span><span class="o">=</span><span class="mf">600.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1904</span>
+<span class="normal">1905</span>
+<span class="normal">1906</span>
+<span class="normal">1907</span>
+<span class="normal">1908</span>
+<span class="normal">1909</span>
+<span class="normal">1910</span>
+<span class="normal">1911</span>
+<span class="normal">1912</span>
+<span class="normal">1913</span>
+<span class="normal">1914</span>
+<span class="normal">1915</span>
+<span class="normal">1916</span>
+<span class="normal">1917</span>
+<span class="normal">1918</span>
+<span class="normal">1919</span>
+<span class="normal">1920</span>
+<span class="normal">1921</span>
+<span class="normal">1922</span>
+<span class="normal">1923</span>
+<span class="normal">1924</span>
+<span class="normal">1925</span>
+<span class="normal">1926</span>
+<span class="normal">1927</span>
+<span class="normal">1928</span>
+<span class="normal">1929</span>
+<span class="normal">1930</span>
+<span class="normal">1931</span>
+<span class="normal">1932</span>
+<span class="normal">1933</span>
+<span class="normal">1934</span>
+<span class="normal">1935</span>
+<span class="normal">1936</span>
+<span class="normal">1937</span>
+<span class="normal">1938</span>
+<span class="normal">1939</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pick_segments</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seg_s</span><span class="o">=</span><span class="mf">600.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Suggest representative windows: quietest, most active, median-typical,</span>
 <span class="sd">    and (if present) the strongest state transition.</span>
 
@@ -17351,31 +18580,31 @@ and the times of the five loudest frames (session seconds).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/analysis.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1542</span>
-<span class="normal">1543</span>
-<span class="normal">1544</span>
-<span class="normal">1545</span>
-<span class="normal">1546</span>
-<span class="normal">1547</span>
-<span class="normal">1548</span>
-<span class="normal">1549</span>
-<span class="normal">1550</span>
-<span class="normal">1551</span>
-<span class="normal">1552</span>
-<span class="normal">1553</span>
-<span class="normal">1554</span>
-<span class="normal">1555</span>
-<span class="normal">1556</span>
-<span class="normal">1557</span>
-<span class="normal">1558</span>
-<span class="normal">1559</span>
-<span class="normal">1560</span>
-<span class="normal">1561</span>
-<span class="normal">1562</span>
-<span class="normal">1563</span>
-<span class="normal">1564</span>
-<span class="normal">1565</span>
-<span class="normal">1566</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">energy_concentration</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">handling_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">trim_pct</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1942</span>
+<span class="normal">1943</span>
+<span class="normal">1944</span>
+<span class="normal">1945</span>
+<span class="normal">1946</span>
+<span class="normal">1947</span>
+<span class="normal">1948</span>
+<span class="normal">1949</span>
+<span class="normal">1950</span>
+<span class="normal">1951</span>
+<span class="normal">1952</span>
+<span class="normal">1953</span>
+<span class="normal">1954</span>
+<span class="normal">1955</span>
+<span class="normal">1956</span>
+<span class="normal">1957</span>
+<span class="normal">1958</span>
+<span class="normal">1959</span>
+<span class="normal">1960</span>
+<span class="normal">1961</span>
+<span class="normal">1962</span>
+<span class="normal">1963</span>
+<span class="normal">1964</span>
+<span class="normal">1965</span>
+<span class="normal">1966</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">energy_concentration</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">handling_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">trim_pct</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""How few frames carry an energy average.</span>
 
 <span class="sd">    LAeq is a mean of squared pressure, so in a quiet span a handful of loud</span>

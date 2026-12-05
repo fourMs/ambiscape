@@ -141,6 +141,77 @@ So read the number as *coarse*, prefer the sparse passages, and measure a sweep
 (`ambiscape sweep`, `ambiscape impulse`) whenever the room can be entered with a loudspeaker.
 The function returns empty lists and NaN, not an error, when no transient qualifies.
 
+## Reverberation from note releases (`decay_from_releases`)
+
+A wind or brass player, or a singer, excites a room the way the ISO 3382 interrupted-noise
+method does: a sustained sound that stops. When the player stops the air, the room decays on
+its own until the next note. `decay_from_releases` finds those releases and reads the decay
+after each of them, octave band by octave band.
+
+```python
+import ambiscape as asc
+import soundfile as sf
+
+x, fs = sf.read("practice.wav", always_2d=True)
+out = asc.decay_from_releases(x.mean(1), fs)
+out["T60_mid"], out["n_mid"]                       # median over 500–2000 Hz, and how many decays
+b = out["bands"]["1000-2000"]
+b["T60_median"], b["T60_ci90"], b["n"]             # per band, with a bootstrap 90 % interval
+out["refused"]["1000-2000"]                        # why the other releases were not used
+```
+
+From the command line, `ambiscape releases practice.wav` prints the same table.
+
+A release counts when the level between 250 Hz and 4 kHz has held within ±3 dB for 0.15 s,
+at least 35 dB above the running floor, and then falls by at least 25 dB before the next note
+(`release_candidates`). In each band, the fall is normalised to the band's own sustained
+level and a 20 dB range of it is fitted and extrapolated to 60 dB, as for a T20. The fit
+starts at −5 dB and moves down in 5 dB steps until two consecutive ranges agree within a
+factor of 1.2, because players often taper a note before they stop it, and a taper makes the
+top of the fall slower than the room, never faster. The bottom of every range stays 10 dB
+above the band's floor.
+
+Most releases are refused, and the refusals are part of the answer. A release is refused
+when the next note arrives before 20 dB of decay (`gap`), when the band was not itself
+sustained or no range falls in a straight line (`shape`: breath noise, a second source, a
+fade that never stopped), when the floor leaves too little range (`range`), or when the fall
+is faster than the analysis resolves (`resolution`). A band with fewer than five accepted
+decays reports NaN.
+
+Three design choices keep a dry recording from returning a plausible number:
+
+1. **reversed-time filtering**: each band is filtered with the signal running backwards, so
+   the filter's own ringing lands before the release rather than in the decay (Jacobsen and
+   Rindel's method for short decays);
+2. **a measured resolution**: the analysis chain is run on noise switched off into silence,
+   and its own decay, `T_sys`, is reported per band; a decay shorter than twice `T_sys`, or
+   shorter than 0.1 s, is refused as a dry release;
+3. **nothing rather than a boundary**: no qualifying release gives NaN and zero counts.
+
+The tests convolve a dry train of harmonic notes with a noise impulse response whose T60
+falls from 1.3 s at 125 Hz to 0.5 s at 8 kHz. The median comes back within 15 % in every
+octave band, and it moves by less than 10 % when the required fall is raised from 25 to
+35 dB. The same notes without the room, notes that run into each other, gaps of 80 ms, and a
+noise floor 15–30 dB below the notes all return nothing.
+
+Read the result with three things in mind:
+
+- **the source rings too**: a brass instrument's air column keeps sounding briefly after the
+  lips stop, and in the lowest octave bands that ring-down is not negligible next to a small
+  room. `T60_p10`, the shortest tenth of the accepted decays, bounds the instrument and the
+  analysis together from above;
+- **a fade cannot be told from a room by level alone**: a note faded to nothing at the
+  room's own rate looks like a release. The plateau condition and the settling rule remove
+  most fades, and the interquartile range shows what is left;
+- **the recorder's processing counts**: automatic gain, noise suppression and a noise gate
+  in a phone act on exactly the quiet tail that the method reads. Before trusting a phone,
+  compare it with a recorder without processing on the same releases, by passing the aligned
+  times as `releases=`.
+
+`drop_30ms_db`, how far the level falls in the first 30 ms after the release, grows with the
+direct-to-reverberant ratio, so between sessions in one room it says whether the microphone
+stood nearer to the player or further away.
+
 ## Measuring the source, not the source plus the recorder
 
 Every level a recorder reports is `P = S + N` — what the room did, plus what

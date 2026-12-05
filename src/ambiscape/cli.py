@@ -505,6 +505,17 @@ def main(argv=None):
                     help="sample rate (default 48000)")
     sw.add_argument("--amplitude", type=float, default=0.5,
                     help="peak amplitude; 0.5 = -6 dBFS headroom (default)")
+    rl = sub.add_parser("releases",
+                        help="reverberation per octave band from the releases "
+                             "of sustained notes (wind, brass, voice), without "
+                             "an impulse response")
+    rl.add_argument("recording", help="audio file; channels are averaged")
+    rl.add_argument("--min-drop", type=float, default=25.0, dest="min_drop",
+                    help="fall in dB a release needs before the next note "
+                         "(default 25)")
+    rl.add_argument("--json", default=None,
+                    help="write the full result, per-release decays "
+                         "included, to this JSON file")
     im = sub.add_parser("impulse",
                         help="deconvolve a recorded sweep to an impulse "
                              "response; octave-band T60/T20/T30, EDT, "
@@ -1467,6 +1478,26 @@ def main(argv=None):
         print(f"wrote {r['sweep']}, {r['inverse']} and {r['params']}\n"
               f"  play {Path(args.out).name} in the room, record it, then: "
               f"ambiscape impulse <recording.wav> --params {r['params']}")
+        return 0
+
+    if args.cmd == "releases":
+        import soundfile as sf
+        from .analysis import decay_from_releases
+        x, fs = sf.read(args.recording, dtype="float32", always_2d=True)
+        out = decay_from_releases(x.mean(1), fs, min_drop_db=args.min_drop)
+        print(f"  {out['n_releases']} releases with a free decay")
+        for key, b in out["bands"].items():
+            if b["n"]:
+                lo, hi = b["T60_ci90"]
+                print(f"  {key} Hz: T60 {b['T60_median']:.2f} s "
+                      f"(90% interval {lo:.2f}-{hi:.2f}, n {b['n']}), "
+                      f"shortest tenth {b['T60_p10']:.2f} s")
+            else:
+                why = ", ".join(f"{k} {v}" for k, v in out["refused"][key].items() if v)
+                print(f"  {key} Hz: no estimate ({why or 'no releases'})")
+        if args.json:
+            Path(args.json).write_text(json.dumps(out, indent=1, default=float))
+            print(f"wrote {args.json}")
         return 0
 
     if args.cmd == "impulse":

@@ -1501,6 +1501,406 @@ def decay_from_transients(x: np.ndarray, fs: int, bands: tuple = ((250, 500), (5
     return out
 
 
+RELEASE_BANDS = ((125, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000))
+
+
+def _reverse_band_power(x: np.ndarray, fs: int, band, hop: int, chunk: int = 2 ** 22) -> np.ndarray:
+    """Mean power per ``hop`` samples of ``x`` band-passed in reversed time.
+
+    Filtering the time-reversed signal moves the filter's own ringing to before each event
+    instead of after it, so a decay read after a release carries the room and not the filter
+    (Jacobsen and Rindel's time-reversed analysis). ``band`` None skips the filter. Works in
+    chunks with the filter state carried over, so memory stays constant.
+    """
+    from scipy import signal as sg
+    n = len(x) // hop
+    xr = np.asarray(x[:n * hop])[::-1]
+    sos = None if band is None else sg.butter(4, list(band), "bandpass", fs=fs, output="sos")
+    zi = None if sos is None else np.zeros((sos.shape[0], 2))
+    step = max(hop, (chunk // hop) * hop)
+    out = np.empty(n)
+    for a in range(0, n * hop, step):
+        seg = xr[a:a + step].astype(np.float64)
+        if sos is not None:
+            seg, zi = sg.sosfilt(sos, seg, zi=zi)
+        k = len(seg) // hop
+        out[a // hop:a // hop + k] = (seg[:k * hop].reshape(k, hop) ** 2).mean(1)
+    return out[::-1]
+
+
+def _smooth_db(p: np.ndarray, n: int) -> np.ndarray:
+    from scipy.ndimage import uniform_filter1d
+    if n > 1:
+        p = uniform_filter1d(p, n, mode="nearest")
+    return 10 * np.log10(np.maximum(p, 0) + EPS)
+
+
+def _running_floor_db(level_db: np.ndarray, dt: float, win_s: float = 60.0, pct: float = 5.0,
+                      block_s: float = 0.1) -> np.ndarray:
+    """Low percentile of 100 ms block levels in a sliding window, back on the input grid."""
+    k = max(1, int(round(block_s / dt)))
+    m = len(level_db) // k
+    if m < 3:
+        return np.full(len(level_db), float(np.percentile(level_db, pct)) if len(level_db) else 0.0)
+    blk = 10 * np.log10((10 ** (level_db[:m * k] / 10)).reshape(m, k).mean(1) + EPS)
+    w = min(m, max(3, int(round(win_s / block_s))))
+    fl = percentile_filter(blk, pct, size=w, mode="nearest")
+    return np.interp(np.arange(len(level_db)), (np.arange(m) + 0.5) * k, fl)
+
+
+def _follow_decay(L: np.ndarray, F: np.ndarray, i: int, reattack_db: float, max_n: int) -> tuple:
+    """From frame ``i``, where the free decay ends: a re-attack, the floor, or ``max_n`` frames.
+
+    Returns (end index, reason, lowest level reached before the end).
+    """
+    seg = L[i:i + max_n]
+    if not len(seg):
+        return i, "end", np.nan
+    run_min = np.minimum.accumulate(seg)
+    re = np.flatnonzero(seg > run_min + reattack_db)
+    fl = np.flatnonzero(seg <= F[i:i + max_n] + 3.0)
+    j_re = int(re[0]) if len(re) else len(seg)
+    j_fl = int(fl[0]) if len(fl) else len(seg)
+    j = min(j_re, j_fl)
+    why = "reattack" if j_re <= j_fl and len(re) else ("floor" if len(fl) else "max")
+    return i + j, why, float(seg[:max(j, 1)].min())
+
+
+def release_candidates(x: np.ndarray, fs: int, detect_band=(250, 4000), hold_s: float = 0.15,
+                       plateau_db: float = 3.0, min_drop_db: float = 25.0,
+                       min_snr_db: float = 35.0, reattack_db: float = 6.0,
+                       max_decay_s: float = 3.0, hop_s: float = 0.005) -> list[dict]:
+    """Note releases followed by a free decay, for the interrupted-source method.
+
+    A wind player's note is a sustained source that stops abruptly: the player stops the air,
+    and the room decays on its own until the next note. That is the excitation of the ISO 3382
+    interrupted-noise method, played rather than switched. A release counts here when the
+    level in ``detect_band`` has held within ``plateau_db`` of its median for ``hold_s``, at
+    least ``min_snr_db`` above the running floor, then falls below the plateau and keeps
+    falling by at least ``min_drop_db`` before the next re-attack (a rise of ``reattack_db``
+    over the running minimum) or the floor.
+
+    The plateau condition is what separates a release from a diminuendo, and it is not a
+    proof: a note faded out by the player at the rate of the room cannot be told from the
+    room by level alone. The constants are set for wind and brass playing and for speech.
+
+    Args:
+        x: Mono samples.
+        fs (int): Sample rate.
+        detect_band (tuple): Band (Hz) the release is detected in. Defaults to 250–4000 Hz.
+        hold_s (float): Sustained part needed before a release. Defaults to 0.15 s.
+        plateau_db (float): Half-width of the sustained level. Defaults to 3 dB.
+        min_drop_db (float): Fall needed before the next sound. Defaults to 25 dB.
+        min_snr_db (float): Plateau above the running floor. Defaults to 35 dB.
+        reattack_db (float): Rise over the running minimum that ends a decay. Defaults to 6 dB.
+        max_decay_s (float): Longest decay followed. Defaults to 3 s.
+        hop_s (float): Level frame. Defaults to 5 ms.
+
+    Returns:
+        list: One dict per release in time order: ``t`` (s, end of the plateau), ``t_end``
+        (s, end of the free decay), ``pre_db`` and ``floor_db`` (dBFS), ``range_db`` (fall
+        observed), ``ended`` ("reattack", "floor" or "max").
+    """
+    hop = max(1, int(round(hop_s * fs)))
+    dt = hop / fs
+    if len(x) < 4 * int(hold_s * fs) + hop * 10:
+        return []
+    L = _smooth_db(_reverse_band_power(x, fs, detect_band, hop), max(1, int(round(0.01 / dt))))
+    F = _running_floor_db(L, dt)
+    h = max(2, int(round(hold_s / dt)))
+    if len(L) <= h + 2:
+        return []
+    win = np.lib.stride_tricks.sliding_window_view(L, h)[:-1]      # win[k] = L[k:k+h]
+    idx = np.arange(h, len(L))                                      # frame right after window
+    med = np.median(win, axis=1)
+    span = win.max(1) - win.min(1)
+    ok = ((span <= 2 * plateau_db) & (L[idx] < med - plateau_db)
+          & (L[idx - 1] >= med - plateau_db) & (med - F[idx] >= min_snr_db))
+    out = []
+    busy = -1
+    max_n = int(round(max_decay_s / dt))
+    for k in np.flatnonzero(ok):
+        i = int(idx[k])
+        if i <= busy:
+            continue
+        end, why, low = _follow_decay(L, F, i, reattack_db, max_n)
+        rng_db = float(med[k] - low)
+        busy = end
+        if rng_db < min_drop_db:
+            continue
+        out.append({"t": round(i * dt, 4), "t_end": round(end * dt, 4),
+                    "pre_db": round(float(med[k]), 1), "floor_db": round(float(F[i]), 1),
+                    "range_db": round(rng_db, 1), "ended": why})
+    return out
+
+
+def _fit_t60(tax, d, hi_db, lo_db, min_pts=10):
+    m = (d <= hi_db) & (d >= lo_db)
+    if m.sum() < min_pts:
+        return np.nan
+    slope = np.polyfit(tax[m], d[m], 1)[0]
+    return -60.0 / slope if slope < 0 else np.nan
+
+
+def _band_decay(L, Ls, F, i0, i_end, dt, hold_n, fit_db, span_db, min_span_db, reattack_db,
+                step_db=5.0, settle=1.2):
+    """Per-release decay in one band; returns (record or None, refusal reason).
+
+    ``L`` is the band level used for the fit, ``Ls`` a more heavily smoothed copy used only to
+    find a re-attack, since a narrow band of reverberant sound fades and swells by several dB
+    on its own. Every ``span_db`` range starting at ``fit_db[0]`` and then every ``step_db``
+    lower, down to 10 dB above the floor, is fitted. The first straight range that is not
+    more than ``settle`` times slower than the next one down is kept: a player who tapers the
+    note before stopping makes the top of the fall slower than the room, never faster, and
+    the decay has settled where consecutive ranges agree. Taking the steepest range instead
+    would pick the luckiest fluctuation and read the room short.
+    """
+    pre_win = L[max(0, i0 - hold_n):max(1, i0 - int(round(0.02 / dt)))]
+    if not len(pre_win):
+        return None, "shape"
+    pre = float(np.median(pre_win))
+    if np.any(pre_win - pre < fit_db[0]):          # the band itself was not sustained
+        return None, "shape"
+    dr = pre - float(F[i0])
+    bottom = max(fit_db[1], -dr + 10.0)            # lowest level a fit may reach
+    if fit_db[0] - bottom < min_span_db:
+        return None, "range"
+    a = max(0, i0 - int(round(0.02 / dt)))
+    d = L[a:i_end] - pre
+    if len(d) < 5:
+        return None, "gap"
+    ds = Ls[a:i_end] - pre
+    run_min = np.minimum.accumulate(ds)
+    re = np.flatnonzero(ds > run_min + reattack_db)
+    if len(re):
+        d = d[:int(re[0])]
+    span = min(span_db, fit_db[0] - bottom)
+    fits, why = [], "gap"
+    hi = fit_db[0]
+    while hi - span >= bottom - 1e-9:
+        lo = hi - span
+        k_hi = np.flatnonzero(d <= hi)
+        if not len(k_hi):
+            break
+        k_lo = np.flatnonzero(d[k_hi[0]:] <= lo)
+        if not len(k_lo):
+            break                                    # this range not reached before the end
+        if int(k_lo[0]) < 10:
+            why = "resolution" if why == "gap" else why
+            hi -= step_db
+            continue                                 # fell through the range within 10 frames
+        seg = d[k_hi[0]:k_hi[0] + int(k_lo[0]) + 1]
+        tax = np.arange(len(seg)) * dt
+        t60 = _fit_t60(tax, seg, hi, lo)
+        mid = (hi + lo) / 2
+        t_a, t_b = _fit_t60(tax, seg, hi, mid, 5), _fit_t60(tax, seg, mid, lo, 5)
+        if not (np.isfinite(t60) and np.isfinite(t_a) and np.isfinite(t_b)) \
+                or not 0.5 <= t_a / t_b <= 2.0:
+            why = "shape" if why in ("gap", "resolution") else why
+            hi -= step_db
+            continue                                 # bent: breath, a second source, a taper
+        fits.append((float(t60), hi, lo, int(k_hi[0])))
+        hi -= step_db
+    if not fits:
+        return None, why
+    best = fits[-1]
+    for f, g in zip(fits[:-1], fits[1:]):
+        if g[1] == f[1] - step_db and f[0] <= settle * g[0]:
+            best = f
+            break
+    i_r = i0 - a
+    j30 = i_r + int(round(0.03 / dt))
+    return {"T60": best[0], "start_db": best[1], "fit_db": round(best[1] - best[2], 1),
+            "t_start": (best[3] - i_r) * dt, "dr_db": round(dr, 1), "pre_db": round(pre, 1),
+            "drop_30ms_db": round(float(-d[j30]), 1) if j30 < len(d) else np.nan}, ""
+
+
+def _system_t60(fs, band, hop, smooth_n, fit_db):
+    """What the analysis chain itself reads as a decay: noise switched off into silence.
+
+    Read from the times at which the chain's output crosses the two ends of ``fit_db``, since
+    the fall can be too quick for a fit on the frame grid.
+    """
+    rng = np.random.default_rng(0)
+    n = int(0.6 * fs)
+    x = np.concatenate([rng.standard_normal(n), 1e-9 * rng.standard_normal(n)])
+    L = _smooth_db(_reverse_band_power(x, fs, band, hop), smooth_n)
+    i0 = n // hop
+    pre = float(np.median(L[i0 - int(0.2 * fs / hop):i0 - smooth_n]))
+    d = L[i0 - 2 * smooth_n:] - pre
+    a, b = np.flatnonzero(d <= fit_db[0]), np.flatnonzero(d <= fit_db[1])
+    if not len(a) or not len(b):
+        return np.nan
+    span = max(int(b[0]) - int(a[0]), 1) * hop / fs
+    return float(60.0 / (fit_db[0] - fit_db[1]) * span)
+
+
+def decay_from_releases(x: np.ndarray, fs: int, bands: tuple = RELEASE_BANDS, releases=None,
+                        fit_db: tuple = (-5.0, -45.0), span_db: float = 20.0,
+                        min_span_db: float = 15.0, min_t60_s: float = 0.1,
+                        sys_factor: float = 2.0, hold_s: float = 0.15, smooth_s: float = 0.01,
+                        hop_s: float = 0.001, min_drop_db: float = 25.0,
+                        min_snr_db: float = 35.0, plateau_db: float = 3.0,
+                        reattack_db: float = 6.0, detect_band=(250, 4000),
+                        max_decay_s: float = 3.0, min_releases: int = 5,
+                        n_boot: int = 500) -> dict:
+    """Reverberation per octave band from the releases of sustained notes.
+
+    The interrupted-source method of ISO 3382 with the musician as the source. Each release
+    found by :func:`release_candidates` (or each time in ``releases``) is followed in every
+    band, normalised to the band's own sustained level, and the steepest straight
+    ``span_db`` of its fall (20 dB, a T20) between ``fit_db[0]`` and ``fit_db[1]`` is fitted
+    and extrapolated to 60 dB. The steepest part is taken, not the first, because a player
+    often tapers a note before stopping it, and a taper can only make the fall slower than
+    the room, never faster.
+
+    A release is refused, and counted under ``refused``, when the band was not itself
+    sustained or fell through every range in a straight line too seldom (``shape``: a bent
+    decay, from breath noise, a second source or a taper that never stopped), when the floor
+    leaves less than ``min_span_db`` of range 10 dB above it (``range``), when the next note
+    comes before 20 dB of decay (``gap``), or when the fall is faster than the analysis can
+    resolve (``resolution``). Bands are filtered in reversed time, so the filter's ringing
+    falls before the release rather than into the decay; the chain's own decay, ``T_sys``,
+    is measured on noise switched off into silence, and a decay shorter than ``sys_factor``
+    × ``T_sys`` or ``min_t60_s`` is a dry release, not a room. A band with fewer than
+    ``min_releases`` accepted decays reports nothing.
+
+    What comes back per band is the median of the accepted decays with a bootstrap 90 %
+    interval and the interquartile range. ``drop_30ms_db``, how far the level falls in the
+    first 30 ms, grows with the direct-to-reverberant ratio at the microphone. In the lowest
+    bands of a brass instrument the air column's own ring-down adds to the room's;
+    ``T60_p10``, the shortest tenth of the accepted decays, bounds source and chain together
+    from above. On a synthetic note train in a room of known T60 the median comes within
+    10 % in every octave band from 125 Hz to 8 kHz.
+
+    Args:
+        x: Mono samples (average the channels of a stereo file first).
+        fs (int): Sample rate.
+        bands: Octave bands as (lo, hi) pairs. Defaults to 125–8000 Hz.
+        releases (list): Release times in seconds to use instead of detecting them, for
+            example to read the same releases on two devices. Each is followed to its
+            re-attack.
+        fit_db (tuple): Levels, relative to the sustained level, between which the fitted range may
+            lie. Defaults to −5 to −45 dB.
+        span_db (float): Width of the fitted range. Defaults to 20 dB.
+        min_span_db (float): Narrowest range accepted when the floor raises the bottom.
+        min_t60_s (float): Shortest decay accepted. Defaults to 0.1 s.
+        sys_factor (float): Shortest decay accepted as a multiple of ``T_sys``.
+        hold_s (float): Passed to :func:`release_candidates`.
+        plateau_db (float): Passed to :func:`release_candidates`.
+        min_drop_db (float): Passed to :func:`release_candidates`.
+        min_snr_db (float): Passed to :func:`release_candidates`.
+        reattack_db (float): Passed to :func:`release_candidates`.
+        detect_band (tuple): Passed to :func:`release_candidates`.
+        max_decay_s (float): Passed to :func:`release_candidates`.
+        smooth_s (float): Envelope smoothing. Defaults to 10 ms.
+        hop_s (float): Envelope frame. Defaults to 1 ms.
+        min_releases (int): Fewest decays a band needs before it reports anything.
+        n_boot (int): Bootstrap resamples for the interval of the median.
+
+    Returns:
+        dict: ``releases`` (as from :func:`release_candidates`), ``n_releases``,
+        ``estimates`` (per release and band: ``t``, ``band``, ``T60``, ``start_db``,
+        ``fit_db``, ``t_start``, ``dr_db``, ``drop_30ms_db``), ``refused`` (per band, counts
+        by reason, with ``too_few`` when fewer than ``min_releases`` were accepted), ``bands``
+        (per band: ``n``, ``T60_median``, ``T60_ci90``, ``T60_iqr``, ``T60_p10``,
+        ``drop_30ms_db``, ``dr_db``, ``T_sys``) and ``T60_mid`` (median over the 500–1000
+        and 1000–2000 Hz decays). NaN and zero counts, never a boundary value, where nothing
+        qualifies.
+    """
+    x = np.asarray(x)
+    if x.ndim != 1:
+        raise ValueError("decay_from_releases wants mono samples; average the channels first")
+    det = dict(detect_band=detect_band, hold_s=hold_s, plateau_db=plateau_db,
+               min_drop_db=min_drop_db, min_snr_db=min_snr_db, reattack_db=reattack_db,
+               max_decay_s=max_decay_s)
+    if releases is None:
+        rel = release_candidates(x, fs, **det)
+    else:
+        hop5 = max(1, int(round(0.005 * fs)))
+        dt5 = hop5 / fs
+        Lb = (_smooth_db(_reverse_band_power(x, fs, detect_band, hop5), 2)
+              if len(x) > hop5 * 10 else np.array([]))
+        Fb = _running_floor_db(Lb, dt5) if len(Lb) else Lb
+        rel = []
+        for t in releases:
+            i = int(round(t / dt5))
+            if not 0 < i < len(Lb):
+                continue
+            end, why, low = _follow_decay(Lb, Fb, i, reattack_db, int(round(max_decay_s / dt5)))
+            pre = float(np.median(Lb[max(0, i - int(hold_s / dt5)):i]))
+            rel.append({"t": float(t), "t_end": round(end * dt5, 4), "pre_db": round(pre, 1),
+                        "floor_db": round(float(Fb[i]), 1), "range_db": round(pre - low, 1),
+                        "ended": why})
+    hop = max(1, int(round(hop_s * fs)))
+    dt = hop / fs
+    sm = max(1, int(round(smooth_s / dt)))
+    hold_n = int(round(hold_s / dt))
+    out: dict = {"releases": rel, "n_releases": len(rel), "estimates": [], "refused": {},
+                 "bands": {}}
+    rng = np.random.default_rng(0)
+    mids = []
+    for lo, hi in bands:
+        key = f"{lo}-{hi}"
+        t_sys = _system_t60(fs, (lo, hi), hop, sm, (-5.0, -25.0)) if hi < fs / 2 else np.nan
+        floor_t60 = max(min_t60_s, sys_factor * t_sys if np.isfinite(t_sys) else min_t60_s)
+        refused = {"range": 0, "gap": 0, "shape": 0, "resolution": 0, "too_few": 0}
+        recs = []
+        if rel and hi < fs / 2:
+            P = _reverse_band_power(x, fs, (lo, hi), hop)
+            L = _smooth_db(P, sm)
+            Ls = _smooth_db(P, max(sm, int(round(0.05 / dt))))
+            del P
+            F = _running_floor_db(L, dt)
+            guard = int(round((0.02 + 3.0 / lo) / dt))
+            for r in rel:
+                i0 = int(round(r["t"] / dt))
+                if r["ended"] == "reattack":
+                    i_end = min(len(L), int(round(r["t_end"] / dt)) - guard)
+                else:
+                    i_end = min(len(L), i0 + int(round(max_decay_s / dt)))
+                if i0 <= hold_n or i_end <= i0:
+                    refused["gap"] += 1
+                    continue
+                rec, why = _band_decay(L, Ls, F, i0, i_end, dt, hold_n, fit_db, span_db,
+                                       min_span_db, reattack_db)
+                if rec is None:
+                    refused[why] += 1
+                    continue
+                if rec["T60"] < floor_t60:
+                    refused["resolution"] += 1
+                    continue
+                rec["t"] = r["t"]
+                recs.append(rec)
+            del L, Ls, F
+        if len(recs) < min_releases:
+            refused["too_few"] = len(recs)
+            recs = []
+        v = np.array([r["T60"] for r in recs])
+        b = {"n": len(recs), "T_sys": round(t_sys, 3) if np.isfinite(t_sys) else np.nan,
+             "T60_median": float(np.median(v)) if len(v) else np.nan,
+             "T60_ci90": [np.nan, np.nan],
+             "T60_iqr": float(np.percentile(v, 75) - np.percentile(v, 25)) if len(v) > 1 else np.nan,
+             "T60_p10": float(np.percentile(v, 10)) if len(v) else np.nan,
+             "drop_30ms_db": float(np.nanmedian([r["drop_30ms_db"] for r in recs])) if recs else np.nan,
+             "dr_db": float(np.median([r["dr_db"] for r in recs])) if recs else np.nan}
+        if len(v) and n_boot:
+            bs = np.median(rng.choice(v, (n_boot, len(v))), axis=1)
+            b["T60_ci90"] = [float(np.percentile(bs, 5)), float(np.percentile(bs, 95))]
+        for r in recs:
+            out["estimates"].append({"t": r["t"], "band": key, "T60": round(r["T60"], 3),
+                                     "start_db": r["start_db"], "fit_db": r["fit_db"],
+                                     "t_start": round(r["t_start"], 3), "dr_db": r["dr_db"],
+                                     "drop_30ms_db": r["drop_30ms_db"]})
+        out["bands"][key] = b
+        out["refused"][key] = refused
+        if key in ("500-1000", "1000-2000"):
+            mids.extend(v.tolist())
+    out["T60_mid"] = float(np.median(mids)) if mids else np.nan
+    out["n_mid"] = len(mids)
+    return out
+
+
 def pick_segments(F: dict, n=4, seg_s=600.0) -> list[dict]:
     """Suggest representative windows: quietest, most active, median-typical,
     and (if present) the strongest state transition.

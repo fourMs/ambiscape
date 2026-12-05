@@ -16,6 +16,7 @@ from .io import (open_session, open_recording, open_clips, read_bext,
 from .features import extract_take, extract_session, load_features
 from .analysis import (summarize, detect_events, decay_time, decay_metrics,
                        decay_from_transients, transient_candidates,
+                       decay_from_releases, release_candidates,
                        intermittency_ratio, pick_segments)
 from . import (anthrophony, array, biophony, capture, catalog, compare, examples,
                ecology, enf, figures, geophony, impulse, longitudinal,
@@ -29,6 +30,7 @@ __all__ = [
     "extract_take", "extract_session", "load_features",
     "summarize", "detect_events", "decay_time", "decay_metrics",
     "decay_from_transients", "transient_candidates",
+    "decay_from_releases", "release_candidates",
     "intermittency_ratio", "pick_segments",
     "array", "biophony", "capture", "catalog", "compare", "ecology", "enf",
     "examples",

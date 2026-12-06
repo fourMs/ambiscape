@@ -1,10 +1,10 @@
 # Room acoustics, calibration, and ISO indicators
 
-This page covers what a field recording can say about the room it was made
-in: how long the room rings (the reverberation time T60, the time a sound
-takes to fall by 60 dB) from claps, transients or note releases, how to keep
-the recorder's own noise out of a level, how to calibrate levels to dB SPL,
-and the ISO 12913-3 psychoacoustic indicators. Read it before quoting a
+A field recording says something about the room it was made in: how long the
+room rings (the reverberation time T60, the time a sound takes to fall by
+60 dB) from claps, transients or note releases. It also needs the recorder's
+own noise kept out of a level, a calibration to dB SPL, and the ISO 12913-3
+psychoacoustic indicators. Check the steps below before quoting a
 reverberation time or a calibrated level from a recording.
 
 ## Reverberation from claps (`decay_time`)

@@ -2377,8 +2377,8 @@
 <h2 id="reverberation-from-claps-decay_time">Reverberation from claps (<code>decay_time</code>)</h2>
 <p>Any sufficiently loud impulse, whether a deliberate calibration clap, a
 balloon pop or an incidental bang, yields octave-band T60 estimates via
-truncated Schroeder integration. Three safeguards protect the estimate,
-each guarding against a failure mode common in field recordings:</p>
+truncated Schroeder integration. Three safeguards protect the estimate
+against failure modes common in field recordings:</p>
 <ol>
 <li><strong>noise-floor truncation</strong>: the decay fit runs from −5 dB down to
    <code>max(−35 dB, floor + 8 dB)</code>, so a high ambient floor cannot masquerade
@@ -2393,7 +2393,7 @@ each guarding against a failure mode common in field recordings:</p>
    of the file; T60 (adaptive range) and EDT still stand.</li>
 </ol>
 <div class="admonition warning">
-<p class="admonition-title">Camera audio can replace a recorder for T60 — and not for the rest</p>
+<p class="admonition-title">Camera audio can replace a recorder for T60 but not for the rest</p>
 <p>Measured over a full year: a GoPro MAX and a Zoom H3-VR recording the
 same room and the same clap, 369 paired events, aligned by envelope
 cross-correlation and each window verified to contain a transient before
@@ -2427,75 +2427,70 @@ it was measured. Reading the camera's <em>4-channel PCM ambisonic</em> track:</p
 <p>Reverberation time survives the substitution in the median almost
 exactly. The early field does not: the camera reports a slower early
 decay and a room about 3.6 dB less clear than it is.</p>
-<p><strong>Read the limits, not just the median.</strong> Those T60 limits span about
+<p><strong>Read the limits as well as the median.</strong> Those T60 limits span about
 0.8 s, against a median room of half a second. The camera is <em>unbiased and imprecise</em>: a distribution of T60
 computed from camera audio lands where the recorder's would, and any
 single measurement may be far out. Per event the camera falls within the
 ±20 % usually granted to a clap-derived estimate on 77 % of days. Use
-camera audio to populate a distribution; do not use it to certify a room.</p>
-<p><strong>Read the right track</strong> — but for precision, not accuracy. A GoPro MAX
+camera audio to populate a distribution, not to certify a room.</p>
+<p><strong>Read the right track</strong>, which matters for precision more than accuracy. A GoPro MAX
 <code>.360</code> carries both a processed stereo AAC mix and a 4-channel PCM
-ambisonic stream, and <code>ffmpeg</code> will hand you the stereo one by default.
-On bias the two layers are near-identical (C50 −3.6 dB against −3.8 dB);
-where they differ is spread, the stereo mix giving T60 limits of −0.59
-to +0.53 s against the ambisonic stream's −0.39 to +0.40. Note also that
-the small <code>.LRV</code> proxy carries <em>only</em> the stereo mix, so it cannot be
-used as a cheap stand-in for ambisonic work.</p>
-<p><em>Corrected 2026-08-09.</em> This box previously said that "roughly half the
-apparent clarity deficit is the convenience track", from EDT +0.24 s and
-C50 −5.5 dB on the stereo track over 7 days. That was two artefacts, not
-a finding: the windows were cut from an alignment rather than from the
-transient, and the stereo layer was measured on its <em>left channel</em>
-while the ambisonic layers were measured on W. A directional channel
-collects a different share of the direct sound, which is exactly what
-C50 measures. Measured on the mid signal (L+R)/2, with windows centred
-on the clap, the difference between the layers' bias disappears.</p>
-<p>This matters well beyond one corpus. Cameras are often the recorder with
+ambisonic stream, and <code>ffmpeg</code> returns the stereo one by default.
+On bias the two layers are near-identical (C50 −3.6 dB against −3.8 dB).
+They differ in spread, the stereo mix giving T60 limits of −0.59
+to +0.53 s against the ambisonic stream's −0.39 to +0.40. The small
+<code>.LRV</code> proxy carries <em>only</em> the stereo mix, so it cannot stand in for
+ambisonic work.</p>
+<p>Measure the stereo layer on its mid signal (L+R)/2 and the ambisonic
+layers on W, with windows centred on the clap transient. A single
+directional channel collects a different share of the direct sound,
+which is exactly what C50 measures.</p>
+<p>Cameras are often the recorder with
 full coverage, and consumer cameras do not document their processing, so
 treat any camera-derived clarity or early-decay figure as unusable and
 any camera-derived T60 as sound. <em>Do not mix the two sources in one
 distribution without checking</em>, and do not assume the result transfers
-to another camera model: this was measured on one, and the processing is
+to another camera model. It was measured on one, and the processing is
 undocumented and may change with firmware.</p>
-<p>Matching matters too. The recorders here are unsynchronised — the
-measured offsets ran from −51 s to +14 s — so pairing by timestamp
+<p>The recorders here are unsynchronised (the
+measured offsets ran from −51 s to +14 s), so pairing by timestamp
 compares different events. Waveform correlation cannot verify a pair
 either, since the camera's coding changes the waveform of the same clap
 (peaks of 0.03–0.14 on every day tried). Align on the level envelope.</p>
 <p><strong>Verify the alignment on the signal, not on the correlation peak.</strong> The
 envelope correlation reports a peak height relative to its own median,
-and that number can be large and wrong: aligning the proxy <code>.LRV</code>
-instead of the <code>.360</code> agreed exactly with the full file on three days
-out of four and on the fourth returned an offset 60 s out — with a peak
-standing 50× above median, well past any plausible threshold. The cheap,
-decisive check is to cut the window at the predicted position and ask
-whether a transient is there at all: a real clap window shows 25–45 dB
+and that number can be large and wrong. Aligning the proxy <code>.LRV</code>
+in place of the <code>.360</code> agreed exactly with the full file on three days
+out of four. On the fourth it returned an offset 60 s out, with a peak
+standing 50× above median, well past any plausible threshold. The
+decisive check is to cut the window at the predicted position and test
+whether a transient is there at all. A real clap window shows 25–45 dB
 between the 20 ms after the onset and the 20 ms before it, and a
 mis-aligned one shows about zero. Gate on that, not on the correlation's
-self-report. (The proxy is also 60× faster to read, so it is tempting;
-treat it as a hint that must be confirmed against the full file.)</p>
+self-report. (The proxy is 60× faster to read, but treat it as a hint
+to be confirmed against the full file.)</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Trimmed IRs: regenerate anything measured before 0.28.1</p>
 <p><code>ir_metrics</code> prepends silence when the peak sits near the start of the
 buffer, so the estimator has samples before it. Until 0.28.1 the noise
 floor was then measured <em>on that silence</em>: a trimmed IR with a real
-45 dB floor reported 173 dB of dynamic range, which satisfies every
-guard above and lets T20/T30 be fitted over noise without complaint.</p>
+45 dB floor reported 173 dB of dynamic range, which satisfies all the
+guards above and lets T20/T30 be fitted over noise without complaint.</p>
 <p>Since 0.28.1 the floor is read from the quietest part of the decay
 instead, and <code>dr_db</code> tracks the real signal-to-noise ratio. Numbers
-change for trimmed material only — an IR with genuine pre-roll was
+change for trimmed material only. An IR with genuine pre-roll was
 never affected.</p>
 </div>
-<p>Report T20/T30-style extrapolations only when they agree; treat impact
+<p>Report T20/T30-style extrapolations only when they agree. Treat impact
 sources as ±20 % (they ring structurally, which reads as extra decay,
 especially below 250 Hz). A balloon pop at ≥ 2 m with 5 s of stillness
 around it approaches ISO 3382-2 survey grade.</p>
 <p>For a deliberate measurement, a swept sine buys far more dynamic range
-than any clap and adds STI, IACC and auralization — see
+than any clap and adds STI, IACC and auralisation, described in
 <a href="../impulse/">Impulse response &amp; auralization</a>.</p>
 <h2 id="reverberation-without-an-impulse-response-decay_from_transients">Reverberation without an impulse response (<code>decay_from_transients</code>)</h2>
-<p>Most recordings one wants to characterise were not made with a clap or a sweep: a concert heard
+<p>Most recordings worth characterising were not made with a clap or a sweep: a concert heard
 from a performer's head-worn microphone, a session in a hall, a soundwalk through a station. They
 do contain hundreds of sharp onsets, and after each the sound decays as the room's until the next
 sound arrives. <code>decay_from_transients</code> uses them.</p>
@@ -2509,13 +2504,13 @@ sound arrives. <code>decay_from_transients</code> uses them.</p>
 <span class="n">out</span><span class="p">[</span><span class="s2">"candidates"</span><span class="p">]</span>                       <span class="c1"># the transient times it used</span>
 </code></pre></div>
 <p><code>transient_candidates</code> picks the sharpest rises (10 ms level at least 12 dB above the median of
-the preceding half second, at least 2 s apart, strongest first); each gets a 2 s excerpt with
+the preceding half second, at least 2 s apart, strongest first). Each gets a 2 s excerpt with
 0.5 s of pre-roll and goes through <code>decay_time</code>, whose truncated-Schroeder fit stops at the next
-re-attack and at the noise floor. What comes back is a distribution, and the interquartile range
-is part of the answer: on a black-box theatre stage 178 decays gave a mid-band median of 0.43 s
-with an IQR of about 0.5 s; on a concert hall recorded during dense piano playing the median rose
-from 0.5 s to 1.0 s across three takes purely because the denser takes left fewer clean decays.</p>
-<p>So read the number as <em>coarse</em>, prefer the sparse passages, and measure a sweep
+re-attack and at the noise floor. The result is a distribution, and the interquartile range
+is part of the answer. On a black-box theatre stage, 178 decays gave a mid-band median of 0.43 s
+with an IQR of about 0.5 s. In a concert hall recorded during dense piano playing, the median rose
+from 0.5 s to 1.0 s across three takes because the denser takes left fewer clean decays.</p>
+<p>Read the number as <em>coarse</em>, prefer the sparse passages, and measure a sweep
 (<code>ambiscape sweep</code>, <code>ambiscape impulse</code>) whenever the room can be entered with a loudspeaker.
 The function returns empty lists and NaN, not an error, when no transient qualifies.</p>
 <h2 id="reverberation-from-note-releases-decay_from_releases">Reverberation from note releases (<code>decay_from_releases</code>)</h2>
@@ -2551,10 +2546,10 @@ decays reports NaN.</p>
 <p>Three design choices keep a dry recording from returning a plausible number:</p>
 <ol>
 <li><strong>reversed-time filtering</strong>: each band is filtered with the signal running backwards, so
-   the filter's own ringing lands before the release rather than in the decay (Jacobsen and
+   the filter's own ringing lands before the release and not in the decay (Jacobsen and
    Rindel's method for short decays);</li>
 <li><strong>a measured resolution</strong>: the analysis chain is run on noise switched off into silence,
-   and its own decay, <code>T_sys</code>, is reported per band; a decay shorter than twice <code>T_sys</code>, or
+   and its own decay, <code>T_sys</code>, is reported per band. A decay shorter than twice <code>T_sys</code>, or
    shorter than 0.1 s, is refused as a dry release;</li>
 <li><strong>nothing rather than a boundary</strong>: no qualifying release gives NaN and zero counts.</li>
 </ol>
@@ -2581,10 +2576,10 @@ noise floor 15–30 dB below the notes all return nothing.</p>
 direct-to-reverberant ratio, so between sessions in one room it says whether the microphone
 stood nearer to the player or further away.</p>
 <h2 id="measuring-the-source-not-the-source-plus-the-recorder">Measuring the source, not the source plus the recorder</h2>
-<p>Every level a recorder reports is <code>P = S + N</code> — what the room did, plus what
+<p>Every level a recorder reports is <code>P = S + N</code>, what the room did plus what
 the machine contributed. Nothing in the number says which is which, and
-reading <code>P</code> as <code>S</code> is the single most productive source of error in this
-project's history: it produced a "loudest room" rule that ranked floor depth,
+reading <code>P</code> as <code>S</code> is the most common source of error in this kind of
+analysis. It has produced a "loudest room" rule that ranked floor depth,
 a speech comparison that ranked microphone sensitivity, a dead-channel verdict
 on a quiet bedroom, and a daily rhythm that turned out to be a converter
 warming up.</p>
@@ -2594,18 +2589,18 @@ warming up.</p>
 <span class="n">summary</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">summarize_floor_corrected</span><span class="p">(</span><span class="n">sig_db</span><span class="p">,</span> <span class="n">measurable</span><span class="p">)</span>
 <span class="c1"># {'level_db': -37.8, 'coverage': 0.32, 'n_measurable': 137_216, 'reason': ''}</span>
 </code></pre></div>
-<p>Three parts, and the third is the one usually skipped:</p>
+<p>The method has three parts:</p>
 <ol>
 <li><strong>Track the floor over time</strong> (<code>track_noise_floor</code>). One figure per session
-   cannot be right when the floor moves — a floor-dominated node in the SINS corpus
+   cannot be right when the floor moves. A floor-dominated node in the SINS corpus
    swings 10.7 dB between night and midday as its electronics warm, which is
-   larger than most differences such a figure gets used to interpret. Minimum
+   larger than most differences such a figure is used to interpret. Minimum
    statistics after Martin (2001): the running minimum of power over a window
    long enough to contain a real gap, lifted by a bias compensation because
    the minimum of a fluctuating estimate sits below the mean of what it
    estimates.</li>
-<li><strong>Subtract in power.</strong> Noise adds as energy. Subtracting decibels is a
-   category error that happens to look plausible.</li>
+<li><strong>Subtract in power.</strong> Noise adds as energy, so subtracting decibels is a
+   category error.</li>
 <li><strong>Censor and count; never clamp.</strong> A frame that does not clear the floor
    carries no information about the source, so it comes back as <code>nan</code> and
    <code>measurable=False</code>. <code>coverage</code> travels with every level, and no level is
@@ -2613,57 +2608,56 @@ warming up.</p>
 </ol>
 <div class="admonition danger">
 <p class="admonition-title">Clamping is worse than doing nothing</p>
-<p>Setting sub-floor frames to zero and averaging what is left does not
-merely lose precision — it converts a bias in level into a bias in
+<p>Setting sub-floor frames to zero and averaging what is left loses
+precision and also converts a bias in level into a bias in
 <strong>sampling</strong>. The frames that survive censoring are the loud ones, so a
 quiet span reports as loud. Measured on a real living-room node, dropping
 sub-floor hours and averaging the survivors made its <em>midday quieter than
 its night</em>, which is impossible for an occupied room. The mistake is
-invisible in the output; only the coverage figure exposes it.</p>
+invisible in the output, and only the coverage figure exposes it.</p>
 </div>
 <div class="admonition danger">
-<p class="admonition-title">A fridge is not noise — run <code>steady_sources</code> first</p>
+<p class="admonition-title">A fridge is not noise: run <code>steady_sources</code> first</p>
 <p>Minimum statistics looks for the quietest moment in each window, so
 anything steady for longer than the window is absorbed into the floor and
 subtracted away. For a ventilation plant, a fridge or a circulation pump
-that is precisely wrong: they are steady for minutes at a time and they
-are usually the thing being studied.</p>
-<p>What separates them from the recorder is that <em>they turn off</em>. Self-noise
-does not. <code>steady_sources</code> uses that:</p>
+this is wrong, since they are steady for minutes at a time and are
+usually the thing being studied.</p>
+<p>Unlike the recorder, <em>they turn off</em>. Self-noise does not, and
+<code>steady_sources</code> uses that difference:</p>
 <div class="highlight"><pre><span></span><code><span class="n">analysis</span><span class="o">.</span><span class="n">steady_sources</span><span class="p">(</span><span class="n">fast_dba</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.125</span><span class="p">,</span> <span class="n">short_s</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span> <span class="n">long_s</span><span class="o">=</span><span class="mf">7200.0</span><span class="p">)</span>
 <span class="c1"># {'self_noise_db': -62.1, 'steady_excess_db': 6.3, 'machine_duty': 0.07,</span>
 <span class="c1">#  'machine_detected': True, 'steady_source_unresolved': False}</span>
 </code></pre></div>
-<p>The floor is tracked twice — over minutes, which absorbs a running machine,
-and over hours, which does not, because the machine's off-phase falls
-inside the window. The difference is the machinery, and <code>machine_duty</code> says
-how much of the time it runs. Set <code>long_s</code> longer than the machine's full
-cycle: a domestic fridge turns over in roughly three quarters of an hour,
+<p>The floor is tracked twice, over minutes and over hours. The short window
+absorbs a running machine. The long one does not, because the machine's
+off-phase falls inside it. The difference is the machinery, and <code>machine_duty</code>
+says how much of the time it runs. Set <code>long_s</code> longer than the machine's full
+cycle. A domestic fridge turns over in roughly three quarters of an hour,
 so two hours is a safe default.</p>
 <p><strong>When it cannot help.</strong> A plant that runs continuously for longer than
-<code>long_s</code> is indistinguishable from self-noise by level alone, and
-<code>steady_source_unresolved</code> says so — not "there is a constant source" but
-"one cannot be ruled out, and it is inside <code>self_noise_db</code>". The failure of
-too short a <code>long_s</code> is quiet: <code>machine_duty</code> is understated first, a
-fridge running 60 % of the time reported at 17 %, and only then does the
-floor climb toward the machine. If the duty looks implausibly low for a
-machine you can hear, lengthen the window before believing the floor.</p>
+<code>long_s</code> is indistinguishable from self-noise by level alone. In that case
+<code>steady_source_unresolved</code> flags that a constant source cannot be ruled out
+and is inside <code>self_noise_db</code>. Too short a <code>long_s</code> fails quietly.
+<code>machine_duty</code> is understated first, a fridge running 60 % of the time
+reported at 17 %, and only then does the floor climb towards the machine.
+If the duty looks implausibly low for an audible machine, lengthen the
+window before believing the floor.</p>
 </div>
 <p><em>What coverage is for.</em> A level computed over 4 % of a session and one
 computed over 96 % are different kinds of statement, and the level alone
 cannot tell them apart. In the corpus this came from, a node reading a
-plausible 6.6 dB below the living room cleared its own floor on 5 % of frames;
-the raw number invited a comparison the data could not support and said
-nothing about it. Per hour, coverage also answers <em>when</em> a node can be
-measured at all — a live living room runs 85–90 % through the evening, while a
-floor-dominated node never exceeds 18 % at any hour of the day.</p>
+plausible 6.6 dB below the living room cleared its own floor on 5 % of frames.
+The raw number invited a comparison the data could not support. Per hour,
+coverage also shows <em>when</em> a node can be measured at all. A live living room
+runs 85–90 % through the evening, while a floor-dominated node never exceeds
+18 % at any hour of the day.</p>
 <h2 id="the-rhythm-is-the-signal">The rhythm is the signal</h2>
-<p>The deepest version of the floor question is not "how loud is the noise?" but
-"what here ever changes?" A recorder's own hiss is stationary. Everything else
+<p>The floor question can also be asked as "what here ever changes?" A recorder's own hiss is stationary. Everything else
 in a room turns over eventually: a fridge in tens of minutes, a ventilation
-plant in hours, a household in a day, a heating system across a season. So
-whether something is signal or noise is a question about <em>periodicity across
-timescales</em> — and the period that answers it also names the thing.</p>
+plant in hours, a household in a day, a heating system across a season.
+Whether something is signal or noise is therefore a question about <em>periodicity
+across timescales</em>, and the period that answers it also names the source.</p>
 <div class="highlight"><pre><span></span><code><span class="n">analysis</span><span class="o">.</span><span class="n">dominant_cycles</span><span class="p">(</span><span class="n">level_db</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">min_period_s</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">max_period_s</span><span class="o">=</span><span class="mi">4</span><span class="o">*</span><span class="mi">3600</span><span class="p">)</span>
 <span class="c1"># [{'period_s': 3720.0, 'strength': 0.42, 'band': 'cyclic'}]</span>
 </code></pre></div>
@@ -2711,48 +2705,47 @@ cycle from a season:</p>
 </tr>
 </tbody>
 </table>
-<p>On a domestic sensor network this separates the rooms from the instruments
-without any calibration: on a given day the living room and the kitchen
+<p>On a domestic sensor network this separates the rooms from the recording devices
+without any calibration. On a given day the living room and the kitchen
 independently show a 62-minute cycle, while the floor-dominated nodes are
 stationary at every scale. <em>A node with no rhythm has nothing in it but its
 own electronics.</em></p>
-<p>Check persistence before generalising, though. That 62-minute cycle held for
-the day it was measured on and not for the week: across six 24-hour windows
+<p>Check persistence before generalising. That 62-minute cycle held for
+the day it was measured on and not for the week. Across six 24-hour windows
 only one carried it, and six-hour windows returned periods scattered from 30
-to 60 minutes. Two nodes agreeing is strong evidence for <em>that day</em>. A machine
-rhythm that is stable enough to characterise a building has to be shown to be
-stable, and the way to show it is to look in several windows and see whether
-the period holds.</p>
+to 60 minutes. Two nodes agreeing is strong evidence for <em>that day</em>. To
+characterise a building, a machine rhythm has to be shown to be stable: look
+in several windows and see whether the period holds.</p>
 <div class="admonition warning">
 <p class="admonition-title">Validated for machinery; provisional for anything daily</p>
-<p>On real recordings <code>dominant_cycles</code> reliably finds machinery — two rooms
-of a domestic network agreeing on a 62-minute cycle. <em>At <code>circadian</code> and
+<p>On real recordings <code>dominant_cycles</code> reliably finds machinery, such as two
+rooms of a domestic network agreeing on a 62-minute cycle. <em>At <code>circadian</code> and
 longer it is not yet trustworthy.</em> Over six days of real data it returned
 a 48-hour harmonic instead of the 24-hour fundamental, and a spurious
-two-hour peak on a floor-dominated node; six days is only five repetitions of a
+two-hour peak on a floor-dominated node. Six days is only five repetitions of a
 daily cycle, and the estimate moves with how the series is smoothed.</p>
-<p>For anything circadian, prefer a direct test — how the quantity varies by
-hour of day — and treat a long period from this function as a hypothesis
-rather than a finding.</p>
+<p>For anything circadian, prefer a direct test of how the quantity varies by
+hour of day, and treat a long period from this function as a hypothesis,
+not a finding.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">The recorder has a rhythm too</p>
 <p>Periodicity alone does not mean "this is the room". A converter warms and
 cools with the building, so a node that spends most of its week at its own
-floor still varies across the day — and the variation is the electronics,
-not the room. In the corpus behind this, such a node cleared its own floor
-in 8 % of night hours, 83 % of midday hours and 17 % of evening hours: the
+floor still varies across the day, and the variation is the electronics.
+In the corpus behind this, such a node cleared its own floor
+in 8 % of night hours, 83 % of midday hours and 17 % of evening hours, the
 opposite phase to a household, which peaks in the evening. Five of the
 twelve nodes there behave this way, and all five are working microphones
 in quiet or isolated rooms. (That comes
-from the by-hour test, not from <code>dominant_cycles</code>; see the caution above.) What distinguishes a household is that it also leaves faster marks
-— a kettle, a shower, a fridge — which is what <code>cycle_profile</code> reports as
-<code>has_sub_daily_cycle</code>. A diurnal rhythm with nothing underneath it is an
-recorder breathing, not a home.</p>
+from the by-hour test, not from <code>dominant_cycles</code>. See the caution above.) A household
+also leaves faster marks, such as a kettle, a shower or a fridge, which
+<code>cycle_profile</code> reports as <code>has_sub_daily_cycle</code>. A diurnal rhythm with
+nothing underneath it comes from the recorder, not a home.</p>
 </div>
 <h3 id="do-the-periods-nest">Do the periods nest?</h3>
 <p>Metre needs periods in small whole-number ratios, so that one cycle fits a whole number of times
-inside the next. <code>period_ratios</code> asks that of any set of periods: every pair is matched to the
+inside the next. <code>period_ratios</code> tests this for any set of periods. Every pair is matched to the
 nearest ratio built from 2 and 3 (2, 3, 4, 6, 8, 9, 12, 16 and on, and 3/2, 4/3, 8/3 and 9/4
 below 4), and called commensurate when it is within a tolerance of it.</p>
 <div class="highlight"><pre><span></span><code><span class="n">analysis</span><span class="o">.</span><span class="n">period_ratios</span><span class="p">([</span><span class="mi">1440</span><span class="p">,</span> <span class="mi">32400</span><span class="p">,</span> <span class="mi">86400</span><span class="p">])</span>
@@ -2772,20 +2765,19 @@ sources that are already separate: each machine's on/off cycle from <code>resolv
 level, a direction, or a timetable.</p>
 </div>
 <h3 id="anomaly-is-the-complement-of-rhythm">Anomaly is the complement of rhythm</h3>
-<p>An outlier detector run on a kitchen flags the fridge thirty times a day. It
-is a good detector answering the wrong question: what makes the fridge normal
-is precisely that it repeats.</p>
+<p>An outlier detector run on a kitchen flags the fridge thirty times a day,
+although what makes the fridge normal is that it repeats.</p>
 <div class="highlight"><pre><span></span><code><span class="n">analysis</span><span class="o">.</span><span class="n">cycle_residual</span><span class="p">(</span><span class="n">level_db</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
 <span class="c1"># {'period_s': 2700.0, 'residual_std_db': 0.41, 'anomalies': [...]}</span>
 </code></pre></div>
-<p>The cycle is found, the series folded onto its phase to get what the room
-usually does at that point in the cycle, and that subtracted. What survives is
-what the room did <em>not</em> repeat. A spike has no period and cannot be folded
-away; a machine can. So rhythm and anomaly are two readings of one series, and
-finding the first is what makes the second meaningful.</p>
-<p>Three limits worth knowing. It models one cycle, not several at once. A
-<em>change</em> in the cycle — a fridge whose period drifts as it fails — appears as
-residual rather than as the more interesting finding it usually is. And with
+<p>The function finds the cycle, folds the series onto its phase to get what the
+room usually does at that point in the cycle, and subtracts that. What survives
+is what the room did <em>not</em> repeat. A spike has no period and cannot be folded
+away, while a machine can. Rhythm and anomaly are two readings of one series,
+and finding the first makes the second meaningful.</p>
+<p>The function has three limits. It models one cycle, not several at once. A
+<em>change</em> in the cycle, such as a fridge whose period drifts as it fails, appears
+as residual, although it is usually the more interesting finding. And with
 no cycle found it falls back to the plain series, where slow drift reads as
 anomalous.</p>
 <h2 id="an-action-begins-before-its-sound">An action begins before its sound</h2>
@@ -2793,44 +2785,44 @@ anomalous.</p>
 becomes a signal in the nervous system, then activity in muscle and fibre,
 then motion in the arm and the object, and only at the end does the air move.
 A sound object therefore <em>embeds</em> an action, and the silence before the attack
-is the part of the event a microphone cannot reach.</p>
+is the part of the event a microphone cannot capture.</p>
 <div class="highlight"><pre><span></span><code><span class="n">r</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">onset_lead</span><span class="p">(</span><span class="n">motion_series</span><span class="p">,</span> <span class="n">audio_energy</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">25</span><span class="p">)</span>
 <span class="c1"># {'lead_s': 0.72, 'first_onset_s': 0.44, 'second_onset_s': 1.16, 'leads': 'first'}</span>
 </code></pre></div>
-<p><code>lead_s</code> is the quantity this is for. The two onset times are returned for
-inspection and are not reliable <em>times</em> at the default <code>rise</code> — see the third
-design point below.</p>
-<p>Measured on 180 clips of a corpus recorded with both modalities, <em>motion
+<p><code>lead_s</code> is the main output. The two onset times are returned for
+inspection and are not reliable <em>times</em> at the default <code>rise</code> (see the third
+design point below).</p>
+<p>Measured on 180 clips of a corpus recorded with both video and audio, <em>motion
 leads sound by a median 0.72 s, in 84 % of clips.</em> The remaining sixth is
-real rather than error: an object already moving when it is struck, or an
+real and not error. An object already moving when it is struck, or an
 action performed out of frame, has no visible beginning to find.</p>
-<p>Two design points worth stating, because both are easy to get wrong.</p>
+<p>The function rests on three design points.</p>
 <p><em>Same rule, both series.</em> Each onset is the first point passing a fixed
 fraction of that series' <em>own</em> floor-to-peak range. A rule with an absolute
-threshold would compare the units — pixels against acoustic energy — rather
-than the events.</p>
-<p><em>The default rise finds a different onset than you may want.</em> Each onset is
-the first point passing a quarter of that series' floor-to-peak range, and on
-a recording of a person that is reached by the action's own handling noises —
-an object picked up, a step — well before the sound the clip is of. On the
-Sound Actions clips the default lands a median 1.78 s earlier than
+threshold would compare the units (pixels against acoustic energy) and not
+the events.</p>
+<p><em>The default rise may find a different onset than intended.</em> By default an onset is
+the first point passing a quarter of that series' floor-to-peak range. On
+a recording of a person, that point is reached by the action's own handling
+noises, such as an object picked up or a step, well before the sound the clip
+is of. On the Sound Actions clips the default lands a median 1.78 s earlier than
 hand-checked onsets and agrees within a quarter second on 17 % of them, where
-<code>rise=0.75</code> lands +0.01 s and agrees on 77 %. It is not noise against signal
-but which sound counts as the onset.</p>
-<p><em>That evidence is about audio, and motion wants the opposite.</em> The same rule
-goes to the motion series in <code>onset_lead</code>, and there a high fraction is late:
-checked against onsets marked by eye from video frames, <code>0.10</code> and <code>0.25</code> land
+<code>rise=0.75</code> lands +0.01 s and agrees on 77 %. The difference lies in which
+sound counts as the onset.</p>
+<p><em>That evidence is about audio, and motion behaves the opposite way.</em> The same rule
+goes to the motion series in <code>onset_lead</code>, and there a high fraction is late.
+Checked against onsets marked by eye from video frames, <code>0.10</code> and <code>0.25</code> land
 within a median 0.06 s of what a viewer calls the beginning, while <code>0.50</code> and
 <code>0.75</code> are late on every clip checked, by a median 0.46 s and 0.66 s. Audio
-carries a noise floor a low fraction fires on; motion has a still lead-in a
-high fraction sits through. So raise <code>rise</code> for an audio onset time, leave it
-low for a motion one, and where a lead uses both, say that it is a difference
-between two differently-defined onsets rather than assuming the bias cancels.</p>
-<p><em>It takes series, not files.</em> Motion is computed wherever motion is computed;
-this is the seam between toolboxes rather than a video function hidden in an
-audio one. It is also what makes audio–video analysis more than two analyses
-side by side: the lead belongs to the <em>action</em>, and neither modality carries
-it alone.</p>
+carries a noise floor that a low fraction fires on, and motion has a still
+lead-in that a high fraction sits through. Raise <code>rise</code> for an audio onset time
+and leave it low for a motion one. Where a lead uses both, report it as a
+difference between two differently defined onsets, without assuming the bias
+cancels.</p>
+<p><em>It takes series, not files.</em> Motion is computed elsewhere, and this function
+is the seam between toolboxes, not a video function hidden in an audio one.
+This makes audio–video analysis more than two analyses side by side, since the
+lead belongs to the <em>action</em> and neither data type carries it alone.</p>
 <h2 id="calibration">Calibration</h2>
 <p><code>calibration.json</code> in the session folder defines the offset <code>O</code> such that a
 signal at −X dBFS corresponds to (O − X) dB SPL:</p>
@@ -2840,8 +2832,8 @@ signal at −X dBFS corresponds to (O − X) dB SPL:</p>
 to the summary (ISO 1996-comparable), and the ISO indicators below run in
 true pascals.</p>
 <h3 id="deriving-the-offset-in-the-field-ambiscape-calibrate">Deriving the offset in the field (<code>ambiscape calibrate</code>)</h3>
-<p>You rarely know the offset, but any SPL meter (or a phone SPL app held
-next to the microphone) gives you a reading you can anchor to later:</p>
+<p>The offset is rarely known, but any SPL meter (or a phone SPL app held
+next to the microphone) gives a reading to anchor to later:</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>calibrate<span class="w"> </span>SESSION/<span class="w"> </span>--spl<span class="w"> </span><span class="m">62</span>.5<span class="w"> </span>--t0<span class="w"> </span><span class="m">0</span><span class="w"> </span>--dur<span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--method<span class="w"> </span><span class="s2">"Phone SPL app on the bench, LAeq over the first minute"</span>
 ambiscape<span class="w"> </span>calibrate<span class="w"> </span>SESSION/<span class="w"> </span>--offset<span class="w"> </span><span class="m">94</span>.0<span class="w"> </span><span class="se">\</span>
@@ -2849,8 +2841,8 @@ ambiscape<span class="w"> </span>calibrate<span class="w"> </span>SESSION/<span 
 </code></pre></div>
 <p>The first form computes the recording's own LAeq (dBFS) over the stated
 span from the cached features and stores <code>meter reading − recording LAeq</code>
-as the offset; note the reading and the time window in your field notes
-and run the command whenever. Existing keys in <code>calibration.json</code> (clock
+as the offset. Note the reading and the time window in the field notes
+and run the command at any later time. Existing keys in <code>calibration.json</code> (clock
 corrections etc.) are preserved.</p>
 <p>Multi-device sessions (a Zoom and a phone running side by side) need
 different offsets per device: pass <code>--take &lt;filename&gt;</code> to store the
@@ -2858,9 +2850,9 @@ offset in a per-take map, which the ISO indicators resolve per segment:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"dbfs_to_dbspl"</span><span class="p">:</span><span class="w"> </span><span class="mf">83.2</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">"dbfs_to_dbspl_takes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"260728_100056-station.m4a"</span><span class="p">:</span><span class="w"> </span><span class="mf">77.0</span><span class="p">}}</span>
 </code></pre></div>
-<p>Field habit worth forming: at every session, note one SPL-app LAeq
-reading and when you took it. It costs ten seconds and turns every
-uncalibrated dBFS table into dB SPL, retroactively.</p>
+<p>At every session, note one SPL-app LAeq reading and the time it was taken.
+It takes ten seconds and turns an uncalibrated dBFS table into dB SPL,
+retroactively.</p>
 <p>The same file may carry a clock correction:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"clock_offset_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">665.0</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ringing of the town bells ends 21:30:00 sharp"</span><span class="p">}</span>
@@ -2868,7 +2860,7 @@ uncalibrated dBFS table into dB SPL, retroactively.</p>
 <p><code>clock_offset_s</code> seconds are added to every take's start time when the
 session is opened (positive = the recorder clock was slow), so figures,
 annotations, and reports all agree on corrected wall-clock time. Recorder
-clocks drift; calibrate them against any event of known time, such as a
+clocks drift, so calibrate them against any event of known time, such as a
 scheduled bell, a radio time signal, or a phone alarm captured on the
 recording. Both keys are optional and independent.</p>
 <h2 id="iso-12913-3-indicators-ambiscape-iso">ISO 12913-3 indicators (<code>ambiscape iso</code>)</h2>
@@ -2878,29 +2870,29 @@ default 30; <code>--offset</code> overrides the calibration offset):</p>
 <li><strong>N5, N50</strong>: ISO 532-1 time-varying loudness percentiles (sone),</li>
 <li><strong>sharpness</strong>: DIN 45692 (acum),</li>
 <li><strong>roughness</strong>: Daniel &amp; Weber (asper),</li>
-<li><strong>fluctuation strength</strong> (vacil, approximate — see below),</li>
+<li><strong>fluctuation strength</strong> (vacil, approximate),</li>
 </ul>
 <p>the first three via <a href="https://github.com/Eomys/MoSQITo">MoSQITo</a>, whose
-loudness implementation follows the 1 kHz / 60 dB ≙ 4 sone reference;
-fluctuation strength is computed locally (see below). Results are written
+loudness implementation follows the 1 kHz / 60 dB ≙ 4 sone reference.
+Fluctuation strength is computed locally. Results are written
 to <code>analysis/iso_indicators.json</code>, one block per segment with per-ear
 values, the <code>binaural_method</code> used, and a <code>calibrated</code> flag.
 Ear signals come from ambiviz's HRIR
 binauralizer when installed, else a documented ±90° cardioid-pair fallback
 (no pinna cues). Uncalibrated sessions run with an assumed offset and are
-flagged: segment-to-segment ratios stay meaningful, absolute sones do
+flagged. Segment-to-segment ratios stay meaningful, while absolute sones do
 not.</p>
 <div class="admonition note">
 <p class="admonition-title">Cost</p>
-<p>MoSQITo runs ~5× slower than realtime; defaults are 30 s per segment
+<p>MoSQITo runs ~5× slower than realtime. Defaults are 30 s per segment
 with roughness on a central 10 s slice (roughness is a texture measure
 and stabilises within seconds).</p>
 </div>
 <p>The toolbox does not claim full 12913-2 conformance, since that also
 implies a calibrated Class-1 chain, which consumer recorders are not. The
-honest claim is <em>"ISO 12913-informed collection and 12913-3-style
+claim is <em>"ISO 12913-informed collection and 12913-3-style
 indicators"</em> with the protocol documented. The questionnaire half of
-12913-2 — Method A responses projected onto the 12913-3 circumplex — is
+12913-2 (Method A responses projected onto the 12913-3 circumplex) is
 covered by the <a href="../survey/">perceptual survey</a> module. Two related rating
 families live on the <a href="../indices/">ratings &amp; global indices</a> page:
 NR/NC/RC room criteria (<code>iso.room_criteria</code>) and DIN 45681-style
@@ -2913,9 +2905,9 @@ envelope-modulation model in spirit: per Zwicker critical band, the
 modulation-frequency weighting that peaks at <em>4 Hz</em> (the slow wobble
 sitting between level drift and roughness) and by the coherence of the
 dominant modulation, then summed over Bark bands and scaled so the classic
-reference — a 1 kHz tone, 100 % AM at 4 Hz — reads <em>1 vacil</em>. Treat
+reference (a 1 kHz tone, 100 % AM at 4 Hz) reads <em>1 vacil</em>. Treat
 absolute values as indicative and same-pipeline comparisons as the
-meaningful output; masking-based depth and level dependence are
+meaningful output, since masking-based depth and level dependence are
 simplified. It is pure numpy/scipy (no <code>[iso]</code> extra needed on its own)
 and also feeds the always-available <code>fluctuation_index</code> in the <code>analyze</code>
 summary, computed from the cached 20 ms broadband envelope without an
@@ -2942,7 +2934,7 @@ audio pass.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 18:32:22 UTC">December 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:57:21 UTC">December 6, 2026</span>
   </span>
 
     

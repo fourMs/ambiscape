@@ -2099,8 +2099,8 @@
 <p>How does a place sound across weeks, months, a year? The <code>longitudinal</code>
 module is a layer above the single session: trend and seasonal analysis of <em>dated</em>
 session summaries across a corpus.</p>
-<p>The design point matters for anyone planning a long study. The unit is
-the dated session summary rather than the audio. A year-long study is best
+<p>The unit is
+the dated session summary, not the audio. A year-long study is best
 run as many short sessions, one a day, as in the StillStanding archive, each
 analysed to a small <code>summary.json</code>. A year is then 365 tiny rows, so the
 longitudinal analysis is inherently out-of-core no matter how large the
@@ -2115,7 +2115,7 @@ first.)</p>
 </code></pre></div>
 <p>Each session needs a date. <code>ambiscape analyze</code> writes one into
 <code>summary.json</code> (from the recording's BWF timestamp); when a summary lacks a
-date, it is parsed from the session folder name (<code>YYYY-MM-DD…</code> or <code>YYYYMMDD…</code>).</p>
+date, the date is parsed from the session folder name (<code>YYYY-MM-DD…</code> or <code>YYYYMMDD…</code>).</p>
 <h2 id="in-a-notebook">In a notebook</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">longitudinal</span> <span class="k">as</span> <span class="n">lg</span>
 
@@ -2130,15 +2130,14 @@ date, it is parsed from the session folder name (<code>YYYY-MM-DD…</code> or <
   averages out), a repeating seasonal component (the monthly
   climatology of the detrended series), and the residual.</li>
 <li><strong><code>seasonal_climatology</code></strong> and <code>trend_slope</code> give the two components
-  on their own; <code>summarize_longitudinal</code> reports trend-per-year,
+  on their own. <code>summarize_longitudinal</code> reports trend-per-year,
   seasonal amplitude, and the peak/trough months.</li>
 <li><strong><code>render</code></strong> draws the descriptor over time with its trend, beside the
   monthly climatology.</li>
 </ul>
-<p>The motivating example is already in the StillStanding data: bird mentions
-peak in July and fall to zero in winter, not because the birds leave, but
-because the windows close. A longitudinal run on the biophony descriptors
-recovers exactly that seasonal signature from the audio alone.</p>
+<p>The StillStanding data hold an example. Bird mentions
+peak in July and fall to zero in winter, because the windows close, not because the birds leave. A longitudinal run on the biophony descriptors
+recovers that seasonal signature from the audio alone.</p>
 
 
 
@@ -2161,7 +2160,7 @@ recovers exactly that seasonal signature from the audio alone.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 7, 2026 08:43:01 UTC">August 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

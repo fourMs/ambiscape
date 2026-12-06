@@ -2140,13 +2140,13 @@
 
 
 <h1 id="prototype-loop">Prototype loop</h1>
-<p><code>ambiscape loop</code> exports one seamlessly loopable segment per session: a
+<p><code>ambiscape loop</code> exports one loopable segment per session, a
 prototype of the place. The <a href="../background-render/">characteristic
 excerpt</a> seeks the <em>background</em>, the minute when
-nothing in particular happens. The loop instead seeks the typical: the
+nothing in particular happens. The loop seeks the typical: the
 window whose spectrum, level, <em>and event density</em> sit closest to the
 take's own medians. A station loop keeps its normal rate of footsteps
-and announcements; only the atypical (the one departure, the one quiet
+and announcements, and only the atypical (the one departure, the one quiet
 lull) is avoided.</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>loop<span class="w"> </span>SESSION/<span class="w">                    </span><span class="c1"># 60 s window, 1 s crossfade</span>
 ambiscape<span class="w"> </span>loop<span class="w"> </span>SESSION/<span class="w"> </span>--dur<span class="w"> </span><span class="m">90</span><span class="w"> </span>--xfade<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="c1"># longer, softer seam</span>
@@ -2156,7 +2156,7 @@ ambiscape<span class="w"> </span>loop<span class="w"> </span>SESSION/<span class
 index into the session's takes (default: the longest take). Output:
 <code>analysis/loop_&lt;take&gt;_&lt;dur&gt;s.wav</code>, where <code>&lt;take&gt;</code> is that take's
 filename stem (24-bit, native channel count, so 4-ch
-AmbiX stays AmbiX) and <code>analysis/loop.json</code> with the scores and seam
+AmbiX stays AmbiX), and <code>analysis/loop.json</code> with the scores and seam
 residual.</p>
 <h2 id="selection">Selection</h2>
 <p>Windows of <code>--dur</code> seconds are scanned on a 5 s hop over the per-second
@@ -2166,7 +2166,7 @@ feature cache, scored by four distances (dB, lower is better):</p>
    log-spectrum and the take's median spectrum;</li>
 <li><strong>level typicality</strong>: |window L50 − take L50|;</li>
 <li><strong>event-density typicality</strong>: |window eventful-fraction − take
-   eventful-fraction|, weighted ×20. The scoring targets typicality rather than
+   eventful-fraction|, weighted ×20. The scoring targets typicality, not
    calm, so a window with the <em>representative</em> amount of activity beats
    both dead air and a burst of events;</li>
 <li><strong>seam</strong> (half weight): mismatch between the window's own first and
@@ -2174,15 +2174,15 @@ feature cache, scored by four distances (dB, lower is better):</p>
    The end cut is then refined ±2 s for the best seam.</li>
 </ol>
 <p>Sessions with time-overlapping takes (a Zoom and a phone running
-simultaneously) are handled correctly: scoring uses only the chosen
+simultaneously) are handled: scoring uses only the chosen
 take's feature rows (<code>load_features</code> carries per-row take identity), and
 the audio is read from that same take.</p>
 <h2 id="the-seam">The seam</h2>
 <p>The final <code>--xfade</code> seconds are equal-power cross-faded into the head,
 so the written file (length <code>dur − xfade</code>) loops without a click in any
-player, so no DAW crossfade is needed. <code>loop.json</code> reports <code>seam_db</code>, the
-RMS difference between the material entering and leaving the seam; on
-steady soundscapes expect well under 1 dB.</p>
+player and needs no DAW crossfade. <code>loop.json</code> reports <code>seam_db</code>, the
+RMS difference between the material entering and leaving the seam. On
+steady soundscapes it is typically well under 1 dB.</p>
 <h2 id="library">Library</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">features</span><span class="p">,</span> <span class="n">render</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">asc</span>
@@ -2213,7 +2213,7 @@ steady soundscapes expect well under 1 dB.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

@@ -2163,21 +2163,21 @@
 
 <h1 id="multi-room-acoustic-network">Multi-room acoustic network</h1>
 <p>Ambisonics puts several capsules at one point and asks <em>from which
-direction</em>; an acoustic network puts one recorder in each of several rooms of
+direction</em>. An acoustic network puts one recorder in each of several rooms of
 a building on a common clock (the SINS deployment style) and asks <em>through
 which fabric</em>: how strongly, and with what delay, does activity in one room
-appear in the others. The rooms become nodes, the walls, doors and corridors
+appear in the others? The rooms become nodes, the walls, doors and corridors
 become edges, and the building reads as a graph whose shape changes over the
-day — a closed door thins an edge, a shared ventilation run thickens one, and
+day. A closed door thins an edge, a shared ventilation run thickens one, and
 the room everything couples to is the acoustic hub. Where
 <a href="../compare/"><code>compare</code></a> aligns visits to one room across occasions, <code>network</code>
-aligns rooms within one occasion; where <a href="../spatial/">spatial analysis</a>
+aligns rooms within one occasion. Where <a href="../spatial/">spatial analysis</a>
 resolves directions inside a room and a <a href="../array/">spaced-microphone
 array</a> recovers bearings from a few spaced omnis, the network
 resolves couplings between rooms.</p>
 <p><img alt="Acoustic network of a three-room test house: kitchen and hall coupled with a 0.5 s lag, the bedroom separate; below, edge density falling to zero when activity stops (documentation demo data)." src="../../img/network.png" /></p>
 <p>Everything works from the cached 8 Hz fast A-weighted level streams of a
-prior <code>analyze</code> run on each node session; no audio is reopened.</p>
+prior <code>analyze</code> run on each node session, and no audio is reopened.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># one analysed session per recorder, all under one folder</span>
 ambiscape<span class="w"> </span>analyze<span class="w"> </span>house/kitchen
 ambiscape<span class="w"> </span>analyze<span class="w"> </span>house/hall
@@ -2190,16 +2190,16 @@ ambiscape<span class="w"> </span>network<span class="w"> </span>house
 </code></pre></div>
 <h2 id="how-it-works">How it works</h2>
 <ul>
-<li><strong>Common grid</strong> — every node's fast A-weighted level stream is placed on
+<li><strong>Common grid</strong>: each node's fast A-weighted level stream is placed on
   one uniform 8 Hz clock grid (seconds since midnight of day 0; nodes dated
   on later days shift by whole days), with NaN where a node has no coverage.</li>
-<li><strong>Pairwise coupling</strong> — the grid is cut into non-overlapping windows
-  (<code>--win</code>, default 120 s); in each, every pair's mean- and trend-removed
+<li><strong>Pairwise coupling</strong>: the grid is cut into non-overlapping windows
+  (<code>--win</code>, default 120 s). In each window, each pair's mean- and trend-removed
   dB envelopes are cross-correlated over lags of ±<code>--max-lag</code> (default 4 s)
   and the peak is kept. That yields a per-window adjacency (coupling)
-  matrix and an antisymmetric lag matrix; positive <code>lag_s[i, j]</code> means room
-  <em>i</em> leads — sound appears there first.</li>
-<li><strong>Graph measures</strong> (numpy only) — per window: node <em>strength</em> (summed
+  matrix and an antisymmetric lag matrix. A positive <code>lag_s[i, j]</code> means room
+  <em>i</em> leads, and sound appears there first.</li>
+<li><strong>Graph measures</strong> (numpy only), per window: node <em>strength</em> (summed
   coupling, the acoustic-hub reading), edge <em>density</em> (fraction of pairs at
   or above <code>--threshold</code>, default 0.35), and <em>transitivity</em> (the
   closed-triplet clustering indicator). All are also resolved by hour of
@@ -2207,37 +2207,37 @@ ambiscape<span class="w"> </span>network<span class="w"> </span>house
 </ul>
 <h2 id="what-it-produces">What it produces</h2>
 <ul>
-<li><code>network.json</code> — median coupling and lag matrices, per-node strength, the
+<li><code>network.json</code>: median coupling and lag matrices, per-node strength, the
   hub, density and transitivity medians, an hourly breakdown, and the
   strongest pair with its lag.</li>
-<li><code>network.png</code> — house graphs at representative hours (the quietest,
+<li><code>network.png</code>: house graphs at representative hours (the quietest,
   median and busiest hours by density): node size = strength, edge width =
   coupling, arrowheads point from the leading room to the lagging one with
-  the lag labelled in seconds; below, edge density across the whole
+  the lag labelled in seconds. Below them is edge density across the whole
   deployment with an hourly median step.</li>
 <li><code>net_</code> keys folded into <code>&lt;folder&gt;/analysis/summary.json</code> (created if
-  absent) — <code>net_n_nodes</code>, <code>net_density_median</code>, <code>net_transitivity_median</code>,
+  absent): <code>net_n_nodes</code>, <code>net_density_median</code>, <code>net_transitivity_median</code>,
   <code>net_hub_node</code>, <code>net_hub_strength</code>, <code>net_max_coupling</code>, <code>net_max_pair</code>,
-  <code>net_max_lag_s</code> — so the building joins the <a href="../catalog/">corpus
+  <code>net_max_lag_s</code>. The building thereby joins the <a href="../catalog/">corpus
   catalogue</a> as one row.</li>
 </ul>
 <h2 id="reading-the-graph">Reading the graph</h2>
 <ul>
 <li>A <em>strong edge with near-zero lag</em> usually means a shared source
-  (ventilation plant, street noise reaching both windows) rather than
+  (ventilation plant, street noise reaching both windows), not
   transmission from room to room.</li>
 <li>A <em>strong edge with a stable lag</em> points at a propagation or
   causation path: the kitchen's activity heard in the hall half a second
   later, morning after morning.</li>
-<li>The <em>hub</em> is the room acoustically closest to everything — often the
+<li>The <em>hub</em> is the room acoustically closest to everything, often the
   circulation space. If the hub changes by hour, the house has different
   acoustic centres by day and night.</li>
 <li><strong>Density over the day</strong> is a one-line occupancy signature of the whole
   building: empty houses decouple, activity couples.</li>
 </ul>
 <p>Lags are searched over a few seconds because coupling here rides on
-activity envelopes (events heard in several rooms), not on wavefronts;
-recorder clock offsets of up to the search range are absorbed into the lag
+activity envelopes (events heard in several rooms), not on wavefronts.
+Recorder clock offsets of up to the search range are absorbed into the lag
 estimate, so start recorders from one clock and treat larger offsets as a
 capture problem.</p>
 <h2 id="programmatic-helpers">Programmatic helpers</h2>
@@ -2267,7 +2267,7 @@ capture problem.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 10, 2026 13:01:04 UTC">August 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

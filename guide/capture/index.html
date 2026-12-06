@@ -2118,7 +2118,7 @@
 
 
 <h1 id="always-on-capture">Always-on capture</h1>
-<p>For a study that runs for months---a year in one room---recording raw
+<p>For a study that runs for months, such as a year in one room, recording raw
 ambisonic audio is impractical (terabytes) and a privacy hazard (speech).
 The <code>capture</code> daemon (optional <code>[capture]</code> extra) extracts <em>features</em>
 continuously on a small always-on computer and keeps only those.</p>
@@ -2128,17 +2128,16 @@ ambiscape<span class="w"> </span>capture<span class="w"> </span>/data/room<span 
 </code></pre></div>
 <p>It captures each block (hourly by default) to a short-lived WAV, runs it
 through the same tested extractor as <code>analyze</code>, saves a feature <code>.npz</code>, and
-then deletes the audio. Audio exists for only one block at a time, which is
-both robust (a crash leaves the block on disk to reprocess) and
-privacy-preserving. At
-each midnight the day is rolled up into a catalogue- and longitudinal-ready
+then deletes the audio. Audio exists for only one block at a time. A crash
+leaves the block on disk to reprocess, and no more than one block of audio
+is ever stored. At each midnight the day is rolled up into a catalogue- and longitudinal-ready
 <code>summary.json</code> (plus a non-identifying deposit unless <code>--no-deposit</code>):</p>
 <div class="highlight"><pre><span></span><code>/data/room/2024-03-21/features/100000.npz   # one per block
 /data/room/2024-03-21/analysis/summary.json # rolled up at day end
 </code></pre></div>
-<p>A year is then 365 daily scenes; point <code>ambiscape longitudinal /data/room</code>
+<p>A year is then 365 daily scenes. Point <code>ambiscape longitudinal /data/room</code>
 at the root to see trend and season. <code>--keep-audio</code> retains the block WAVs
-(for ground truth); <code>Ctrl-C</code>/<code>SIGTERM</code> stops gracefully and rolls up the day
+(for ground truth), and <code>Ctrl-C</code>/<code>SIGTERM</code> stops gracefully and rolls up the day
 in progress.</p>
 <h2 id="soundfield-a-format-microphones">Soundfield (A-format) microphones</h2>
 <p>A soundfield mic that outputs A-format (four raw capsules) needs converting
@@ -2147,10 +2146,10 @@ to B-format (AmbiX W/Y/Z/X) before extraction. In the library:</p>
 <span class="n">CaptureDaemon</span><span class="p">(</span><span class="s2">"/data/room"</span><span class="p">,</span> <span class="n">aformat_matrix</span><span class="o">=</span><span class="n">my_mic_matrix</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 </code></pre></div>
 <p>The 4×4 matrix comes from the microphone maker's calibration. A mic that
-already outputs B-format needs no matrix; pass <code>--order fuma</code> if it is FuMa
-rather than AmbiX.</p>
+already outputs B-format needs no matrix. Pass <code>--order fuma</code> if it is FuMa,
+not AmbiX.</p>
 <h2 id="running-it-for-real">Running it for real</h2>
-<p>The daemon is a plain long-running process; on a Raspberry Pi run it under
+<p>The daemon is a plain long-running process. On a Raspberry Pi, run it under
 <code>systemd</code> for auto-start, restart-on-failure, and clean shutdown, log to an
 SSD (not the SD card), and keep the clock true with NTP. A complete
 hardware-and-setup guide for a year-long room logger (with an optional light
@@ -2177,7 +2176,7 @@ sensor) lives in the companion ambient-pi repository.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

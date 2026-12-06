@@ -2206,10 +2206,10 @@
 
 
 <h1 id="grounding-what-a-descriptor-is-evidence-about">Grounding: what a descriptor is evidence about</h1>
-<p>Every number this toolbox returns is a fact about a waveform. Some of them are
-<em>also</em> meant as facts about hearing, and the distance between those two things
-is where this project has made its worst mistakes.</p>
-<p>Four claims were withdrawn in a single month. Every one of them was a
+<p>The numbers the toolbox returns are facts about a waveform. Some of them are
+<em>also</em> meant as facts about hearing, and the distance between the two
+is where the worst mistakes in the project have been made.</p>
+<p>Four claims were withdrawn in a single month. Each was a
 perceptual quantity read off a signal statistic:</p>
 <table>
 <thead>
@@ -2242,8 +2242,8 @@ perceptual quantity read off a signal statistic:</p>
 </tr>
 </tbody>
 </table>
-<p>None was a coding error. Each was a <em>translation</em> nobody had written down.</p>
-<p><code>ambiscape.grounding</code> writes it down. It is the companion to
+<p>None was a coding error. Each was an unrecorded <em>translation</em> from signal to hearing,
+and <code>ambiscape.grounding</code> records it. It is the companion to
 <a href="../timescales/"><code>ambiscape.timescales</code></a> and deliberately the same shape: a
 registry, a check, and a list of what is not yet covered. Where the timescale
 registry answers <em>over how long is this valid</em>, this one answers <em>what is it
@@ -2260,22 +2260,22 @@ evidence about</em>.</p>
 <tbody>
 <tr>
 <td><code>S</code></td>
-<td><strong>signal only</strong> — defined by the mathematics of the waveform</td>
+<td><strong>signal only</strong>: defined by the mathematics of the waveform</td>
 <td>"this is what is in the recording", and nothing about audibility, salience or annoyance</td>
 </tr>
 <tr>
 <td><code>PM</code></td>
-<td><strong>perceptually motivated</strong> — designed by analogy with hearing, not validated against listeners in this domain</td>
+<td><strong>perceptually motivated</strong>: designed by analogy with hearing, not validated against listeners in this domain</td>
 <td>"this is a quantity a listener <em>might</em> track". The analogy is a hypothesis</td>
 </tr>
 <tr>
 <td><code>PC</code></td>
-<td><strong>perceptually calibrated</strong> — the transform embeds a measured property of hearing</td>
+<td><strong>perceptually calibrated</strong>: the transform embeds a measured property of hearing</td>
 <td>"this is weighted the way ears are". Still not a report of what anyone heard</td>
 </tr>
 <tr>
 <td><code>PD</code></td>
-<td><strong>perceptually defined</strong> — the quantity only exists as a fact about a listener</td>
+<td><strong>perceptually defined</strong>: the quantity only exists as a fact about a listener</td>
 <td>nothing, without a listener. The number is evidence about the <em>proxy</em> until somebody asks one</td>
 </tr>
 </tbody>
@@ -2299,21 +2299,20 @@ evidence about</em>.</p>
 </tr>
 </tbody>
 </table>
-<p><em>The tier is not a quality ranking.</em> <code>S</code> is not worse than <code>PC</code>; a spectral
-centroid is an excellent measurement of a spectral centroid. The tier says what
-may be concluded, and the only real error is concluding one tier's worth of
-thing from another tier's number.</p>
-<p>Two consequences worth stating plainly, because both are easy to get backwards:</p>
+<p><em>The tier is not a quality ranking.</em> A spectral
+centroid is an exact measurement of a spectral centroid, and <code>S</code> ranks with <code>PC</code>. The tier says what
+may be concluded, and the error is concluding one tier's worth of
+thing from another tier's number. Two consequences follow:</p>
 <ul>
 <li><em>Calibrated is not the same as right.</em> A-weighting is a genuine
   equal-loudness contour from listening tests, and it is also known to
-  under-weight exactly the low-frequency steady sources indoor work is full of.
+  under-weight the low-frequency steady sources common indoors.
   <code>PC</code> means a listener is built into the transform, not that the answer suits
-  your material.</li>
+  the material.</li>
 <li><em>Signal-only is not the same as neutral.</em> <code>centroid_median_hz</code> is routinely
   called "brightness", which smuggles in a perceptual claim the number does not
   carry. Most <code>S</code> descriptors acquire a <code>PD</code> reading somewhere downstream, and
-  that reading is where the risk lives — not in the arithmetic.</li>
+  the risk lies in that reading, not in the arithmetic.</li>
 </ul>
 <h2 id="the-check">The check</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">grounding</span>
@@ -2332,28 +2331,25 @@ couple of levels, that prints:</p>
 </code></pre></div>
 <p>On a full summary, where all five perceptually-defined descriptors are
 present, all five are named and the tally reads <code>19</code>.</p>
-<p><code>check</code> raises a caution for every <code>PD</code> quantity present and <em>counts</em> the
-<code>PM</code> ones without itemising them. That asymmetry is deliberate: there are
-nineteen <code>PM</code> descriptors, and a warning that fires on all of them every time
-is a warning nobody reads.</p>
+<p><code>check</code> raises a caution for each <code>PD</code> quantity present and <em>counts</em> the
+<code>PM</code> ones without itemising them. We chose that asymmetry because there are
+nineteen <code>PM</code> descriptors, and a warning that fires on all of them each time
+goes unread.</p>
 <p>The result is also written back into the summary under <code>grounding_cautions</code>,
-so a deposited record carries its own caveats rather than relying on whoever
-reads it having read this page.</p>
+so a deposited record carries its own caveats.</p>
 <h2 id="the-five-perceptually-defined-descriptors">The five perceptually-defined descriptors</h2>
-<p>These are the ones to be careful with, and it is not a coincidence that they
-are all the same thing:</p>
+<p>All five describe the same thing, the foreground:</p>
 <ul>
-<li><code>fg_fraction_median</code>, <code>fg_fraction_p90</code> — how much of a session is
+<li><code>fg_fraction_median</code>, <code>fg_fraction_p90</code>: how much of a session is
   "foreground"</li>
-<li><code>fgbg_az_overlap</code> — whether figure and ground share a direction</li>
-<li><code>azimuth_fg_deg</code>, <code>elevation_fg_median_deg</code> — where the foreground is</li>
+<li><code>fgbg_az_overlap</code>: whether figure and ground share a direction</li>
+<li><code>azimuth_fg_deg</code>, <code>elevation_fg_median_deg</code>: where the foreground is</li>
 </ul>
-<p>Foreground and background are not properties of a signal. A background is a
+<p>Foreground and background are relations, not properties of a signal. A background is a
 relation between a sound and someone who is not attending to it, and level is a
-stand-in for that relation. The stand-in is a good one — across a year of
-recordings, days with audible voices do not sit at a higher level but show a
-wider range, which is a real and measured result — but it is still a stand-in.
-Read these as evidence about the proxy.</p>
+stand-in for that relation. The stand-in works: across a year of
+recordings, days with audible voices show a wider range of level, not a higher
+level. It remains a stand-in, so read these descriptors as evidence about the proxy.</p>
 <h2 id="coverage-cannot-rot">Coverage cannot rot</h2>
 <p>A test fails if a descriptor reaches the summary without a tier:</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_every_known_summary_key_has_a_tier</span><span class="p">():</span>
@@ -2361,8 +2357,7 @@ Read these as evidence about the proxy.</p>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">grounding</span><span class="o">.</span><span class="n">GROUNDINGS</span><span class="p">)</span> <span class="o">-</span> <span class="n">grounding</span><span class="o">.</span><span class="n">EXEMPT</span><span class="p">)</span>
     <span class="k">assert</span> <span class="ow">not</span> <span class="n">missing</span>
 </code></pre></div>
-<p>The alternative — letting an unclassified descriptor default to <code>S</code> — is the
-convenient answer and precisely how a perceptual claim gets attached to a
+<p>We refuse a default of <code>S</code> for an unclassified descriptor, since that is how a perceptual claim gets attached to a
 signal number without anyone deciding to. <code>grounding.unregistered(summary)</code>
 reports the same thing at runtime for summaries from outside the toolbox.</p>
 <h2 id="inspecting-the-registry">Inspecting the registry</h2>
@@ -2375,25 +2370,24 @@ reports the same thing at runtime for summaries from outside the toolbox.</p>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">grounding</span><span class="o">.</span><span class="n">table</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tier"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"descriptor"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"why"</span><span class="p">])</span>
 </code></pre></div>
-<p>Every entry carries a <code>why</code>, and a <code>ref</code> where the tier rests on a published
-standard. If you disagree with a classification, the <code>why</code> is the thing to
-argue with.</p>
+<p>Each entry carries a <code>why</code>, and a <code>ref</code> where the tier rests on a published
+standard. A disputed classification is argued against its <code>why</code>.</p>
 <h2 id="what-this-does-not-cover">What this does not cover</h2>
 <p>The registry covers the <em>session summary</em>. It does not yet reach:</p>
 <ul>
 <li><strong>object-level typing.</strong> <code>object_facture</code> returns "impulsive", "sustained" or
-  "iterative" — Schaeffer's categories, which are perceptual by definition and
+  "iterative", Schaeffer's categories, which are perceptual by definition and
   therefore <code>PD</code>. Three trained listeners agree unanimously on 158 of 365
   deliberately-recorded sound actions, so the ground truth is itself unstable.
   The label does not currently carry that.</li>
-<li><strong>impulse-response metrics.</strong> T60, EDT, C50 and STI are all <code>PC</code> — the 50 ms
+<li><strong>impulse-response metrics.</strong> T60, EDT, C50 and STI are all <code>PC</code>, since the 50 ms
   and 80 ms splits and the 10 dB early-decay range come from listening
-  experiments — but they are returned by <code>ir_metrics</code> rather than through the
+  experiments. They are returned by <code>ir_metrics</code>, outside the
   session summary.</li>
 <li><strong>the video side.</strong> Quantity of motion and its relatives are <code>S</code>, and the
   same downstream risk applies.</li>
 </ul>
-<p>These are gaps, listed so they are visible rather than assumed covered.</p>
+<p>These are gaps.</p>
 
 
 
@@ -2416,7 +2410,7 @@ argue with.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 10, 2026 13:03:20 UTC">August 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

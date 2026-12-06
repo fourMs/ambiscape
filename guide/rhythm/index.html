@@ -2229,23 +2229,23 @@ per-cycle residual grid, and the inter-onset-interval histograms per stream.</em
 <p><code>analysis/rhythm_overview.png</code> (onset tempogram, phase fold, cycle-grid
 residuals, IOI histograms) and <code>analysis/rhythm.json</code> (per-source partials,
 period, phase clusters, DOA, per-position variation statistics, plus
-circular statistics: per-stream <code>phase_stats</code>—R, circular SD, Rayleigh
-p—and <code>phase_lock</code>, the per-strike relative phase between sources'
-primary streams; R near 1 with a small circular SD means the sources are
-mechanically phase-locked).</p>
+circular statistics: per-stream <code>phase_stats</code> (R, circular SD, Rayleigh
+p) and <code>phase_lock</code>, the per-strike relative phase between sources'
+primary streams). R near 1 with a small circular SD means the sources are
+mechanically phase-locked.</p>
 <h2 id="swing-verification-rhythmpartial_fm">Swing verification (<code>rhythm.partial_fm</code>)</h2>
-<p>A genuinely swinging bell Doppler-modulates its partials by a few cents at
-the swing period; a chimed bell does not. <code>partial_fm</code> tracks a partial's
+<p>A swinging bell Doppler-modulates its partials by a few cents at
+the swing period, and a chimed bell does not. <code>partial_fm</code> tracks a partial's
 instantaneous frequency and demodulates at the cycle rate against an
 off-rate control. In the Haarlem case study both bells show cycle-rate FM
 20–70x above control (2.4 and 1.3 cents at the nominals). Both bells
-physically swing, which makes their millisecond phase lock a genuine
-mechanical-synchronisation observation.</p>
+physically swing, so their millisecond phase lock is an observation of
+mechanical synchronisation.</p>
 <h2 id="informed-prior-distant-low-snr-sources">Informed prior (distant / low-SNR sources)</h2>
 <p>Blind partial detection needs the source to dominate the active-vs-quiet
 spectral rise. At two blocks' distance, under birds, bikes and traffic, it
 fails, since foreground events swamp the rise. Supply
-a fixed prior instead:</p>
+a fixed prior for such sources:</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>rhythm<span class="w"> </span>&lt;folder&gt;<span class="w"> </span>--prior<span class="w"> </span>damiaatjes_prior.json<span class="w"> </span>--k<span class="w"> </span><span class="m">3</span>.5<span class="w"> </span>--min-gap<span class="w"> </span><span class="m">0</span>.42
 </code></pre></div>
 <p>where the JSON carries a known partial list and A/B grouping:</p>
@@ -2254,7 +2254,7 @@ a fixed prior instead:</p>
 <span class="w">  </span><span class="nt">"strike_k"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"min_gap_floor"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>This bypasses <code>detect_partials</code> (the list becomes the tracked partials) and the
-blind clustering (the grouping is fixed), while <code>strike_k</code> raises the
+blind clustering (the grouping is fixed). <code>strike_k</code> raises the
 onset-picking threshold and <code>min_gap_floor</code> guards the intra-cycle
 separation, and both stabilise picking when the strike ODF is noisy.
 <code>rhythm.json</code> records the
@@ -2265,8 +2265,8 @@ the Damiaatjes prior derived from the close 2026-07-17 recording drives the
 distant 07-18 and 07-21 analyses unchanged.</p>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li>Sources sharing most of their partials (unison bells) will merge into one
-  stream; check <code>crosstalk_suspects</code> and the rise spectra before interpreting
+<li>Sources sharing most of their partials (unison bells) merge into one
+  stream. Check <code>crosstalk_suspects</code> and the rise spectra before interpreting
   phase clusters as physical strikes. Coincident clusters are flagged on
   <em>both</em> sides, so use <code>rise_spectrum</code> on each to decide which one is the real
   strike (the artifact's rise spectrum shows the other source's partials).</li>
@@ -2298,7 +2298,7 @@ distant 07-18 and 07-21 analyses unchanged.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

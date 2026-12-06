@@ -2121,7 +2121,7 @@
 <p>The ecoacoustic battery (<a href="../indices/">ratings &amp; indices</a>) reads <em>energy in
 a band</em>. Indoors a 4 kHz ventilation hiss scores as "biophony", and even
 outdoors NDSI cannot tell a dawn chorus from cicadas from wind. The
-<code>biophony</code> module instead captures biophony by its structure: narrowband,
+<code>biophony</code> module captures biophony by its structure: narrowband,
 tonal, bursty in time, and, where the recording is ambisonic, arriving from
 many elevated bearings at once.</p>
 <p>The measures come in two layers: a cache-based structural set
@@ -2137,25 +2137,25 @@ ground truth on the good windows.</p>
 <span class="c1">#  'bird_above_horizon_fraction': 0.74, ...}</span>
 </code></pre></div>
 <ul>
-<li><strong><code>narrowband_activity</code></strong>—persistent narrow spectral peaks in the bird
+<li><strong><code>narrowband_activity</code></strong>: persistent narrow spectral peaks in the bird
   band per minute (from the high-resolution per-minute PSD). Birdsong is
   narrowband and tonal; wind and machines are broadband.</li>
-<li><strong><code>band_temporal_entropy</code></strong>—Sueur Ht of the bird-band envelope: low
+<li><strong><code>band_temporal_entropy</code></strong>: Sueur Ht of the bird-band envelope: low
   when energy is concentrated into vocalisations, near 1 for a flat band.</li>
-<li><strong><code>band_activity</code></strong>—active-second fraction and event rate where the
+<li><strong><code>band_activity</code></strong>: active-second fraction and event rate where the
   bird band rises above its own running background (Towsey-style).</li>
-<li><strong><code>spatial_dispersion</code></strong>—the layer no other corpus tool has: the
-  directional entropy and above-horizon fraction of the <em>bird-band
-  foreground</em>. A chorus of many birds from many elevated bearings scores
-  high on both; it cross-checks a suspicious NDSI.</li>
+<li><strong><code>spatial_dispersion</code></strong>: the directional entropy and above-horizon
+  fraction of the <em>bird-band foreground</em>, a layer no other corpus tool has.
+  A chorus of many birds from many elevated bearings scores high on both,
+  which cross-checks a suspicious NDSI.</li>
 </ul>
 <p>The default band is 2–11 kHz (temperate birdsong). Widen it per habitat,
 since insects reach 8–16 kHz and many mammals and owls sit below 2 kHz.</p>
 <div class="admonition warning">
 <p class="admonition-title">Proxies, not detections</p>
 <p>A tonal alarm, a kettle, or a squealing fan belt can mimic biophonic
-structure. These measures flag <em>where biophony is likely</em>; confirm
-species with BirdNET, and always read them beside the taxonomy layer.</p>
+structure. These measures flag <em>where biophony is likely</em>. Confirm
+species with BirdNET, and read them beside the taxonomy layer.</p>
 </div>
 <h2 id="species-detection-ambiscapeml-ml-extra">Species detection (<code>ambiscape.ml</code>, <code>[ml]</code> extra)</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">ml</span>
@@ -2168,10 +2168,10 @@ species with BirdNET, and always read them beside the taxonomy layer.</p>
 <p>Or <code>ambiscape birdnet &lt;folder&gt; --lat 52.38 --lon 4.64 --hifi-max-diffuse
 0.75</code>. Passing the cached features <code>F</code> with <code>hifi_max_diffuse</code> runs BirdNET
 only on hi-fi windows, where a masking drone has lifted and birds are
-actually legible, instead of wasting inference on masked hours.
+legible, and spends no inference on masked hours.
 <code>lat</code>/<code>lon</code> enable BirdNET's location/season species filter, cutting false
-positives. BirdNET analyses the W channel resampled to 48 kHz; spatial
-structure comes from the <code>biophony</code> measures, species identity from here.</p>
+positives. BirdNET analyses the W channel resampled to 48 kHz. Spatial
+structure comes from the <code>biophony</code> measures, species identity from BirdNET.</p>
 <div class="admonition warning">
 <p class="admonition-title">A species list is a list of candidates</p>
 <p>The classifier returns confident species where there were none, and it
@@ -2181,32 +2181,31 @@ Bittern detections, the best at 0.87, alongside Gray Heron, Tawny Owl
 and Red-throated Loon from other empty interiors. A bittern booms at
 roughly 150–200 Hz, which is where a ventilation plant lives, and that
 looked like the mechanism.</p>
-<p>It is one mechanism, not the mechanism. A second corpus of 37 sessions
-put a Long-eared Owl in 24 of them — 65 per cent, in daylight, in a
-city, across spring and summer — and the association with those
+<p>It is one mechanism of several. A second corpus of 37 sessions
+put a Long-eared Owl in 24 of them (65 per cent), in daylight, in a
+city, across spring and summer. The association with those
 sessions' mechanical index ran the <em>other</em> way: median 0.066 where the
 owl appeared against 0.292 where it did not, a factor of 4.5 at
 Mann–Whitney p = 0.00039. Those false detections lived in the quiet,
 where a low noise floor lets faint and ambiguous material through.</p>
 <p>Three habits follow:</p>
 <ul>
-<li><strong>Run a control, not a higher threshold.</strong> Same settings, same
-  recorder, recordings that certainly contain no birds — a plant room,
-  a corridor at night — and treat every species that comes back as
-  confusable. Include quiet controls as well as loud ones. Report what
-  the control removed, rather than quietly reporting the remainder.</li>
+<li><strong>Run a control, not a higher threshold.</strong> Use the same settings and
+  the same recorder on recordings that certainly contain no birds, such
+  as a plant room or a corridor at night, and treat every species that
+  comes back as confusable. Include quiet controls as well as loud ones.
+  Report what the control removed, not only the remainder.</li>
 <li><strong>Read the rate, not the entry.</strong> A regionally unremarkable species
   becomes a finding or an artefact depending on how often it appears.
-  Long-eared Owls do live around that city; they are not in 24
-  different places across two seasons in the middle of the day.</li>
+  Long-eared Owls do live around that city, but not in 24 different
+  places across two seasons in the middle of the day.</li>
 <li><strong>Check the calendar against the range.</strong> The same list held a Common
   Swift in October, and swifts have left the country by the end of
-  August. One detection out of season disqualifies itself on a fact
-  nothing acoustic can rescue.</li>
+  August, so that detection is disqualified by the calendar alone.</li>
 </ul>
-<p>A low confidence threshold is defensible — a low threshold with an
-explicit validation step beats a high one that hides its own failures —
-and it is only defensible while the validation step actually happens.</p>
+<p>A low confidence threshold with an explicit validation step is
+preferable to a high one that hides its own failures, provided the
+validation step is carried out.</p>
 </div>
 
 
@@ -2230,7 +2229,7 @@ and it is only defensible while the validation step actually happens.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 13, 2026 17:35:56 UTC">August 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

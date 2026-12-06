@@ -2208,15 +2208,15 @@
 <h1 id="spaced-microphone-array">Spaced-microphone array</h1>
 <p>The toolbox reads space in three ways, differing in where the microphones
 sit. <a href="../spatial/">Spatial analysis</a> reads a soundfield sampled at one point
-— co-located ambisonic capsules — and asks <em>from which direction</em>; the
+(co-located ambisonic capsules) and asks <em>from which direction</em>. The
 <a href="../network/">multi-room acoustic network</a> reads one microphone per room and
-asks <em>through which fabric</em>; <code>array</code> sits between them: a handful of spaced
-omnis in one room, the SINS nodes' linear four-MEMS arrays being the model
+asks <em>through which fabric</em>. <code>array</code> sits between them: a handful of spaced
+omnis in one room, with the SINS nodes' linear four-MEMS arrays as the model
 case. Across a spaced array a wavefront arrives at each capsule at a
 slightly different time, and the pattern of those arrival-time differences
-carries a bearing; how coherent the channels remain across frequency
+carries a bearing. How coherent the channels remain across frequency
 carries a direct-versus-diffuse reading. Neither needs a soundfield
-microphone to have been present.</p>
+microphone.</p>
 <p><img alt="Bearing track of a source moving past a four-mic linear array: bearing sweeps across the half-plane, confidence collapsing during the diffuse-only interval (documentation demo data)." src="../../img/array_bearing.png" /></p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>array<span class="w"> </span>node.wav<span class="w"> </span>--geometry<span class="w"> </span>geometry.json
 <span class="c1">#   4 mics, 6 pairs, 1199 frames of 0.100 s</span>
@@ -2232,7 +2232,7 @@ of sound); a flat list is read as positions along one line:</p>
 </code></pre></div>
 <h2 id="how-it-works">How it works</h2>
 <ul>
-<li><strong>TDOA</strong> (<code>tdoa</code>) — every frame (default 100 ms, hopped by half) is
+<li><strong>TDOA</strong> (<code>tdoa</code>): every frame (default 100 ms, hopped by half) is
   Hann-windowed and, per mic pair, the PHAT-weighted cross-power spectrum
   is inverted to a generalised cross-correlation (GCC-PHAT). The peak is
   searched only over physically possible lags (± spacing / c) and refined
@@ -2240,58 +2240,58 @@ of sound); a flat list is read as positions along one line:</p>
   for pair <code>(i, j)</code>, positive when the wavefront reaches mic <em>j</em> first.
   Each estimate carries the GCC peak height (1 for a clean single delay,
   near 0 for decorrelated channels) and its <em>prominence</em> over the
-  strongest rival lag — the confidence base.</li>
-<li><strong>Bearing</strong> (<code>bearing</code>) — for mics on one line with axis <em>u</em>, a plane
+  strongest rival lag, which is the confidence base.</li>
+<li><strong>Bearing</strong> (<code>bearing</code>): for mics on one line with axis <em>u</em>, a plane
   wave from cone angle θ gives <code>tau_ij = −(s_i − s_j) cos θ / c</code>, so each
   frame's <code>cos θ</code> is a prominence-weighted least-squares fit across all
   pairs. Bearings run 0–180° from the axis (0/180 = endfire, 90 =
-  broadside); the confidence stream is the median GCC prominence across
+  broadside). The confidence stream is the median GCC prominence across
   pairs, and frames whose fit falls outside |cos θ| ≤ 1 are flagged
   <code>clipped</code>.</li>
-<li><strong>Coherence profile</strong> (<code>coherence_profile</code>) — per window (default 4 s)
+<li><strong>Coherence profile</strong> (<code>coherence_profile</code>): per window (default 4 s)
   the magnitude-squared coherence of every pair versus frequency, next to
   the analytic diffuse-field curve for spaced omnis at that spacing,
   <code>sinc(2 f d / c)²</code>.</li>
-<li><strong>Diffuseness proxy</strong> (<code>gamma_array</code>) — per window, the energy-weighted
+<li><strong>Diffuseness proxy</strong> (<code>gamma_array</code>): per window, the energy-weighted
   excess of measured coherence over the diffuse curve (taken where the
   curve has fallen below 0.5, so the spacing is informative) is normalised
-  to a directness reading; <code>gamma_array</code> is one minus its median across
-  pairs: 0 when a coherent wavefront crosses the array, 1 when coherence
+  to a directness reading. <code>gamma_array</code> is one minus its median across
+  pairs, 0 when a coherent wavefront crosses the array, 1 when coherence
   sits at or below the diffuse prediction.</li>
 </ul>
 <p><img alt="Inter-channel coherence per spacing against the analytic diffuse-field curves (dashed), over the gamma_array timeline (documentation demo data)." src="../../img/array_coherence.png" /></p>
 <h2 id="honest-limits">Honest limits</h2>
 <ul>
-<li><strong>Front–back ambiguity</strong> — a linear array observes only the cone angle:
+<li><strong>Front–back ambiguity</strong>: a linear array observes only the cone angle, and
   the two sides of its axis fold onto one bearing, and nothing in the data
   can unfold them. Triangulation resolves the fold only when the node
   geometry breaks the mirror symmetry (see below).</li>
-<li><strong>Endfire blindness</strong> — near 0° and 180° the delay–angle mapping
+<li><strong>Endfire blindness</strong>: near 0° and 180° the delay–angle mapping
   flattens (<code>dτ/dθ → 0</code>), so endfire bearings are low-resolution even at
   high confidence, and fits pushed past the physical limit are clipped to
   the endfire and flagged.</li>
-<li><strong><code>gamma_array</code> is a proxy</strong> — it is built from spaced-omni coherence
+<li><strong><code>gamma_array</code> is a proxy</strong>: it is built from spaced-omni coherence
   deviations and is deliberately named apart from the first-order-ambisonic
   diffuseness ψ (<code>diffuse</code> in the feature cache), an energetic soundfield
-  measure at a single point. The two agree in tendency, not in value; do
+  measure at a single point. The two agree in tendency but not in value, so do
   not pool them in one column.</li>
-<li><strong>One clock per node</strong> — TDOAs compare channels of one interface, so
+<li><strong>One clock per node</strong>: TDOAs compare channels of one interface, so
   sample-synchronous capture is assumed within a node. Across nodes only
   bearings are combined, never sample times.</li>
 </ul>
 <h2 id="what-it-produces">What it produces</h2>
 <ul>
-<li><code>array.json</code> — geometry, per-pair median TDOAs (ms), bearing summary
+<li><code>array.json</code>: geometry, per-pair median TDOAs (ms), bearing summary
   over the confident frames (median, IQR, confident fraction), and the
   <code>gamma_array</code> median and IQR.</li>
-<li><code>array_bearing.png</code> — the bearing track, time × bearing with the
+<li><code>array_bearing.png</code>: the bearing track, time × bearing with the
   confidence as colour (linear geometries only).</li>
-<li><code>array_coherence.png</code> — measured coherence per spacing against the
+<li><code>array_coherence.png</code>: measured coherence per spacing against the
   dashed diffuse-field curves, over the <code>gamma_array</code> timeline.</li>
 </ul>
 <h2 id="triangulation-across-nodes">Triangulation across nodes</h2>
 <p>With two or more nodes bearing on the same event, <code>triangulate</code> intersects
-the bearing streams on a floor plan by weighted least squares — a library
+the bearing streams on a floor plan by weighted least squares. It is a library
 call, since it needs several recordings on a shared clock. The floor plan
 gives each node's position and the world direction of its array axis
 (anticlockwise from +x, first mic towards last):</p>
@@ -2300,16 +2300,16 @@ gives each node's position and the world direction of its array axis
 <span class="w">  </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kitchen"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">],</span><span class="w"> </span><span class="nt">"axis_deg"</span><span class="p">:</span><span class="w"> </span><span class="mf">90.0</span><span class="p">}</span>
 <span class="p">]}</span>
 </code></pre></div>
-<p>Each linear-array bearing admits two world rays, <code>axis_deg ± bearing</code>;
-every sign combination is solved and the one with the smallest residual
+<p>Each linear-array bearing admits two world rays, <code>axis_deg ± bearing</code>.
+Every sign combination is solved and the one with the smallest residual
 wins, with rays that would place the source behind a node rejected. When
-the runner-up fits almost as well — parallel array axes make the two sides
-genuinely indistinguishable — the fix is flagged <code>ambiguous</code> rather than
-silently resolved. With exactly two nodes any two non-parallel rays meet
-exactly, so only mirror rays that fall behind a node can be eliminated;
-a third node makes the residual itself discriminating. The residual (RMS ray-to-point distance) is the coarse
-uncertainty: treat each position as a blob of about that radius, and
-distrust fixes whose intersection angle is small.</p>
+the runner-up fits almost as well (parallel array axes make the two sides
+indistinguishable), the fix is flagged <code>ambiguous</code> and left unresolved.
+With exactly two nodes any two non-parallel rays meet exactly, so only
+mirror rays that fall behind a node can be eliminated. A third node makes
+the residual itself discriminating. The residual (RMS ray-to-point
+distance) is the coarse uncertainty: treat each position as a blob of about
+that radius, and distrust fixes whose intersection angle is small.</p>
 <p>A worked synthetic example, with the bearing streams built directly from
 the plan geometry (in practice they come from <code>bearing(tdoa(...))</code> per
 node):</p>
@@ -2339,28 +2339,28 @@ node):</p>
 </code></pre></div>
 <p><img alt="Three-node triangulation of a source walking across a floor plan: array axes as arrows, fixes coloured by time, a few flagged ambiguous where the geometry turns momentarily symmetric (documentation demo data)." src="../../img/array_triangulate.png" /></p>
 <h2 id="when-the-spacing-was-never-written-down">When the spacing was never written down</h2>
-<p>Everything above needs <code>load_geometry</code> — the mic positions in metres. Plenty of
+<p>Everything above needs <code>load_geometry</code>, the mic positions in metres, and many
 archives do not have them. <code>near_source_index</code> is the fallback: mean
-inter-channel coherence in one band, averaged over every channel pair, assuming
+inter-channel coherence in one band, averaged over all channel pairs, assuming
 nothing about which channel sits where.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape.array</span><span class="w"> </span><span class="kn">import</span> <span class="n">near_source_index</span>
 <span class="n">v</span> <span class="o">=</span> <span class="n">near_source_index</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">band</span><span class="o">=</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">))</span>   <span class="c1"># x is (samples, channels)</span>
 </code></pre></div>
-<p>It answers one question — how directional is this moment — and it answers it
-without calibration, because a ratio between two channels of one device divides
-that device's gain out. On a network of uncalibrated nodes that is worth a good
-deal: on the SINS corpus a single fixed threshold, no per-node tuning, separates
-loud activity from an empty room at 95.5 % across twelve nodes.</p>
-<p><strong>It is not an occupancy detector.</strong> Over 749 labelled minutes of that corpus a
+<p>It measures how directional a moment is, and it needs no calibration, because a
+ratio between two channels of one device divides that device's gain out. On the
+SINS corpus, a network of uncalibrated nodes, a single fixed threshold with no
+per-node tuning separates loud activity from an empty room at 95.5 % across
+twelve nodes.</p>
+<p>The index does not detect occupancy. Over 749 labelled minutes of that corpus a
 television playing to an empty room scored higher than any class with a person
 in it (0.717 against 0.678 for a vacuum cleaner), and a person working quietly
 scored 0.365 against 0.247 for an empty room. It detects a near <em>sound source</em>.
 A loudspeaker is one; a silent person is not.</p>
-<p>Two practical points. Keep <code>band</code> below the array's spatial aliasing limit,
-<code>c / 2d</code> — under about 2 kHz is safe for capsules a few centimetres apart, and
-a band that is too high collapses towards zero for every input alike. And the
-reading is comparable only against itself and against arrays of the same build:
-there is no absolute scale, which is the price of taking no geometry.</p>
+<p>Keep <code>band</code> below the array's spatial aliasing limit, <code>c / 2d</code>. Under about
+2 kHz is safe for capsules a few centimetres apart, and a band that is too high
+collapses towards zero for all inputs alike. The reading is comparable only
+against itself and against arrays of the same build. It has no absolute scale,
+since it takes no geometry.</p>
 <h2 id="programmatic-helpers">Programmatic helpers</h2>
 <p><code>ambiscape.array</code> exposes the pieces directly: <code>load_geometry</code>, <code>tdoa</code>,
 <code>bearing</code>, <code>bearing_figure</code>, <code>near_source_index</code>, <code>coherence_profile</code>,
@@ -2388,7 +2388,7 @@ there is no absolute scale, which is the price of taking no geometry.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 14, 2026 09:14:02 UTC">August 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

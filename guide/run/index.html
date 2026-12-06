@@ -2184,7 +2184,7 @@
 
 
 <h1 id="one-folder-per-recording">One folder per recording</h1>
-<p>A recording arrives as one or more files; <code>ambiscape run</code> turns the folder
+<p>A recording arrives as one or more files. <code>ambiscape run</code> turns the folder
 that holds them into a finished analysis, without anything else around it.
 Put the takes in a folder, describe them in a <code>session.json</code>, and run:</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>init<span class="w"> </span>SESSION/<span class="w">          </span><span class="c1"># writes a session.json skeleton</span>
@@ -2194,8 +2194,8 @@ ambiscape<span class="w"> </span>run<span class="w"> </span>SESSION/
 <p>The folder then holds everything: the ambiscape outputs in <code>analysis/</code>, the
 session <code>README.md</code> that <code>analyze</code> writes, listening clips in <code>listen/</code>, and,
 if a <code>REPORT.template.md</code> is present, a <code>REPORT.md</code> filled from <code>analysis/</code>.
-For a recording you keep making, such as a soundscape a day, the folder is the
-unit that is copied, moved and deposited; nothing it needs lives elsewhere.</p>
+For a recurring recording, such as a soundscape a day, the folder is the
+unit that is copied, moved and deposited, and nothing it needs lives elsewhere.</p>
 <h2 id="the-stages">The stages</h2>
 <p><code>run</code> goes through seven stages in order. <code>--stage</code> picks some of them
 (repeatable) and <code>--no-ml</code> skips the three that need <code>ambiscape[ml]</code>.</p>
@@ -2245,15 +2245,15 @@ unit that is copied, moved and deposited; nothing it needs lives elsewhere.</p>
 </tr>
 </tbody>
 </table>
-<p>Each pass of the first five stages runs in its own process. This matters
-for the machine-learning stages: importing tensorflow (BirdNET) before torch
+<p>Each pass of the first five stages runs in its own process. In the
+machine-learning stages, importing tensorflow (BirdNET) before torch
 hides the GPU from torch, and in separate processes neither sees the other. A
 failed pass prints a <code>!!! failed</code> line and the run continues, so one missing
 extra does not cost the rest. The tag stage resumes: a take whose cache exists
 is skipped.</p>
-<p>A night takes about an hour, most of it in <code>birdnet</code>, <code>speechgate</code> and <code>iso</code>;
-run long sessions as a memory-capped service rather than in a terminal you
-might close, and send the output to a log, which then reads as the record of
+<p>A night takes about an hour, most of it in <code>birdnet</code>, <code>speechgate</code> and <code>iso</code>.
+Run long sessions as a memory-capped service, not in a terminal that
+might be closed, and send the output to a log, which then serves as the record of
 the run.</p>
 <h2 id="sessionjson">session.json</h2>
 <table>
@@ -2293,7 +2293,7 @@ the run.</p>
 <p>The clock in <code>listen</code>, and every clock in the outputs, is the session clock:
 the recorder's own, moved by <code>calibration.json</code> where the recorder was off.
 A recorder that kept its home time zone abroad needs a <code>clock_offset_s</code> there,
-or every time in the report is an hour out.</p>
+or all times in the report are an hour out.</p>
 <h2 id="handled-ends">Handled ends</h2>
 <p>The first and last minutes of a recording are usually the recordist setting
 the device down and picking it up. In a quiet room one set-down knock can
@@ -2316,7 +2316,7 @@ stored as text, such as a clock time or a table from <code>tables.json</code>, g
 it is; numbers print with a true minus sign. A missing key or a null value
 stops the build with the placeholder's name, so a report never shows a blank
 where a measurement should be, and a number in it is never typed by hand. The
-prose around the placeholders is yours: <code>run</code> measures, the template says what
+prose around the placeholders is written by hand: <code>run</code> measures, and the template says what
 the measurement means.</p>
 <p>Analyses that only one recording needs, such as a breathing-rate test for a
 night with sleepers, stay in that folder as scripts that read and write
@@ -2350,7 +2350,7 @@ night with sleepers, stay in that folder as scripts that read and write
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 4, 2026 09:40:29 UTC">October 4, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

@@ -2140,10 +2140,10 @@
 
 
 <h1 id="perceptual-survey-iso-12913-2">Perceptual survey (ISO 12913-2)</h1>
-<p>Everything else in the toolbox measures a soundscape; the <code>survey</code> command
-asks people. It ingests ISO 12913-2 <em>Method A</em> questionnaire responses —
-the eight perceived affective qualities <em>pleasant, chaotic, vibrant,
-uneventful, calm, annoying, eventful, monotonous</em> — and projects them onto
+<p>The rest of the toolbox measures a soundscape, while the <code>survey</code> command
+asks people. It ingests ISO 12913-2 <em>Method A</em> questionnaire responses
+(the eight perceived affective qualities <em>pleasant, chaotic, vibrant,
+uneventful, calm, annoying, eventful, monotonous</em>) and projects them onto
 the ISO/TS 12913-3 two-dimensional circumplex:</p>
 <div class="highlight"><pre><span></span><code>Pleasantness = (p − a) + cos45°·(ca − ch) + cos45°·(v − m)
 Eventfulness = (e − u) + cos45°·(ch − ca) + cos45°·(v − m)
@@ -2162,10 +2162,10 @@ Eventfulness = (e − u) + cos45°·(ch − ca) + cos45°·(v − m)
 <p><code>-o</code> picks the output directory (default <code>SESSION/analysis</code>).</p>
 <p><img alt="Survey circumplex: one point per respondent, the mean as a diamond, and the 95% covariance ellipse." src="../../img/survey.png" /></p>
 <h2 id="the-response-csv">The response CSV</h2>
-<p>One row per respondent; the eight scale names as columns
+<p>The CSV has one row per respondent and the eight scale names as columns
 (case-insensitive, any order). The coded scale is auto-detected: values
 within 1–5 read as the printed 5-point Likert form, anything larger as
-the 0–100 digital slider — both normalise to the same circumplex. A
+the 0–100 digital slider, and both normalise to the same circumplex. A
 <code>respondent</code>/<code>participant</code>/<code>id</code>/<code>subject</code> column (if present) names the
 rows; <em>extra columns</em> such as appropriateness or loudness ratings ride
 along into <code>survey.json</code>, with numeric ones averaged into the summary.
@@ -2176,16 +2176,16 @@ berit,4,1,2,4,4,2,2,2,40
 </code></pre></div>
 <h2 id="outputs">Outputs</h2>
 <ul>
-<li><strong><code>survey.png</code></strong> — the circumplex: one point per respondent, the mean
+<li><strong><code>survey.png</code></strong>: the circumplex, one point per respondent, the mean
   as a diamond, and the 95% covariance ellipse of the respondent cloud
   (drawn for n ≥ 3).</li>
-<li><strong><code>survey.json</code></strong> — per-respondent coordinates and raw ratings, mean,
+<li><strong><code>survey.json</code></strong>: per-respondent coordinates and raw ratings, mean,
   SD, dispersion (RMS distance from the mean point), quadrant, ellipse
   parameters, and extras.</li>
 <li><strong><code>summary.json</code></strong> gains <code>srv_</code>-prefixed keys (<code>srv_n</code>,
   <code>srv_pleasantness_mean</code>, <code>srv_eventfulness_mean</code>, <code>srv_dispersion</code>,
-  <code>srv_quadrant</code>, SDs) — the same join as the <code>vis_</code> keys from the
-  vision module — so <a href="../catalog/"><code>ambiscape catalog</code></a> ranks a corpus
+  <code>srv_quadrant</code>, SDs), the same join as the <code>vis_</code> keys from the
+  vision module, so <a href="../catalog/"><code>ambiscape catalog</code></a> ranks a corpus
   perceptually next to the acoustic descriptors:</li>
 </ul>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>catalog<span class="w"> </span>CORPUS/<span class="w"> </span>--sort<span class="w"> </span>srv_pleasantness_mean
@@ -2193,10 +2193,10 @@ berit,4,1,2,4,4,2,2,2,40
 <p>When the session already has an acoustic <code>summary.json</code> (from
 <code>analyze</code>), the command also prints a short <em>perception-vs-measurement
 table</em> pairing each available descriptor with the coordinate it is
-classically regressed against — LAeq, L90, and NDSI vs pleasantness,
-event rate vs eventfulness — and stores the rows in <code>survey.json</code> under
-<code>vs_measurement</code>. That is the dose–response view in miniature: does the
-quieter session actually <em>feel</em> more pleasant?</p>
+classically regressed against (LAeq, L90, and NDSI vs pleasantness,
+event rate vs eventfulness), and stores the rows in <code>survey.json</code> under
+<code>vs_measurement</code>. This is a small dose–response view: does the
+quieter session <em>feel</em> more pleasant?</p>
 <h2 id="in-a-notebook">In a notebook</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">survey</span>
 
@@ -2207,10 +2207,10 @@ quieter session actually <em>feel</em> more pleasant?</p>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Protocol vs software</p>
-<p>This closes the data-handling half of ISO 12913-2: collection
+<p>The command covers the data-handling half of ISO 12913-2. Collection
 remains a protocol matter (soundwalk design, instruction wording,
 translation of the scale labels). As with the
-<a href="../acoustics/">psychoacoustic indicators</a>, the honest claim is
+<a href="../acoustics/">psychoacoustic indicators</a>, the accurate claim is
 <em>"12913-2-informed collection, 12913-3 analysis"</em>, with the
 protocol documented alongside the numbers.</p>
 </div>
@@ -2236,7 +2236,7 @@ protocol documented alongside the numbers.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 10, 2026 13:03:20 UTC">August 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

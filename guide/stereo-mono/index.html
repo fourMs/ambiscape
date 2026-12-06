@@ -2197,27 +2197,27 @@ and spatial width. ambiscape derives two cues per second, over the
 <ul>
 <li><strong>Azimuth</strong> = the inter-channel energy balance mapped to ±90°,
   <code>90·(P_L − P_R)/(P_L + P_R)</code>. <code>0</code> is centre, positive is left, negative is
-  right. It is a <em>lateral cue</em>, not a calibrated bearing: a hard-panned source
-  reads toward ±90° but the mapping depends on the recording's stereo base.</li>
+  right. It is a <em>lateral cue</em> and not a calibrated bearing. A hard-panned source
+  reads toward ±90°, but the mapping depends on the recording's stereo base.</li>
 <li><strong>Diffuseness</strong> = one minus the magnitude coherence between the channels,
   <code>1 − |Σ L·conj(R)| / √(Σ|L|²·Σ|R|²)</code>. A coherent, centred point source
-  reads near 0; a decorrelated, enveloping field (reverberation, a wide
+  reads near 0, and a decorrelated, enveloping field (reverberation, a wide
   ambient bed) reads near 1.</li>
 </ul>
 <p>The azimuth-based descriptors (<code>azimuth_mean_deg</code>, <code>azimuth_R</code>,
 <code>directional_entropy</code>, <code>fgbg_az_overlap</code>) are reported for stereo as lateral
-quantities; the elevation-based ones (<code>elevation_fg_median_deg</code>,
+quantities. The elevation-based ones (<code>elevation_fg_median_deg</code>,
 <code>above_horizon_fraction</code>, <code>below_horizon_fraction</code>) are <code>null</code>. For mono every
 directional descriptor is <code>null</code> and the directogram is skipped.</p>
 <p>The audio-reading follow-on modules are mode-aware too: <code>music</code> (tempo,
 chroma), <code>tonality</code>, <code>rhythm</code> and <code>timbre</code> run on the same mono reference, so
-they work on stereo and mono inputs, though <code>rhythm</code> simply reports no source
+they work on stereo and mono inputs, though <code>rhythm</code> reports no source
 azimuth off ambisonics. <code>enf</code> (mains-hum tracking) reads the raw line and is
-channel-agnostic. In other words, a café phone recording can be characterised
+channel-agnostic. A café phone recording can therefore be characterised
 across <em>coexisting</em> layers at once: electricity (<code>ambiscape enf</code>), music
 (<code>ambiscape music</code> / <code>tonality</code>), and biophony (<code>analyze</code>'s bird band).
-Indoors that bird band responds to music, not birds, so use the trained
-classifier via <code>ambiscape birdnet</code> to be sure.</p>
+Indoors that bird band responds to music, so confirm birds with the trained
+classifier via <code>ambiscape birdnet</code>.</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>analyze<span class="w"> </span>path/to/cafe<span class="w">          </span><span class="c1"># a folder with one stereo .m4a</span>
 <span class="c1"># the generated session README.md records the mode:</span>
 <span class="c1">#   "2-channel stereo. azimuth is a lateral L/R balance; no elevation."</span>
@@ -2237,11 +2237,11 @@ classifier via <code>ambiscape birdnet</code> to be sure.</p>
 </ul>
 <h2 id="caveats">Caveats</h2>
 <p>Lossy phone audio and a narrow stereo base make the directional read
-<em>indicative, not calibrated</em>. It is good for "is this centred or lateral,
+<em>indicative, not calibrated</em>. It answers "is this centred or lateral,
 point-like or enveloping, and does the foreground come from where the
-background sits," not for degree-accurate bearings. And remember the biophony/bird-band
-descriptors key off spectral energy in the 2–8 kHz band: indoors they respond
-to music and machines, not birds. For true 3-D direction, record ambisonics.</p>
+background sits," but does not give degree-accurate bearings. The biophony/bird-band
+descriptors key off spectral energy in the 2–8 kHz band, so indoors they respond
+to music and machines. For true 3-D direction, record ambisonics.</p>
 
 
 
@@ -2264,7 +2264,7 @@ to music and machines, not birds. For true 3-D direction, record ambisonics.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 31, 2026 21:04:28 UTC">August 31, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

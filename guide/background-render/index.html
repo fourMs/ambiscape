@@ -2171,9 +2171,9 @@ tools live behind <code>ambiscape background</code>:</p>
   <em>original, untouched</em> audio that best summarises what the place sounds
   like when nothing in particular is happening.</li>
 </ul>
-<p>Use the bed when you need the background as a continuous signal (ambience
-beds, keynote study, masking analysis); use the excerpt when you need a
-compact, artefact-free <em>summary</em> of the space, a soundscape thumbnail.</p>
+<p>The bed serves where the background is needed as a continuous signal (ambience
+beds, keynote study, masking analysis). The excerpt serves as a compact,
+artefact-free <em>summary</em> of the space, a soundscape thumbnail.</p>
 <p>The excerpt's filename is prefixed with its wall clock, as
 <code>YYYYMMDD_HHMMSS</code>, which is the stamp <code>open_session</code> reads. A folder of
 excerpts is therefore itself a session, on the clock it was cut from, and
@@ -2185,10 +2185,9 @@ ambiscape<span class="w"> </span>background<span class="w"> </span>SESSION/<span
 </code></pre></div>
 <p>Method: the short-time spectrogram is compared against a per-frequency
 background surface, which is the median magnitude in 10 s blocks, followed
-by a running <em>minimum</em> over ±60 s of blocks. The minimum-statistics step is
-what makes it work on real material: a chime that rings for two minutes
-straight cannot raise its own ceiling. Every time-frequency cell is then
-capped at the surface plus the margin (phases untouched), the gain field
+by a running <em>minimum</em> over ±60 s of blocks. With the minimum-statistics step,
+a chime that rings for two minutes straight cannot raise its own ceiling.
+Every time-frequency cell is then capped at the surface plus the margin (phases untouched), the gain field
 is lightly smoothed against musical noise, and re-capped so smoothing can
 never lift a cell back above the surface. Output is a 24-bit WAV at the
 take's rate and channel count, plus <code>background_render.json</code> with the
@@ -2199,10 +2198,10 @@ survives (city hum, ventilation, room tone). At ~12 dB (the default),
 quiet iterative keynotes survive too, so that a tower clock's ticking keeps
 ~85 % of its envelope-periodicity prominence while chimes and speech
 flatten. On the Belfort machine-room recording the carillon's emergence
-drops from +36 dB to the cap; across a 26-session test corpus (cafés,
+drops from +36 dB to the cap. Across a 26-session test corpus (cafés,
 woods, escalators, an airplane cabin) residual exceedance is 0.00 %
-everywhere. The best sanity check is that a steady-state soundscape like
-the airplane passes through essentially unchanged, engine tones intact.</p>
+everywhere. A steady-state soundscape such as the airplane cabin passes
+through unchanged, with its engine tones intact.</p>
 <p>Long takes are processed in <code>chunk_s</code> pieces (default 20 min) with the
 minimum-statistics context on each side and 50 ms crossfaded joins, so
 memory stays bounded for any duration (a 98-minute café: 7.5 GB peak
@@ -2222,11 +2221,10 @@ In a session of several takes, such as an overnight recording split at
 the recorder's 2 GB limit, only windows inside one take are scored; the
 excerpt is named after the take it is cut from, and <code>take</code> and
 <code>t0_in_take_s</code> in the JSON locate it in that file.</p>
-<p>The picker's behaviour on real material is reassuringly boring: in a
-uniformly quiet night recording it takes the first window (anywhere is
-characteristic); in a 98-minute café it finds a calm stretch an hour in;
-in the Belfort machine room it independently selects the same calm
-post-chime minute a human picked for clock-tick analysis. That minute is
+<p>In a uniformly quiet night recording the picker takes the first window,
+since anywhere is characteristic. In a 98-minute café it finds a calm stretch
+an hour in. In the Belfort machine room it selects the same calm post-chime
+minute a human picked for clock-tick analysis. That minute is
 ticking, room tone and distant city, at 0.5 dB spectral distance from the
 background profile.</p>
 <h2 id="from-python">From Python</h2>
@@ -2254,8 +2252,8 @@ background profile.</p>
   remain listenable, but exact spatial coherence under heavy capping is
   not guaranteed.</li>
 <li>On takes much shorter than a minute the background estimate collapses
-  to a single block, so "background" is only weakly defined, and you
-  should expect gentler foreground suppression there.</li>
+  to a single block, so "background" is only weakly defined and foreground
+  suppression is gentler.</li>
 </ul>
 
 
@@ -2279,7 +2277,7 @@ background profile.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 3, 2026 20:32:11 UTC">October 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

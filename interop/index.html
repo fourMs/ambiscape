@@ -2205,7 +2205,7 @@
 
 <h1 id="working-with-the-other-fourms-packages">Working with the other fourMs packages</h1>
 <p>ambiscape handles sound. When a question involves bodies, video or music corpora, another package
-owns it, and the packages are meant to meet at file boundaries rather than by importing one another.</p>
+owns it. The packages meet at file boundaries and do not import one another.</p>
 <h2 id="who-owns-what">Who owns what</h2>
 <table>
 <thead>
@@ -2229,7 +2229,7 @@ owns it, and the packages are meant to meet at file boundaries rather than by im
 <tr>
 <td><code>musicalgestures</code> (MGT)</td>
 <td>video in, visual features out</td>
-<td>~282 MB — opencv, librosa, numba, scikit-image, ffmpeg</td>
+<td>~282 MB: opencv, librosa, numba, scikit-image, ffmpeg</td>
 </tr>
 <tr>
 <td><code>musiscape</code></td>
@@ -2244,45 +2244,42 @@ owns it, and the packages are meant to meet at file boundaries rather than by im
 </tbody>
 </table>
 <p>The dependency arrow points from the heavy packages to the light ones. ambiscape does not import
-MGT, micromotion or musiscape; MGT's <code>_soundscape.py</code> consumes ambiscape's <em>output</em> and adapts it at
-the seam. It stays that way because someone analysing a field recording should not have to install a
-computer-vision stack, and someone analysing accelerometer data should not have to install an audio
-one.</p>
+MGT, micromotion or musiscape. MGT's <code>_soundscape.py</code> consumes ambiscape's <em>output</em> and adapts it at
+the seam. We keep it that way so that analysing a field recording does not require a computer-vision
+stack, and analysing accelerometer data does not require an audio one.</p>
 <h2 id="the-file-boundary">The file boundary</h2>
 <p>Where the packages hand audio to one another, two conventions carry what the
 audio itself cannot.</p>
 <p>A <strong>leading <code>YYYYMMDD_HHMMSS</code> in the filename</strong>, in local wall-clock time.
 <code>open_session</code> takes a recording's start from its BWF timestamp if there is
-one, else from this stamp, else from the file's modification time --- and
-that last fallback silently dates a segment to whenever it was written
-rather than to when it was recorded. Anything writing audio for another tool
-should write the stamp; <code>io.export_segment</code> does.</p>
+one, else from this stamp, else from the file's modification time. That last
+fallback silently dates a segment to when it was written, not when it was
+recorded. Anything writing audio for another tool should write the stamp, as
+<code>io.export_segment</code> does.</p>
 <p><strong>FLAC for exchanged audio that is not archival.</strong> Lossless, roughly half
 the size of WAV, and read natively on every side. WAV keeps its place for
 bit-exact excerpts, where the BWF chunk and the source's own PCM subtype are
 the point.</p>
 <h2 id="crossing-to-micromotion">Crossing to micromotion</h2>
-<p><strong>One function does not merely cross, it defers.</strong> Since 0.40.0
+<p><strong>One function defers to micromotion.</strong> Since 0.40.0
 <code>ambiscape.circstats.circ_corr</code> is a re-export of
 <code>micromotion.circular.circ_corr</code>, because micromotion owns circular statistics
-in this family. It returns that package's dict, so callers want
-<code>circ_corr(a, b)["r"]</code> and gain a <code>p</code> the old local copy never offered. The
-import is lazy and the dependency is the <code>circular</code> extra
-(<code>pip install ambiscape[circular]</code>), so ambiscape still installs on its own ---
-only <code>entrain.directional_correlation</code> needs micromotion present. The two had
-carried the same Jammalamadaka--SenGupta formula under one name and returned
-different types, which is the failure a shared name is supposed to prevent.</p>
+in this family. It returns that package's dict, so callers read
+<code>circ_corr(a, b)["r"]</code> and also get a <code>p</code>. The import is lazy and the
+dependency is the <code>circular</code> extra (<code>pip install ambiscape[circular]</code>), so
+ambiscape still installs on its own. Only <code>entrain.directional_correlation</code>
+needs micromotion present. One implementation of the Jammalamadaka–SenGupta
+formula keeps one name from returning two different types.</p>
 <p>The common case is a recording where a body and its surroundings were captured together, and the
-question is whether they relate. ambiscape produces the per-second sound side; micromotion produces
-the per-second motion side; the join happens in your own analysis on a shared clock.</p>
-<p>Two things that have cost real time on exactly this join:</p>
-<p><em>Clocks are not shared just because the recordings are simultaneous.</em> Devices started separately
-drift, and phone apps in particular can suspend and lose time from the timeline entirely rather than
-leaving a gap. See micromotion's <a href="https://fourms.github.io/micromotion/formats/">formats guide</a> for
+question is whether they relate. ambiscape produces the per-second sound side and micromotion the
+per-second motion side. The join happens in the analysis itself, on a shared clock.</p>
+<p>Two pitfalls on this join:</p>
+<p><em>Simultaneous recordings do not share a clock.</em> Devices started separately drift, and phone apps
+in particular can suspend and drop time from the timeline entirely, leaving no gap. See micromotion's <a href="https://fourms.github.io/micromotion/formats/">formats guide</a> for
 what Physics Toolbox does to its own timestamps. Align on a physical event that appears in both
-signals, such as a tap that registers in the accelerometer <em>and</em> the microphone, rather than on file
+signals, such as a tap that registers in the accelerometer <em>and</em> the microphone, not on file
 timestamps.</p>
-<p><em>A cross-modal null needs a positive control.</em> If motion does not track sound, the honest question
+<p><em>A cross-modal null needs a positive control.</em> If motion does not track sound, the question
 is whether the pipeline could have detected it. Correlating two <em>environmental</em> channels, say
 ambiscape's loudness against a visual-change trace, gives that control cheaply: if they track each
 other and the body tracks neither, the null is about the body.</p>
@@ -2292,14 +2289,14 @@ recordings, action cameras or room video. For GoPro <code>.360</code> and simila
 handles the projection.</p>
 <p>A GoPro MAX carries four audio channels which can be read as pseudo-ambisonics giving horizontal
 direction, so a session with no dedicated ambisonic recorder may still have a usable sound field.
-That is worth checking before writing a day off as audio-less.</p>
+Check this before writing a day off as audio-less.</p>
 <h2 id="when-the-overlap-is-real">When the overlap is real</h2>
-<p>Some functionality genuinely exists in more than one package. Prefer the package whose <em>domain</em> the
-question belongs to, and say in your analysis which implementation produced a number, since two
-implementations of "the same" measure rarely agree exactly, and a figure without its provenance
-cannot be reproduced or compared.</p>
+<p>Some functionality exists in more than one package. Prefer the package whose <em>domain</em> the question
+belongs to, and state in the analysis which implementation produced a number. Two implementations
+of "the same" measure rarely agree exactly, and a figure without its provenance cannot be reproduced
+or compared.</p>
 <h2 id="outside-the-fourms-family">Outside the fourMs family</h2>
-<p>Two packages in the wider toolbox landscape meet this one at a DataFrame. <a href="https://kineticstoolkit.uqam.ca/">Kinetics Toolkit</a> keeps data, time and events in a <code>TimeSeries</code> with <code>to_dataframe</code> and <code>from_dataframe</code>; read a C3D there, convert, and hand the frame to this package's functions. <a href="https://github.com/au-imclab/mopipe">mopipe</a> composes motion-capture processing as typed nodes over pandas; a function from this package can be wrapped as one node, since every function here takes and returns arrays or frames and holds no state.</p>
+<p>Two packages in the wider toolbox landscape meet this one at a DataFrame. <a href="https://kineticstoolkit.uqam.ca/">Kinetics Toolkit</a> keeps data, time and events in a <code>TimeSeries</code> with <code>to_dataframe</code> and <code>from_dataframe</code>; read a C3D there, convert, and hand the frame to this package's functions. <a href="https://github.com/au-imclab/mopipe">mopipe</a> composes motion-capture processing as typed nodes over pandas. A function from this package can be wrapped as one node, since the functions take and return arrays or frames and hold no state.</p>
 
 
 
@@ -2322,7 +2319,7 @@ cannot be reproduced or compared.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="September 18, 2026 05:18:28 UTC">September 18, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

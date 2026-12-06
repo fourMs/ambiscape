@@ -2162,10 +2162,10 @@
 
 
 <h1 id="soundwalks-walk-mode">Soundwalks (walk mode)</h1>
-<p>A walking recording breaks the toolbox's core assumption — one microphone,
-one place, one soundscape whose statistics converge with time. On a
+<p>A walking recording breaks the toolbox's core assumption of one microphone,
+one place and one soundscape whose statistics converge with time. On a
 soundwalk the non-stationarity <em>is</em> the signal, so <code>walk</code> inverts the
-pipeline: segment the recording into sub-soundscape <strong>zones</strong> first, then
+pipeline: segment the recording into sub-soundscape <em>zones</em> first, then
 describe each zone as a short stationary session, the way ISO/TS 12913-2
 soundwalks treat their stop points.</p>
 <h2 id="usage">Usage</h2>
@@ -2175,8 +2175,8 @@ ambiscape<span class="w"> </span>walk<span class="w"> </span>WALK/<span class="w
 </code></pre></div>
 <p>Outputs land in <code>WALK/analysis/</code>: <code>walk.md</code> (the zone table), 
 <code>walk_zones.tsv</code> (one row per zone), <code>route_profile.png</code> (spectrogram,
-level, cadence and diffuseness strips with zone boundaries), and — with a
-track — <code>route_map.png</code> (the route coloured by zone).</p>
+level, cadence and diffuseness strips with zone boundaries), and, with a
+track, <code>route_map.png</code> (the route coloured by zone).</p>
 <h2 id="what-it-computes">What it computes</h2>
 <ul>
 <li><strong>Zones</strong> from multivariate change-point detection on the cached 1 Hz
@@ -2186,38 +2186,39 @@ track — <code>route_map.png</code> (the route coloured by zone).</p>
   Transitions on a walk are gradients; read boundaries as centres of
   transition zones.</li>
 <li><strong>Per-zone descriptors</strong>: Leq, L10−L90, band fractions, flatness,
-  centroid, diffuseness, event rate — each zone treated as a short
+  centroid, diffuseness and event rate, with the zone treated as a short
   stationary session.</li>
 <li><strong>Step cadence</strong> from the 50 Hz envelope: <code>steps_per_min</code> is a
-  walking-speed proxy, <code>step_salience</code> says how much of the zone's
+  walking-speed proxy, and <code>step_salience</code> says how much of the zone's
   foreground is the walker's own feet.</li>
 <li><strong>A figure–ground regime per zone</strong>: <code>own-steps</code> (the gait owns the
   foreground), <code>external-events</code> (things keep emerging), <code>bed-only</code>
   (nothing does), <code>mixed</code>.</li>
 <li><strong>Self-noise gating</strong>: footfalls (envelope impulses, dilated) and wind
   (per-second low-band × diffuseness gusts) are masked out of a gated
-  level. Zones with clear gait report <code>leq_gated_dbfs</code> — what the place
-  sounds like without the walker — plus <code>step_time_fraction</code> and
-  <code>wind_time_fraction</code>. On the reference walk the walking group was
-  2–4 dB of its own quiet zones.</li>
+  level. Zones with clear gait report <code>leq_gated_dbfs</code> (what the place
+  sounds like without the walker), plus <code>step_time_fraction</code> and
+  <code>wind_time_fraction</code>. On the reference walk, gating lowered the level
+  of the zones with clear gait by 2–4 dB, the walking group's own
+  footfalls and wind.</li>
 <li><strong>GPS</strong> (<code>--gps track.gpx</code>): GPX track points give each zone a
-  distance, mean speed and midpoint position; track speed is an
+  distance, mean speed and midpoint position. Track speed is an
   independent cross-check on the acoustic cadence. <code>--gps-offset</code> shifts
   session time when recorder and tracker do not share a clock
   (<code>calibration.json</code> <code>clock_offset_s</code> is applied to the session already).</li>
 </ul>
 <h2 id="session-level-honesty">Session-level honesty</h2>
-<p><code>analyze</code> itself now diagnoses non-stationarity: a session whose features
+<p><code>analyze</code> itself diagnoses non-stationarity: a session whose features
 hold several regimes says so in its README, because session-level
 descriptors average over different places. Ecoacoustic indices (ACI,
-NDSI, ADI) assume a fixed sensor and are not meaningful for a walk;
-between-zone comparisons within one walk and one rig are the defensible
+NDSI, ADI) assume a fixed sensor and are not meaningful for a walk.
+Between-zone comparisons within one walk and one rig are the defensible
 use of everything here.</p>
 <h2 id="companions">Companions</h2>
 <p><code>ambiscape draft</code> proposes keynote beds per spectral regime (so a walk
 drafts one bed per sub-soundscape, not per level band) and <code>ambiscape
-taxonomy</code> renders the Schafer timeline — the natural sequence view of a
-walk — and the Schaeffer map, whose detected events inherit any named
+taxonomy</code> renders the Schafer timeline (the natural sequence view of a
+walk) and the Schaeffer map, whose detected events inherit any named
 annotation spans that cover them.</p>
 <p>Design notes and literature grounding live in the wiki's Soundwalk-Mode
 page; the reference case is a 12.8-minute walk across the Blindern
@@ -2244,7 +2245,7 @@ campus (MUS2640, 2026-08-24).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 30, 2026 05:25:53 UTC">August 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:57:21 UTC">December 6, 2026</span>
   </span>
 
     

@@ -2163,23 +2163,22 @@ rooms, streets, and landscapes, from any recording: mono, stereo,
 binaural, or first-order ambisonic. It brings level, spectral, spatial,
 temporal, ecological, and source-domain descriptors into one picture, and
 streams recordings of any length (minutes to whole nights) in constant memory.
-It is built for several kinds of reader at once: acousticians and soundscape
-ecologists, sound artists and composers, students, and anyone curious about
-the sound of a place.</p>
+Its users include acousticians and soundscape ecologists, sound artists and
+composers, and students.</p>
 <p><img alt="Session overview figure: level timeline, spectrogram, anglegram, and diffuseness lane on one clock." src="img/overview.png" /></p>
 <h2 id="why">Why</h2>
-<p>Most audio analysis tooling assumes a file you can load whole. Long-form
+<p>Most audio analysis tooling assumes a file that can be loaded whole. Long-form
 field recording produces something else: tens of gigabytes per session,
 split into 2 GB files by the recorder, in which the interesting structure
 lives at time scales of minutes to hours, such as machine duty cycles,
-diurnal traffic envelopes and day/night state changes. The <em>session</em>—a
-folder of WAVs on one absolute clock—is therefore the unit of analysis,
+diurnal traffic envelopes and day/night state changes. The <em>session</em>, a
+folder of WAVs on one absolute clock, is therefore the unit of analysis,
 and ambiscape produces:</p>
 <ul>
 <li><strong>descriptors</strong> in the environmental-acoustics idiom (Leq, LAeq,
   L10/L50/L90, event statistics), with a sensor-noise-floor guard that
   flags bands whose low-percentile levels measure the recorder's
-  self-noise rather than the room,</li>
+  self-noise instead of the room,</li>
 <li><strong>spatial timelines</strong> when the recording carries direction: full
   direction of arrival, diffuseness and azimuthal concentration from
   ambisonics, a lateral left/right cue from stereo,</li>
@@ -2214,7 +2213,7 @@ and ambiscape produces:</p>
 <li><strong>publication exports</strong> (non-identifying 1 Hz features; curated segment
   selection),</li>
 <li><strong>multi-recorder networks</strong>: one recorder per room of a building on a
-  common clock, read as a coupling graph—edge strengths and lead/lag
+  common clock, read as a coupling graph of edge strengths and lead/lag
   directions between rooms, the acoustic hub, and the graph's density
   over the day,</li>
 <li><strong>corpus aggregation</strong>: one cross-session table (CSV + Markdown) from
@@ -2224,17 +2223,17 @@ and ambiscape produces:</p>
 <p>ambiscape is the streaming companion to
 <a href="https://github.com/fisheggg/ambiviz">ambiviz</a>. ambiviz renders rich
 spatial visuals (AEM spherical energy maps, anglegrams, directograms) from
-audio it can load whole; ambiscape summarises recordings too long for that,
+audio it can load whole. ambiscape summarises recordings too long for that
 and selects the short representative excerpts that ambiviz then visualises
 in detail. ambiscape follows ambiviz's plot names and conventions where the
 two overlap.</p>
 <h2 id="where-things-are-documented">Where things are documented</h2>
 <ul>
-<li><strong>This site</strong>—user guide, <a href="cli/">command overview</a>, and API
+<li><strong>This site</strong>: user guide, <a href="cli/">command overview</a>, and API
   reference, versioned with the code.</li>
-<li><strong><a href="https://github.com/fourMs/ambiscape#readme">README</a></strong>—install and
+<li><strong><a href="https://github.com/fourMs/ambiscape#readme">README</a></strong>: install and
   a one-page overview.</li>
-<li><strong><a href="https://github.com/fourMs/ambiscape/wiki">Wiki</a></strong>—field-recording
+<li><strong><a href="https://github.com/fourMs/ambiscape/wiki">Wiki</a></strong>: field-recording
   protocol, recipes, worked case studies, design rationale, and research
   context.</li>
 </ul>
@@ -2242,7 +2241,7 @@ two overlap.</p>
 <p>Jensenius, A. R., &amp; Guo, J. (2026). <em>ambiscape: analysis of soundscapes from mono, stereo, binaural and ambisonic recordings</em> [Computer software]. Zenodo.
 <a href="https://doi.org/10.5281/zenodo.21965234">https://doi.org/10.5281/zenodo.21965234</a></p>
 <p>That is the concept DOI and it always resolves to the newest version. Where the exact behaviour
-matters, add the version you ran; every release has its own DOI, listed on the Zenodo record.</p>
+matters, add the version that was run. Every release has its own DOI, listed on the Zenodo record.</p>
 
 
 
@@ -2265,7 +2264,7 @@ matters, add the version you ran; every release has its own DOI, listed on the Z
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 16, 2026 11:14:19 UTC">August 16, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

@@ -2241,9 +2241,9 @@
 
 <h1 id="machine-states-and-source-fingerprints">Machine states and source fingerprints</h1>
 <p>Domestic and mechanical sources such as ventilation units, fridges, pumps
-and HVAC structure a soundscape as <em>states</em> rather than events: a
+and HVAC structure a soundscape as <em>states</em>: a
 band-limited floor that is either present or absent, sometimes for hours.
-The <code>states</code> module is a notebook-oriented toolbox for working with
+The <code>states</code> module holds notebook-oriented functions for
 them, developed on the Haarlem-loft case study (an air pump droning for
 nine hours, a fridge cycling every ~24 minutes, a church clock at the
 noise floor).</p>
@@ -2260,7 +2260,7 @@ bimodal (Otsu) threshold with hysteresis, and merges segments shorter than
 <code>min_dur_s</code>. Each segment reports its median level and within-state SD. A
 running machine is <em>steady</em> (the Haarlem pump held ±0.2 dB for 9 h), while
 ambience is not. <code>switch_points</code> lists the transitions (the moment someone
-presses the off button); <code>duty_cycle</code> summarises a cycling machine as
+presses the off button), and <code>duty_cycle</code> summarises a cycling machine as
 period, duty fraction, and cycle count (a fridge: ~24 min at ~50 %).</p>
 <p>Pass an explicit <code>thresh_db</code> when the timeline is not clearly bimodal.
 Segment times (<code>t0_s</code>) index the 1 Hz feature rows, so map them through
@@ -2280,32 +2280,32 @@ nearly empty.</p>
 <p>One refrigerator in two rooms of the same house shows the range: 8.4 dB of
 separation and twelve clean cycles in the kitchen, 0.6 dB and a single
 night-long segment in the living room. A False flag does not prove the
-machine is absent — only that a two-state split of this timeline is not
-evidence that it is present.</p>
+machine is absent. It says that a two-state split of this timeline is not
+evidence that the machine is present.</p>
 <h3 id="a-cycle-is-two-quantities-not-one">A cycle is two quantities, not one</h3>
 <div class="highlight"><pre><span></span><code><span class="n">c</span> <span class="o">=</span> <span class="n">states</span><span class="o">.</span><span class="n">cycle_series</span><span class="p">(</span><span class="n">segs</span><span class="p">)</span>
 <span class="n">c</span><span class="p">[</span><span class="s2">"on_s"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"period_s"</span><span class="p">]</span>                 <span class="c1"># per cycle, not medians</span>
 <span class="n">c</span><span class="p">[</span><span class="s2">"on_trend"</span><span class="p">][</span><span class="s2">"rho"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"period_trend"</span><span class="p">][</span><span class="s2">"rho"</span><span class="p">]</span>
 </code></pre></div>
 <p>A thermostat's on-time is set by the appliance and its period by the room,
-so the two can move independently and a duty fraction — their ratio — hides
+so the two can move independently and a duty fraction (their ratio) hides
 both. <code>cycle_series</code> returns each as a series with its correlation against
 cycle number, the change per cycle and the spread. Read the trend against
-the spread: a period moving by a quarter of itself and an on-time moving by
+the spread, since a period moving by a quarter of itself and an on-time moving by
 a minute can both correlate at 0.9. A refrigerator over one night: on-time
 7.6 to 8.5 minutes, period 30.5 to 38.0.</p>
 <p>A run still on when the series ends has an unknown length and is dropped
-from <code>on_s</code>, with <code>truncated_final_run</code> set; the period series is measured
+from <code>on_s</code>, with <code>truncated_final_run</code> set. The period series is measured
 onset to onset and is unaffected.</p>
-<p>For the same question asked of a level series rather than of segments, see
+<p>For the same question asked of a level series, see
 <code>analysis.cycle_drift</code>, which reports a median period and a drift percentage
 over overlapping windows.</p>
 <h2 id="the-crossing-between-states-statestransition_profile">The crossing between states (<code>states.transition_profile</code>)</h2>
-<p>Segmentation tells you the states a room passed through. It says nothing
-about the crossings, and the crossing is what anyone in the room notices: a
-refrigerator does not fade in, it strikes, clatters for a moment and
+<p>Segmentation gives the states a room passed through. It says nothing
+about the crossings, which are what anyone in the room notices. A
+refrigerator strikes, clatters for a moment and
 subsides into the hum that will be ignored for the next eleven minutes.</p>
-<p><code>transition_profile</code> describes each boundary — the direction, the size of
+<p><code>transition_profile</code> describes each boundary by the direction, the size of
 the step, the 10–90 % crossing time, and how long the level took to settle
 into its new state:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape.states</span><span class="w"> </span><span class="kn">import</span> <span class="n">band_level</span><span class="p">,</span> <span class="n">state_segments</span><span class="p">,</span> <span class="n">transition_profile</span>
@@ -2315,20 +2315,19 @@ into its new state:</p>
 <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">transition_profile</span><span class="p">(</span><span class="n">lvl</span><span class="p">,</span> <span class="n">segs</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">"direction"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"step_db"</span><span class="p">],</span> <span class="s2">"dB in"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"crossing_s"</span><span class="p">],</span> <span class="s2">"s"</span><span class="p">)</span>
 </code></pre></div>
-<p>Why it matters: a fridge and a slow fade can end at the same level, and to
+<p>A fridge and a slow fade can end at the same level, and to
 any per-state descriptor they are identical. Only the crossing tells them
 apart.</p>
-<p>The settling band is the wider of your tolerance and twice the new state's
-own variability, because a tolerance tighter than the state's noise would
-report that a steady state never settles — which says something about the
-tolerance and nothing about the room. "Stays inside" is a fraction rather
-than every sample, since a merely noisy state throws the occasional
+<p>The settling band is the wider of the given tolerance and twice the new state's
+own variability. A tolerance tighter than the state's noise would
+report that a steady state never settles, which describes the
+tolerance and not the room. "Stays inside" is a fraction and not
+every sample, since a merely noisy state throws the occasional
 excursion past any band.</p>
-<p><code>detect_cessations</code> is the same idea without a segmentation to hand: it
+<p><code>detect_cessations</code> applies the same idea without a segmentation. It
 finds a level that held steady, fell, and stayed down. Ordinary event
-detection looks for level <em>rising</em> above a background, which is a good
-definition of an arrival and no definition of a departure — so every
-machine that stops was previously invisible.</p>
+detection looks for level <em>rising</em> above a background, which defines an arrival
+but not a departure. A machine that stops is invisible to it.</p>
 <h2 id="source-fingerprints-backgroundsource_fingerprint">Source fingerprints (<code>background.source_fingerprint</code>)</h2>
 <p>With minute masks for "source clearly on" and "clearly off" (e.g. derived
 from the state segments), the fingerprint is the dB difference of the two
@@ -2346,8 +2345,7 @@ sieve, which is 130 Hz for the Haarlem pump (~1950 rpm × 4 blades). Combine wit
 <code>background.masking_index</code> to quantify how much the source hides the rest of
 the field.</p>
 <h2 id="civic-grid-scans-schedulegrid_scan">Civic grid scans (<code>schedule.grid_scan</code>)</h2>
-<p>The complement of <code>schedule.match_periods</code>: instead of asking which grid an
-event stream fits, look <em>at every tick</em> of a known grid for band-limited
+<p><code>grid_scan</code> is the complement of <code>schedule.match_periods</code>. It looks <em>at every tick</em> of a known grid for band-limited
 energy, such as a church clock in the bell band, whether or not the broadband
 detector heard it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">scans</span> <span class="o">=</span> <span class="n">schedule</span><span class="o">.</span><span class="n">grid_scan</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="mf">900.0</span><span class="p">,</span> <span class="n">band</span><span class="o">=</span><span class="p">(</span><span class="mi">350</span><span class="p">,</span> <span class="mi">800</span><span class="p">),</span> <span class="n">win_s</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
@@ -2366,7 +2364,7 @@ to <code>schedule.clock_offset</code> and store the result as <code>clock_offset
 <p><code>export_segment</code> copies samples using the source's own PCM subtype,
 with no float round trip, so that a report's representative segments stay
 citable against the raw takes. <code>stereo_preview</code> decodes an AmbiX block to
-side-facing cardioids for listenable previews; write the result with
+side-facing cardioids for listenable previews. Write the result with
 <code>soundfile</code>.</p>
 
 
@@ -2390,7 +2388,7 @@ side-facing cardioids for listenable previews; write the result with
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 10, 2026 18:08:03 UTC">August 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

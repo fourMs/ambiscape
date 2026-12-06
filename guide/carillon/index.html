@@ -2118,8 +2118,8 @@
 
 
 <h1 id="carillon-bell-inventory">Carillon bell inventory</h1>
-<p><code>ambiscape carillon</code> answers a musical question a swinging-bell rhythm analysis
-cannot: which bells did a carillon play? A carillon is a tuned, chromatic set
+<p><code>ambiscape carillon</code> finds which bells a carillon played, which a swinging-bell
+rhythm analysis cannot tell. A carillon is a tuned, chromatic set
 of cast bells played from a keyboard, so the object of interest is the <em>set of
 distinct strike notes</em>, which gives the instrument's range in use, its tuning,
 and the pitch-class centre of the music.</p>
@@ -2127,7 +2127,7 @@ and the pitch-class centre of the music.</p>
 </code></pre></div>
 <p><code>--fmin</code> sets the lowest candidate strike note (default 110 Hz = A2),
 <code>--octaves</code> the CQT range above it (default 5), and <code>--events</code>
-additionally transcribes per-strike events (time plus bell note(s) per
+also transcribes per-strike events (time plus bell note(s) per
 onset) into <code>carillon.json</code>.</p>
 <p>Writes <code>carillon.json</code> (detected bells with note names, frequencies and
 cents, the range in use, and a folded <code>chroma_profile</code>) and <code>carillon.png</code> (the bell-salience
@@ -2173,18 +2173,18 @@ strike note (the prime):</p>
 </tbody>
 </table>
 <p>The loud tierce and nominal make a naive pitch tracker report notes a minor third
-or an octave too high. Bell-template matching avoids the trap: for
+or an octave too high. Bell-template matching avoids this. For
 every candidate strike note <code>carillon</code> sums the energy at all five partial positions, so
-a true strike note—which has energy at <em>all</em> of them—outscores any single
+a true strike note, which has energy at <em>all</em> of them, outscores any single
 partial. Accumulated over the onset frames of a whole recital, the peaks of that
 salience are the bells that were played.</p>
-<p>The minor-third tierce is the bell fingerprint: an octave-down "hum ghost" or
+<p>The minor-third tierce is the bell fingerprint. An octave-down "hum ghost" or
 a tierce/quint ghost of a real bell lacks its <em>own</em> tierce, so a genuine-tierce
-gate removes them cleanly (validated on synthetic bells in the test suite).</p>
+gate removes them (validated on synthetic bells in the test suite).</p>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li><strong>Distant / soft / masked bells are missed.</strong> Salience falls toward the noise
-  floor in the treble; a bell struck rarely, or buried under the chord above it,
+<li><strong>Distant / soft / masked bells are missed.</strong> Salience falls towards the noise
+  floor in the treble, and a bell struck rarely, or buried under the chord above it,
   may not clear the floor. The inventory is a <em>lower bound</em> on the instrument.</li>
 <li><strong>Tuning cents are relative to A4 = 440 equal temperament.</strong> A consistent
   offset (e.g. a historic carillon tuned flat, or in meantone) shows as a
@@ -2214,7 +2214,7 @@ gate removes them cleanly (validated on synthetic bells in the test suite).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

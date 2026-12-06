@@ -2142,14 +2142,14 @@
 <h1 id="mechanical-transport">Mechanical &amp; transport</h1>
 <p>Engines, machinery, and rail/road traffic are broadband but
 low-frequency-weighted, and temporally steady or quasi-periodic (engine
-firing, bogies over rail joints, a compressor duty cycle). Pieces of this live in
-<code>rhythm</code>, <code>spatial</code>, <code>states</code>, and <code>compare</code>;
-<code>mechanical</code> gives the domain a first-class home. It reads the cached
-features (no audio pass) and its descriptors ride in the <code>analyze</code> summary.</p>
+firing, bogies over rail joints, a compressor duty cycle). Parts of this are in
+<code>rhythm</code>, <code>spatial</code>, <code>states</code>, and <code>compare</code>, and
+<code>mechanical</code> gathers the domain in one module. It reads the cached
+features (no audio pass), and its descriptors ride in the <code>analyze</code> summary.</p>
 <h2 id="what-it-measures">What it measures</h2>
 <ul>
 <li><strong><code>mech_lowfreq_fraction</code></strong>: share of octave energy below 250 Hz. Traffic
-  and machinery pile energy low; a train is typically &gt;0.9.</li>
+  and machinery pile energy low, and a train is typically &gt;0.9.</li>
 <li><strong><code>mech_rumble_db</code></strong>: mean level in the 31.5–125 Hz rumble band.</li>
 <li><strong><code>mech_periodicity_hz</code> / <code>mech_periodicity_strength</code></strong>: the peak of the
   50 Hz broadband envelope's modulation spectrum in 0.3–12 Hz (engine / bogie
@@ -2166,10 +2166,10 @@ ambiscape<span class="w"> </span>mechanical<span class="w"> </span>&lt;session&g
 <span class="n">mechanical</span><span class="o">.</span><span class="n">summarize_mechanical</span><span class="p">(</span><span class="n">F</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="caveats">Caveats</h2>
-<p>These are acoustic-structure proxies, not detections. Indoor HVAC rumble and a
+<p>The descriptors are acoustic-structure proxies and do not detect sources. Indoor HVAC rumble and a
 passing lorry look alike here, and a steady tonal machine may also light up
 <a href="../enf/">Mains hum &amp; ENF</a>. For directional confirmation use the pass-by view
-in <a href="../spatial/">Spatial analysis</a>; for pitched machinery, the strike
+in <a href="../spatial/">Spatial analysis</a>, and for pitched machinery the strike
 periodicity in <a href="../rhythm/">Strike-level rhythm</a>.</p>
 
 
@@ -2193,7 +2193,7 @@ periodicity in <a href="../rhythm/">Strike-level rhythm</a>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

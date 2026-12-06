@@ -2120,7 +2120,7 @@
 <h1 id="event-timbre-templates">Event timbre templates</h1>
 <p>A soundscape repeats itself: the same door, the same cup, the same bird call
 recur through a session. <code>ambiscape timbre</code> finds those recurring event
-classes without any machine learning. Every transient gets a spectral
+classes without any machine learning. Each transient gets a spectral
 fingerprint, which is the strike-triggered rise spectrum (what appeared)
 plus a per-band decay slope (how it faded), and the fingerprints are
 clustered by correlation distance into transparent, corpus-comparable
@@ -2141,19 +2141,19 @@ list) and <code>timbre.png</code> (the fingerprints as a heatmap, grouped by cla
 <li><strong><code>centroid_hz</code></strong>: the fingerprint's spectral centroid, a rough "how
   bright";</li>
 <li><strong><code>decay_median_db_s</code></strong>: the median decay slope over the bands the event
-  actually excited: sharply negative for a plucked or struck sound, near
+  excited: sharply negative for a plucked or struck sound, near
   zero for a sustained one.</li>
 </ul>
 <p>Classes are sorted by count. Singletons that match nothing are left
-unclustered (<code>n_unclustered</code>) rather than forcing them into a class.</p>
+unclustered (<code>n_unclustered</code>) instead of being forced into a class.</p>
 <h2 id="in-python">In Python</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">timbre</span>
 
 <span class="n">rise</span><span class="p">,</span> <span class="n">slope</span><span class="p">,</span> <span class="n">centers</span> <span class="o">=</span> <span class="n">timbre</span><span class="o">.</span><span class="n">event_fingerprint</span><span class="p">(</span><span class="n">take</span><span class="p">,</span> <span class="n">t_onset</span><span class="o">=</span><span class="mf">123.4</span><span class="p">)</span>
 <span class="n">labels</span> <span class="o">=</span> <span class="n">timbre</span><span class="o">.</span><span class="n">cluster_events</span><span class="p">(</span><span class="n">fingerprints</span><span class="p">)</span>   <span class="c1"># -1 = unclustered singleton</span>
 </code></pre></div>
-<p>Clustering is average-linkage on correlation distance with a 0.35 threshold;
-two events are "the same sound again" when their rise spectra correlate
+<p>Clustering is average-linkage on correlation distance with a 0.35 threshold.
+Two events are "the same sound again" when their rise spectra correlate
 tightly. Because there is no trained model, the classes mean exactly what
 the fingerprints say and compare directly across sessions.</p>
 
@@ -2178,7 +2178,7 @@ the fingerprints say and compare directly across sessions.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 6, 2026 15:21:37 UTC">August 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

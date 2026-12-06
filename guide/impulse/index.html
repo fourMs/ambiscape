@@ -2162,63 +2162,62 @@
 
 
 <h1 id="impulse-response-auralization">Impulse response &amp; auralization</h1>
-<p>Clap-based T60 (<a href="../acoustics/"><code>decay_time</code></a>) is fine for incidental
-impulses, but a deliberate measurement deserves a deliberate excitation. If the only
+<p>Clap-based T60 (<a href="../acoustics/"><code>decay_time</code></a>) serves for incidental
+impulses, and a deliberate measurement needs a deliberate excitation. Where the only
 recording of a room is a camera's, see the substitution warning in the
 <a href="../acoustics/">clap-based guide</a>: T60 survives it, the early field does not.
 The <code>impulse</code> module implements Farina's exponential sine sweep (ESS)
-method: tens of decibels more dynamic range than any clap, and the
+method. It gives tens of decibels more dynamic range than any clap, and the
 loudspeaker's harmonic distortion is pushed <em>ahead</em> of the linear
-response, where it can simply be trimmed off. The resulting impulse
+response, where it is trimmed off. The resulting impulse
 response (IR) is both a measurement (T60, clarity, STI) and a tool:
-convolve any dry sound with it and it plays in that room.</p>
+any dry sound convolved with it plays in that room.</p>
 <h2 id="1-generate-a-sweep">1. Generate a sweep</h2>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>sweep<span class="w"> </span>--duration<span class="w"> </span><span class="m">10</span><span class="w"> </span>--f0<span class="w"> </span><span class="m">40</span><span class="w"> </span>--f1<span class="w"> </span><span class="m">18000</span><span class="w"> </span>-o<span class="w"> </span>sweep.wav
 </code></pre></div>
 <p>(<code>--fs</code> sets the sample rate, default 48000; <code>--amplitude</code> the peak,
 default 0.5.) The command writes three files:</p>
 <ul>
-<li><code>sweep.wav</code> — the exponential sweep, equal time per octave, with
+<li><code>sweep.wav</code>: the exponential sweep, equal time per octave, with
   raised-cosine fades (100 ms in, 20 ms out) so the loudspeaker is not
   stepped, at peak <em>−6 dBFS</em> (<code>--amplitude 0.5</code>). The headroom is
-  deliberate: playback chains have bass boosts and resonances, and a sweep
+  deliberate, since playback chains have bass boosts and resonances, and a sweep
   that clips anywhere in the chain injects distortion the method can no
   longer separate out.</li>
-<li><code>sweep_inverse.wav</code> — the matched inverse filter: the time-reversed
+<li><code>sweep_inverse.wav</code>: the matched inverse filter, the time-reversed
   sweep with a −6 dB/octave amplitude envelope, scaled so that
   sweep ⊛ inverse is a unit-peak impulse.</li>
-<li><code>sweep.json</code> — the generation parameters. Keep it with the recording;
-  the inverse can be regenerated bit-identically from it, so the inverse
+<li><code>sweep.json</code>: the generation parameters. Keep it with the recording.
+  The inverse can be regenerated bit-identically from it, so the inverse
   WAV never needs to travel.</li>
 </ul>
-<p>Longer sweeps buy signal-to-noise (3 dB per doubling); 10 s is a good
-default for rooms, 20–30 s for very reverberant or noisy spaces. Play the
+<p>Longer sweeps buy signal-to-noise (3 dB per doubling). A 10 s sweep suits
+rooms, and 20–30 s suits very reverberant or noisy spaces. Play the
 sweep at a healthy level, record with any rig (mono, stereo, binaural, or
-B-format — every channel is deconvolved), and leave a tail of silence at
+B-format, all channels deconvolved), and leave a tail of silence at
 least as long as the reverberation.</p>
 <h2 id="2-deconvolve-to-an-impulse-response">2. Deconvolve to an impulse response</h2>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>impulse<span class="w"> </span>recorded.wav<span class="w"> </span>--inverse<span class="w"> </span>sweep_inverse.wav
 ambiscape<span class="w"> </span>impulse<span class="w"> </span>recorded.wav<span class="w"> </span>--params<span class="w"> </span>sweep.json<span class="w">      </span><span class="c1"># equivalent</span>
 ambiscape<span class="w"> </span>impulse<span class="w"> </span>recorded.wav<span class="w">     </span><span class="c1"># finds sweep.json next to the recording</span>
 </code></pre></div>
-<p>The recording is convolved with the inverse filter; everything earlier
-than 5 ms before the direct-sound peak (<code>--pre-ms</code>) is trimmed —
-deconvolution pre-ringing and the harmonic-distortion images both live
-there — and <code>--dur</code> caps the kept IR tail in seconds (default: to the
+<p>The recording is convolved with the inverse filter. Everything earlier
+than 5 ms before the direct-sound peak (<code>--pre-ms</code>) is trimmed, since
+deconvolution pre-ringing and the harmonic-distortion images both lie
+there, and <code>--dur</code> caps the kept IR tail in seconds (default: to the
 end of the recording). The IR is written as float32 <code>ir.wav</code>, rescaled to peak −6 dBFS
-(the applied gain is logged in <code>impulse.json</code>; every reported metric is
+(the applied gain is logged in <code>impulse.json</code>, and the reported metrics are
 level-invariant). Alongside it, <code>impulse.json</code> holds:</p>
 <ul>
-<li><strong>octave-band decay</strong> (125 Hz – 8 kHz): T60, and where the dynamic range
+<li><strong>octave-band decay</strong> (125 Hz–8 kHz): T60, and where the dynamic range
   supports the ISO 3382 fixed ranges, T20 (−5…−25 dB) and T30 (−5…−35 dB);
   EDT; clarity C50/C80; definition D50; and the usable dynamic range
   <code>dr_db</code> behind each fit. These reuse the toolbox's
-  truncated-Schroeder machinery (<code>analysis.decay_metrics</code>) — the same
+  truncated-Schroeder machinery (<code>analysis.decay_metrics</code>), with the same
   noise-floor and re-attack safeguards as the clap path, here fed a proper
   excitation. On a <em>trimmed</em> IR, one with no recording before its peak,
-  <code>dr_db</code> is measured from the quietest part of the decay rather than from
-  the silence <code>ir_metrics</code> prepends to let the estimator run (fixed in
-  0.28.1; before that it read the padding and reported around 190 dB).</li>
+  <code>dr_db</code> is measured from the quietest part of the decay, not from
+  the silence <code>ir_metrics</code> prepends to let the estimator run.</li>
 <li>
 <p><strong>STI</strong> (IEC 60268-16, <em>indirect method</em>): modulation transfer functions
   from Schroeder's integral of the squared IR at the 14 standard
@@ -2228,8 +2227,8 @@ level-invariant). Alongside it, <code>impulse.json</code> holds:</p>
 <p>The indirect method assumes the measurement chain is noise-free
 and the room linear and time-invariant. No ambient-noise or
 masking correction is applied, so the value is an <em>upper bound</em>
-describing reverberant smearing only — an occupied or noisy room
-will have a lower effective STI. Treat it as a room descriptor,
+describing reverberant smearing only. An occupied or noisy room
+has a lower effective STI. Treat it as a room descriptor,
 not an occupancy-condition prediction.</p>
 </div>
 </li>
@@ -2237,27 +2236,27 @@ not an occupancy-condition prediction.</p>
 <p><strong>IACC (early)</strong> for two-channel IRs: the maximum of the <em>modulus</em> of
   the interaural cross-correlation over 0–80 ms after the direct sound,
   lags ±1 ms, broadband. Taking the modulus is ISO 3382-1's definition,
-  not a deviation from it. Meaningful for binaural (ear-signal) IRs; for
+  not a deviation from it. It is meaningful for binaural (ear-signal) IRs. For
   an ordinary spaced stereo pair it is a channel-similarity figure, not a
   perceptual one. Multichannel decay/STI metrics are computed on channel 0
   (the omni/W channel of a B-format IR).</p>
 </li>
 <li>
-<p><strong>IACC_E3</strong> (<code>iacc_e3</code>, since 0.28.0): the same quantity per octave
+<p><strong>IACC_E3</strong> (<code>iacc_e3</code>): the same quantity per octave
   band, plus the mean of the 500, 1000 and 2000 Hz bands.</p>
 <div class="admonition warning">
 <p class="admonition-title">Use this one against the literature</p>
 <p>Published concert-hall values are IACC_E3, not broadband. The two
-are different quantities — low-frequency content moves the
-broadband figure — so comparing <code>iacc_early</code> against hall values
+are different quantities, since low-frequency content moves the
+broadband figure, so comparing <code>iacc_early</code> against hall values
 compares different things.</p>
 </div>
 <p>The result also carries <code>iacc_signed</code>: the signed correlation at the
-same lag as the reported IACC. The modulus discards exactly one case,
+same lag as the reported IACC. The modulus discards one case,
 ears receiving <em>anti-phase</em> sound, which otherwise read as strongly
 correlated. The CLI mentions it only above <code>IACC_SIGN_FLOOR</code> (0.5),
-because the sign of a near-zero peak is noise — decorrelated ears
-would otherwise be flagged anti-phase on every band. A diagnostic,
+because the sign of a near-zero peak is noise, and decorrelated ears
+would otherwise be flagged anti-phase on every band. It is a diagnostic,
 not an ISO quantity.</p>
 </li>
 </ul>
@@ -2265,20 +2264,20 @@ not an ISO quantity.</p>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>auralize<span class="w"> </span>dry.wav<span class="w"> </span>--ir<span class="w"> </span>ir.wav<span class="w"> </span>-o<span class="w"> </span>wet.wav
 </code></pre></div>
 <p>convolves dry (ideally anechoic) material with the measured IR using
-uniformly partitioned FFT convolution — constant memory however long the
-IR, exact linear convolution (<code>impulse.partitioned_convolve</code> is tested
+uniformly partitioned FFT convolution, in constant memory however long the
+IR, as exact linear convolution (<code>impulse.partitioned_convolve</code> is tested
 against <code>scipy.signal.oaconvolve</code> to machine precision).</p>
 <ul>
 <li><strong>Sample rates</strong>: a rate-mismatched IR is resampled (polyphase) to the
   dry material's rate; the dry audio is never resampled.</li>
 <li><strong>Channels</strong>: equal counts convolve pairwise; mono dry material fans out
-  through each IR channel (one source, N-channel room); a mono IR applies
-  to each dry channel; any other mismatch mono-sums the dry input first.</li>
+  through each IR channel (one source, N-channel room). A mono IR applies
+  to each dry channel, and any other mismatch mono-sums the dry input first.</li>
 <li><strong>Normalization</strong>: raw convolution gain is arbitrary (it scales with
   the IR's level), so by default the wet result is rescaled so its peak
-  equals the dry input's peak — clip-safe iff the input was, and A/B
+  equals the dry input's peak. The result is clip-safe iff the input was, and A/B
   comparisons sit at comparable levels. <code>--no-normalize</code> keeps the raw
-  convolution; the applied make-up gain is printed either way.</li>
+  convolution, and the applied make-up gain is printed either way.</li>
 </ul>
 <h2 id="python-api">Python API</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ambiscape</span><span class="w"> </span><span class="kn">import</span> <span class="n">impulse</span>
@@ -2316,7 +2315,7 @@ deconvolve-trim-save-analyse pass the CLI runs.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 21, 2026 06:26:10 UTC">August 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
   </span>
 
     

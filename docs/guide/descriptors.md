@@ -1,5 +1,10 @@
 # Features and descriptors
 
+`ambiscape analyze` works in two steps: it extracts *features*, short-time
+measurements such as level, spectrum and direction cached per take, and
+from them computes *descriptors*, one number per session (or per state) such
+as Leq or diffuseness. This page lists both and how to read them.
+
 ![The `analyze` session overview: fast level with running background and L10/L50/L90 lines, log-frequency spectrogram, azimuth-vs-time anglegram, and diffuseness ψ, gap-split into per-take panels.](../img/overview.png)
 
 ## Streaming feature extraction

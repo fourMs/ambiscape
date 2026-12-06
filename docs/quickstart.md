@@ -67,6 +67,8 @@ This is the core pipeline, not the whole toolbox: the
 (measured impulse responses, STI, auralization), and `entrain`
 (sound–motion coupling with a body-worn accelerometer).
 
+![The session overview that `ambiscape analyze` writes to `analysis/overview.png`: level timeline, spectrogram, anglegram and diffuseness on one clock (documentation demo scene).](img/overview.png)
+
 ## The same from Python
 
 ```python

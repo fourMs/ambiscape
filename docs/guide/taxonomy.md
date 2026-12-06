@@ -1,5 +1,10 @@
 # The taxonomy workflow
 
+The taxonomy workflow turns a listening session into annotations: each sound
+in a recording is named and described, then drawn as a Schaeffer map (what
+each sound is) and a Schafer timeline (what each sound does in the place).
+Use it after `analyze`, once the recording has been listened to.
+
 ## Two different men, two different questions
 
 The annotation schema draws on two traditions whose founders have almost the same name. They are

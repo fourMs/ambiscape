@@ -1,5 +1,9 @@
 # Sessions and conventions
 
+Every command starts from a *session*: a folder of recordings placed on one
+clock. This page explains how ambiscape builds that clock, which channel
+layouts it expects, and the conventions shared by all commands.
+
 ## The session model
 
 A session is a folder of WAV files. ambiscape parses each file's BWF `bext`

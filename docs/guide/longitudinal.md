@@ -25,6 +25,8 @@ Each session needs a date. `ambiscape analyze` writes one into
 `summary.json` (from the recording's BWF timestamp); when a summary lacks a
 date, the date is parsed from the session folder name (`YYYY-MM-DD…` or `YYYYMMDD…`).
 
+![Longitudinal figure for one descriptor: daily NDSI values over two years with the 365-day rolling trend (left) and the monthly seasonal component, highest in summer (right), from seeded synthetic daily summaries.](../img/longitudinal_ndsi.png)
+
 ## In a notebook
 
 ```python

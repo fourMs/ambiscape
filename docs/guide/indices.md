@@ -71,6 +71,8 @@ drone, high for a ~4 Hz wobble). It is the cheap companion to the approximate
 `iso.fluctuation_strength` (vacil) computed per ear by `ambiscape iso`
 (see the room-acoustics page).
 
+![Percentile long-term spectra of the demo scene with the most prominent tones marked by dotted lines: the mains hum and the bell partials stand out of the background (documentation demo data).](../img/ltas_percentiles.png)
+
 ## Ecoacoustic indices (`ambiscape.ecology`)
 
 ACI, ADI/AEI, NDSI, BI, and acoustic entropy H make up the standard

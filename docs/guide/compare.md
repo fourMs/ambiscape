@@ -39,6 +39,8 @@ Optional:
   kHz for a dawn chorus or rain hiss, 100–300 Hz for party bass), optionally
   restricted to a clock window (hours > 24 = day 2).
 
+![Azimuth roses from `ambiscape compare` for two visits to one room: the morning's foreground energy comes from the direction of the two bells, the evening's from the voices on the other side (documentation demo data).](../img/compare_roses.png)
+
 ## Programmatic helpers
 
 `ambiscape.compare` also exposes the pieces directly:

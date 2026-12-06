@@ -106,6 +106,8 @@ tens of degrees on real folds are a property of single-frame energy DOA in
 rooms. The per-class breakdown shows it: steady
 loud classes (music, speech) localise far better than sparse quiet ones.
 
+![Validation figure from `ambiscape doavalidate` on one synthetic clip in the STARSS format: music frames are found almost exactly, while footsteps with a strong floor reflection are pulled tens of degrees away (seeded synthetic data, not STARSS).](../img/doavalidate.png)
+
 ## Python
 
 ```python

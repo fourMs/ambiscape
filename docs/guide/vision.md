@@ -18,6 +18,8 @@ ambiscape vision video.mp4 --merge SESSION/analysis/summary.json
 folds the `vis_` keys into an existing audio `summary.json`. The command
 writes `vision.json` and `vision.png`.
 
+![Visual features from `ambiscape vision` over two minutes of synthetic room frames: brightness follows the daylight, and colourfulness and the motion proxy change when a person crosses and when a warm lamp comes on (seeded synthetic frames).](../img/vision.png)
+
 ```python
 from ambiscape import vision
 

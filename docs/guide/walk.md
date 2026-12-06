@@ -7,7 +7,7 @@ pipeline: segment the recording into sub-soundscape *zones* first, then
 describe each zone as a short stationary session, the way ISO/TS 12913-2
 soundwalks treat their stop points.
 
-## Usage
+## Analysing a walking recording
 
 ```bash
 ambiscape analyze WALK/                     # cache features first
@@ -19,6 +19,8 @@ Outputs land in `WALK/analysis/`: `walk.md` (the zone table),
 `walk_zones.tsv` (one row per zone), `route_profile.png` (spectrogram,
 level, cadence and diffuseness strips with zone boundaries), and, with a
 track, `route_map.png` (the route coloured by zone).
+
+![Route profile of a five-minute synthetic walk past a road, through a park and into a courtyard: spectrogram, level, step cadence and diffuseness (ψ), with the two detected zone boundaries as vertical lines (documentation demo data).](../img/route_profile.png)
 
 ## What it computes
 

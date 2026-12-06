@@ -17,6 +17,7 @@ been carrying feature work throughout a pre-1.0 life.
 ## [Unreleased]
 
 ### Added
+- Tested on Python 3.13 and 3.14 as well as 3.10 and 3.12; the suite passes on 3.14 (2026-12-06).
 - `analysis.decay_from_releases`, `analysis.release_candidates` and `ambiscape releases`: reverberation per octave band from the releases of sustained notes, the ISO 3382 interrupted-source method with a wind player or singer as the source. Bands are filtered in reversed time, the chain's own decay is measured and decays shorter than twice it are refused, the fit skips a taper before the stop, and every refused release is counted by reason. On a synthetic note train in a room of known T60 the median comes within 15 % in every octave band from 125 Hz to 8 kHz; a dry, legato, short-gap or noisy signal returns nothing (2026-12-05).
 - The STARSS guide page states what `doavalidate` finds on the four STARSS23 development folds: a median azimuth error of 20 to 23 degrees, a bias that follows the recording team, and poor directions for footsteps and clapping (2026-11-26).
 - `analysis.period_ratios`: whether a set of periods nests the way beat, bar and phrase do; every pair is matched to the nearest ratio built from 2 and 3, with the chance rate of the same test on random ratios. A test pins down that `dominant_cycles` reports one period per band, so it cannot feed this alone (2026-11-26).

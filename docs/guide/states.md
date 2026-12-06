@@ -1,9 +1,9 @@
 # Machine states and source fingerprints
 
 Domestic and mechanical sources such as ventilation units, fridges, pumps
-and HVAC structure a soundscape as *states* rather than events: a
+and HVAC structure a soundscape as *states*: a
 band-limited floor that is either present or absent, sometimes for hours.
-The `states` module is a notebook-oriented toolbox for working with
+The `states` module holds notebook-oriented functions for
 them, developed on the Haarlem-loft case study (an air pump droning for
 nine hours, a fridge cycling every ~24 minutes, a church clock at the
 noise floor).
@@ -25,7 +25,7 @@ bimodal (Otsu) threshold with hysteresis, and merges segments shorter than
 `min_dur_s`. Each segment reports its median level and within-state SD. A
 running machine is *steady* (the Haarlem pump held ±0.2 dB for 9 h), while
 ambience is not. `switch_points` lists the transitions (the moment someone
-presses the off button); `duty_cycle` summarises a cycling machine as
+presses the off button), and `duty_cycle` summarises a cycling machine as
 period, duty fraction, and cycle count (a fridge: ~24 min at ~50 %).
 
 Pass an explicit `thresh_db` when the timeline is not clearly bimodal.
@@ -51,8 +51,8 @@ nearly empty.
 One refrigerator in two rooms of the same house shows the range: 8.4 dB of
 separation and twelve clean cycles in the kitchen, 0.6 dB and a single
 night-long segment in the living room. A False flag does not prove the
-machine is absent — only that a two-state split of this timeline is not
-evidence that it is present.
+machine is absent. It says that a two-state split of this timeline is not
+evidence that the machine is present.
 
 ### A cycle is two quantities, not one
 
@@ -63,29 +63,29 @@ c["on_trend"]["rho"], c["period_trend"]["rho"]
 ```
 
 A thermostat's on-time is set by the appliance and its period by the room,
-so the two can move independently and a duty fraction — their ratio — hides
+so the two can move independently and a duty fraction (their ratio) hides
 both. `cycle_series` returns each as a series with its correlation against
 cycle number, the change per cycle and the spread. Read the trend against
-the spread: a period moving by a quarter of itself and an on-time moving by
+the spread, since a period moving by a quarter of itself and an on-time moving by
 a minute can both correlate at 0.9. A refrigerator over one night: on-time
 7.6 to 8.5 minutes, period 30.5 to 38.0.
 
 A run still on when the series ends has an unknown length and is dropped
-from `on_s`, with `truncated_final_run` set; the period series is measured
+from `on_s`, with `truncated_final_run` set. The period series is measured
 onset to onset and is unaffected.
 
-For the same question asked of a level series rather than of segments, see
+For the same question asked of a level series, see
 `analysis.cycle_drift`, which reports a median period and a drift percentage
 over overlapping windows.
 
 ## The crossing between states (`states.transition_profile`)
 
-Segmentation tells you the states a room passed through. It says nothing
-about the crossings, and the crossing is what anyone in the room notices: a
-refrigerator does not fade in, it strikes, clatters for a moment and
+Segmentation gives the states a room passed through. It says nothing
+about the crossings, which are what anyone in the room notices. A
+refrigerator strikes, clatters for a moment and
 subsides into the hum that will be ignored for the next eleven minutes.
 
-`transition_profile` describes each boundary — the direction, the size of
+`transition_profile` describes each boundary by the direction, the size of
 the step, the 10–90 % crossing time, and how long the level took to settle
 into its new state:
 
@@ -98,22 +98,21 @@ for t in transition_profile(lvl, segs):
     print(t["direction"], t["step_db"], "dB in", t["crossing_s"], "s")
 ```
 
-Why it matters: a fridge and a slow fade can end at the same level, and to
+A fridge and a slow fade can end at the same level, and to
 any per-state descriptor they are identical. Only the crossing tells them
 apart.
 
-The settling band is the wider of your tolerance and twice the new state's
-own variability, because a tolerance tighter than the state's noise would
-report that a steady state never settles — which says something about the
-tolerance and nothing about the room. "Stays inside" is a fraction rather
-than every sample, since a merely noisy state throws the occasional
+The settling band is the wider of the given tolerance and twice the new state's
+own variability. A tolerance tighter than the state's noise would
+report that a steady state never settles, which describes the
+tolerance and not the room. "Stays inside" is a fraction and not
+every sample, since a merely noisy state throws the occasional
 excursion past any band.
 
-`detect_cessations` is the same idea without a segmentation to hand: it
+`detect_cessations` applies the same idea without a segmentation. It
 finds a level that held steady, fell, and stayed down. Ordinary event
-detection looks for level *rising* above a background, which is a good
-definition of an arrival and no definition of a departure — so every
-machine that stops was previously invisible.
+detection looks for level *rising* above a background, which defines an arrival
+but not a departure. A machine that stops is invisible to it.
 
 ## Source fingerprints (`background.source_fingerprint`)
 
@@ -138,8 +137,7 @@ the field.
 
 ## Civic grid scans (`schedule.grid_scan`)
 
-The complement of `schedule.match_periods`: instead of asking which grid an
-event stream fits, look *at every tick* of a known grid for band-limited
+`grid_scan` is the complement of `schedule.match_periods`. It looks *at every tick* of a known grid for band-limited
 energy, such as a church clock in the bell band, whether or not the broadband
 detector heard it:
 
@@ -165,5 +163,5 @@ st = stereo_preview(x)                                       # ±90° cardioids
 `export_segment` copies samples using the source's own PCM subtype,
 with no float round trip, so that a report's representative segments stay
 citable against the raw takes. `stereo_preview` decodes an AmbiX block to
-side-facing cardioids for listenable previews; write the result with
+side-facing cardioids for listenable previews. Write the result with
 `soundfile`.

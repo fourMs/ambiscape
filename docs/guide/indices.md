@@ -4,9 +4,8 @@ Sessions are reportable in three established idioms beyond
 the corpus's own descriptor set: HVAC/room criteria, environmental-noise
 descriptors, and soundscape-ecology indices. There are also spatial
 descriptors that only an ambisonic corpus can supply. The borrowed
-idioms earn their place because a building-services engineer, a noise consultant
-and a soundscape ecologist each want the same recording expressed in the
-numbers their own field argues in. Everything except the room criteria is
+idioms express one recording in the numbers a building-services engineer, a noise consultant
+and a soundscape ecologist work with. Everything except the room criteria is
 appended automatically to the `analyze` summary and README table.
 
 ## Room noise criteria (ventilation & building services)
@@ -24,7 +23,7 @@ iso.room_criteria(spec)
 a simplified RC (Blazier) with rumble/hiss classification, which together
 are the language HVAC noise is specified in worldwide. They mean something
 in absolute terms only with SPL calibration
-(`calibration.json: dbfs_to_dbspl`); uncalibrated
+(`calibration.json: dbfs_to_dbspl`). Uncalibrated
 ratings compare rooms recorded with one recorder and gain setup only.
 Compute them per machine state (`states.state_segments` masks) to rate
 "vent on" vs "vent off" separately.
@@ -34,19 +33,19 @@ Compute them per machine state (`states.state_segments` masks) to rate
 - **Intermittency ratio IR** (`analysis.intermittency_ratio`, Wunderli
   et al. 2016): the share of energy carried by events, near 0 for steady
   drones and dense traffic, high when energy arrives as distinct events.
-  It is the single best complement to events/min.
+  It complements events/min.
 - **Emergence** LAeq − LA90: how far the energetic mean sits above the
   background, which is the classic "how eventful" number. Being built on
-  an energy average it is set by the loudest frames of the span, so in a
-  quiet room it should be read next to the trimmed level and the
-  percentiles—see
-  [Reading energy averages](descriptors.md#reading-energy-averages).
+  an energy average, it is set by the loudest frames of the span, so in a
+  quiet room read it next to the trimmed level and the
+  percentiles (see
+  [Reading energy averages](descriptors.md#reading-energy-averages)).
 
 ## Prominent tones (`ambiscape tones`)
 
-DIN 45681-style tone detection on the cached per-minute mean spectra:
-each narrowband spectral peak is compared against the masking-noise level
-of its surrounding critical band, giving a decibel prominence
+DIN 45681-style tone detection on the cached per-minute mean spectra
+compares each narrowband spectral peak against the masking-noise level
+of its surrounding critical band and gives a decibel prominence
 **ΔL = L_tone − L_noise** per tone (≥ 6 dB, the decisive audibility
 criterion of DIN 45681, counts as prominent). Detections are aggregated
 over time, so a ventilation or appliance hum shows up as one persistent
@@ -59,16 +58,16 @@ ambiscape tones SESSION/          # needs a prior analyze run
 
 The strongest persistent tone lands in the `analyze` summary and README
 as `tonal_prominence_db` / `tonal_prominence_hz` (with
-`n_prominent_tones`), per state in the state-resolved table — rate "vent
-on" vs "vent off" tones separately — and the percentile-LTAS figure marks
+`n_prominent_tones`), and per state in the state-resolved table, which rates "vent
+on" and "vent off" tones separately. The percentile-LTAS figure marks
 the top tones. ΔL is a level *difference*, so it is meaningful without
 SPL calibration. This follows the method of DIN 45681, not a certified
 implementation (no frequency-dependent masking index or uncertainty
-term); pure numpy/scipy, always available.
+term). It is pure numpy/scipy and always available.
 
 The summary also carries `fluctuation_index`, a broadband 4 Hz-weighted
 modulation-depth index from the cached 20 ms envelope (≈ 0 for a steady
-drone, high for a ~4 Hz wobble) — the cheap companion to the approximate
+drone, high for a ~4 Hz wobble). It is the cheap companion to the approximate
 `iso.fluctuation_strength` (vacil) computed per ear by `ambiscape iso`
 (see the room-acoustics page).
 

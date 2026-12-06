@@ -1,6 +1,6 @@
 # Command overview
 
-Every command works on a *session*—a folder of WAV files on one absolute clock—unless noted otherwise. Many commands read the feature cache that `analyze` writes, so run `analyze` once per session first; those are marked *cache*. Commands that need an optional extra are marked with the extra's name.
+Every command works on a *session*, a folder of WAV files on one absolute clock, unless noted otherwise. Many commands read the feature cache that `analyze` writes, so run `analyze` once per session first. Those commands are marked *cache*. Commands that need an optional extra are marked with the extra's name.
 
 ## Core
 
@@ -41,7 +41,7 @@ See [Spatial analysis](guide/spatial.md), [Spaced-microphone array](guide/array.
 | `ambiscape rhythm <session>` | Strike-level rhythm of quasi-periodic pitched sources: periods, phase clusters, variation (*cache*). |
 | `ambiscape modspec <session>` | Multi-scale envelope modulation profile: micro, meso, and macro (*cache*). |
 | `ambiscape walk <session>` | Soundwalk mode: sub-soundscape zones, per-zone descriptors, step cadence, self-noise gating, optional GPS (*cache*). |
-| `ambiscape schedule <session>` | Match event streams against civic time grids—church clocks, sirens (*cache*). |
+| `ambiscape schedule <session>` | Match event streams against civic time grids, such as church clocks and sirens (*cache*). |
 | `ambiscape escapement <session>` | Tick-level regularity of clockwork: beat period, jitter versus wander, Allan deviation. |
 
 See [Strike-level rhythm](guide/rhythm.md), [Modulation profile](guide/modulation.md), and [Civic-grid schedule matching](guide/schedule.md).
@@ -54,7 +54,7 @@ See [Strike-level rhythm](guide/rhythm.md), [Modulation profile](guide/modulatio
 | `ambiscape tones <session>` | DIN 45681-style prominent tones: spectral peaks against the masking-band level (*cache*). |
 | `ambiscape timbre <session>` | Event timbre templates: rise/decay fingerprints, clustered without ML (*cache*). |
 | `ambiscape background <session>` | Render a background-only bed, or with `--excerpt SEC` export the most characteristic original minute; `--bst` writes Freesound upload metadata beside it. |
-| `ambiscape loop <session>` | Export a seamlessly loopable prototype segment, chosen for typicality (*cache*). |
+| `ambiscape loop <session>` | Export a loopable prototype segment, chosen for typicality (*cache*). |
 | `ambiscape music <session>` | Librosa tempogram and chromagram (`[music]`). |
 | `ambiscape carillon <session>` | Which bells a carillon played: strike-note inventory (`[music]`). |
 
@@ -71,7 +71,7 @@ See [Tonality](guide/tonality.md), [Event timbre](guide/timbre.md), [Background 
 | `ambiscape enf <session>` | Track the mains hum (50/60 Hz) at millihertz resolution: electrification descriptor and forensic grid trace. |
 | `ambiscape supply <session>` | Tell power-supply pickup from hum in the air, per take, by the direction ratio of each mains line; `--bearing HZ` adds the bearing of a line (B-format). |
 
-Biophony's structural measures are library calls—see [Biophony](guide/biophony.md)—alongside [Ratings & global indices](guide/indices.md), [Mains hum & ENF](guide/enf.md), and [Machine listening](guide/ml.md).
+Biophony's structural measures are library calls (see [Biophony](guide/biophony.md)), alongside [Ratings & global indices](guide/indices.md), [Mains hum & ENF](guide/enf.md), and [Machine listening](guide/ml.md).
 
 ## Interpretation & multimodal
 

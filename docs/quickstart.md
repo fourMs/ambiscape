@@ -2,8 +2,8 @@
 
 ## Run something now, with no recordings of your own
 
-Everything below points at `2026-07-15-Haarlem`, which is a session you do not have.
-This writes one you do:
+The examples below point at `2026-07-15-Haarlem`, a session that is not distributed.
+This writes a local demo session:
 
 ```python
 import ambiscape
@@ -16,19 +16,19 @@ ambiscape analyze /tmp/demo-session
 ```
 
 Two takes an hour apart: background alone, then two swinging bells at azimuths of 30 and
-60 degrees over the same background, four-channel AmbiX at 48 kHz. Every command on this
-page works against it, and because the two bearings are known, the anglegram and the
-spatial descriptors have a right answer you can check them against.
+60 degrees over the same background, four-channel AmbiX at 48 kHz. All the commands below
+work against it. Since the two bearings are known, the anglegram and the spatial
+descriptors can be checked against a right answer.
 
-A soundscape is a property of a PLACE, and a synthetic session has no place in it. There
-is no room here, no reverberation, no traffic and no birds, so the ecological and
-source-domain indices will return numbers that mean nothing. Use it to learn what the
-commands produce and to check an installation, not as material for a claim.
+A soundscape is a property of a place, and a synthetic session has no place in it. It has
+no room, no reverberation, no traffic and no birds, so the ecological and source-domain
+indices return numbers that mean nothing. Use it to learn what the commands produce and to
+check an installation, not as material for a claim.
 
 ## The pipeline
 
 A *session* is a folder of WAV files from one recording occasion. The whole
-CLI pipeline, in the order you would actually run it:
+CLI pipeline, in the order the steps are run:
 
 ```bash
 # 1. What is this folder? (metadata only, instant)

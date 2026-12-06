@@ -25,28 +25,28 @@ and spatial width. ambiscape derives two cues per second, over the
 
 - **Azimuth** = the inter-channel energy balance mapped to ±90°,
   `90·(P_L − P_R)/(P_L + P_R)`. `0` is centre, positive is left, negative is
-  right. It is a *lateral cue*, not a calibrated bearing: a hard-panned source
-  reads toward ±90° but the mapping depends on the recording's stereo base.
+  right. It is a *lateral cue* and not a calibrated bearing. A hard-panned source
+  reads toward ±90°, but the mapping depends on the recording's stereo base.
 - **Diffuseness** = one minus the magnitude coherence between the channels,
   `1 − |Σ L·conj(R)| / √(Σ|L|²·Σ|R|²)`. A coherent, centred point source
-  reads near 0; a decorrelated, enveloping field (reverberation, a wide
+  reads near 0, and a decorrelated, enveloping field (reverberation, a wide
   ambient bed) reads near 1.
 
 The azimuth-based descriptors (`azimuth_mean_deg`, `azimuth_R`,
 `directional_entropy`, `fgbg_az_overlap`) are reported for stereo as lateral
-quantities; the elevation-based ones (`elevation_fg_median_deg`,
+quantities. The elevation-based ones (`elevation_fg_median_deg`,
 `above_horizon_fraction`, `below_horizon_fraction`) are `null`. For mono every
 directional descriptor is `null` and the directogram is skipped.
 
 The audio-reading follow-on modules are mode-aware too: `music` (tempo,
 chroma), `tonality`, `rhythm` and `timbre` run on the same mono reference, so
-they work on stereo and mono inputs, though `rhythm` simply reports no source
+they work on stereo and mono inputs, though `rhythm` reports no source
 azimuth off ambisonics. `enf` (mains-hum tracking) reads the raw line and is
-channel-agnostic. In other words, a café phone recording can be characterised
+channel-agnostic. A café phone recording can therefore be characterised
 across *coexisting* layers at once: electricity (`ambiscape enf`), music
 (`ambiscape music` / `tonality`), and biophony (`analyze`'s bird band).
-Indoors that bird band responds to music, not birds, so use the trained
-classifier via `ambiscape birdnet` to be sure.
+Indoors that bird band responds to music, so confirm birds with the trained
+classifier via `ambiscape birdnet`.
 
 ```bash
 ambiscape analyze path/to/cafe          # a folder with one stereo .m4a
@@ -71,8 +71,8 @@ Recordings need not be BWF WAVs. On ingest ambiscape:
 ## Caveats
 
 Lossy phone audio and a narrow stereo base make the directional read
-*indicative, not calibrated*. It is good for "is this centred or lateral,
+*indicative, not calibrated*. It answers "is this centred or lateral,
 point-like or enveloping, and does the foreground come from where the
-background sits," not for degree-accurate bearings. And remember the biophony/bird-band
-descriptors key off spectral energy in the 2–8 kHz band: indoors they respond
-to music and machines, not birds. For true 3-D direction, record ambisonics.
+background sits," but does not give degree-accurate bearings. The biophony/bird-band
+descriptors key off spectral energy in the 2–8 kHz band, so indoors they respond
+to music and machines. For true 3-D direction, record ambisonics.

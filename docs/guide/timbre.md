@@ -2,7 +2,7 @@
 
 A soundscape repeats itself: the same door, the same cup, the same bird call
 recur through a session. `ambiscape timbre` finds those recurring event
-classes without any machine learning. Every transient gets a spectral
+classes without any machine learning. Each transient gets a spectral
 fingerprint, which is the strike-triggered rise spectrum (what appeared)
 plus a per-band decay slope (how it faded), and the fingerprints are
 clustered by correlation distance into transparent, corpus-comparable
@@ -29,11 +29,11 @@ Each entry in `classes` describes one recurring sound:
 - **`centroid_hz`**: the fingerprint's spectral centroid, a rough "how
   bright";
 - **`decay_median_db_s`**: the median decay slope over the bands the event
-  actually excited: sharply negative for a plucked or struck sound, near
+  excited: sharply negative for a plucked or struck sound, near
   zero for a sustained one.
 
 Classes are sorted by count. Singletons that match nothing are left
-unclustered (`n_unclustered`) rather than forcing them into a class.
+unclustered (`n_unclustered`) instead of being forced into a class.
 
 ## In Python
 
@@ -44,7 +44,7 @@ rise, slope, centers = timbre.event_fingerprint(take, t_onset=123.4)
 labels = timbre.cluster_events(fingerprints)   # -1 = unclustered singleton
 ```
 
-Clustering is average-linkage on correlation distance with a 0.35 threshold;
-two events are "the same sound again" when their rise spectra correlate
+Clustering is average-linkage on correlation distance with a 0.35 threshold.
+Two events are "the same sound again" when their rise spectra correlate
 tightly. Because there is no trained model, the classes mean exactly what
 the fingerprints say and compare directly across sessions.

@@ -1,10 +1,10 @@
 # Spatial dynamics
 
-An ambisonic recording knows not just how loud a scene is but *where it
+An ambisonic recording holds how loud a scene is, *where it
 sounds from*, and how that direction moves. `ambiscape spatial` reads the
 cached per-second spatial features (pseudo-intensity per octave, direction
-of arrival, diffuseness) and reports three views that no mono corpus tool
-can: the direct/diffuse split, moving-source pass-bys, and how
+of arrival, diffuseness) and reports three views that a mono corpus tool
+cannot: the direct/diffuse split, moving-source pass-bys, and how
 directionally organised the scene is over time.
 
 ![Directness per octave (top) and azimuth organisation R(t) with pass-by events shaded (bottom).](../img/spatial.png)
@@ -22,7 +22,7 @@ octave over the azimuth-organisation timeline, with pass-by events shaded).
 
 - **Direct/diffuse split** (`direct_diffuse_split`): per-octave directness
   in [0, 1], the ratio of pseudo-intensity magnitude to band power. A plane
-  wave scores near 1, a diffuse field near 0: the spatial analogue of
+  wave scores near 1 and a diffuse field near 0. This is the spatial analogue of
   foreground versus background, resolved per frequency band.
 - **Pass-by events** (`passby_events`): level events whose per-second
   azimuth sweeps monotonically through the event, so a car going past the
@@ -47,20 +47,20 @@ spatial.fg_bg_az_overlap(F)        # do figure and ground share a direction?
 ```
 
 `directional_entropy` is the spatial analogue of an acoustic diversity
-index, which is something only an ambisonic corpus can report. Azimuth
+index, and only an ambisonic corpus can report it. Azimuth
 measures cover ambix and (lateral) stereo but not mono, and the horizon split
 requires ambix, since neither stereo nor mono resolves elevation.
 
 ## Which frame is the bearing in?
 
-Every azimuth above is measured in the recorder's own frame, because that
+All azimuths above are measured in the recorder's own frame, because that
 is the only frame the audio knows about. On a recorder that sits on a
 shelf, the two frames coincide and the numbers describe the room. On a
-recorder that travels — worn, carried, mounted in a vehicle — they come
+recorder that travels (worn, carried, mounted in a vehicle) they come
 apart, and a high `azimuth_R_median` may say only that the rig kept its
 pose.
 
-`frame_reference_test` decides between the two, if a heading series exists
+`frame_reference_test` decides between the two when a heading series exists
 alongside the bearings (a compass, a magnetometer, a written-down
 orientation per session):
 
@@ -75,24 +75,23 @@ spatial.frame_reference_test(
 # {'R_rig': .., 'R_world': .., 'ratio': .., 'R_chance': .., 'frame': 'rig'}
 ```
 
-The world bearing is `bearing + heading`, and the answer is simply which
+The world bearing is `bearing + heading`, and the test reports which
 of the two concentrates. `R_chance` is `1/sqrt(n)`, the resultant of `n`
 uniformly random angles, and an R below it means nothing at all.
 
 Pass the control. Without one, a result of `'rig'` cannot be told apart
-from a method that returns `'rig'` whatever it is given, and that
-difference is the whole result.
+from a method that returns `'rig'` whatever it is given.
 
-This question comes before the decode, not after it. A body-worn recorder
-carried through 300 days and seven kinds of place — corridors, living
-rooms, an auditorium, a train — reported its loudest bearing at R = 0.813
+The frame question comes before the decode. A body-worn recorder
+carried through 300 days and seven kinds of place (corridors, living
+rooms, an auditorium, a train) reported its loudest bearing at R = 0.813
 in its own frame against 0.268 in compass coordinates, with the seven
-groups' mean bearings only 18 degrees apart: one bearing for a corridor, a
-lecture hall and a moving train, because the bearing was the recorder's.
+groups' mean bearings only 18 degrees apart. A corridor, a
+lecture hall and a moving train shared one bearing, because the bearing was the recorder's.
 Re-decoding those recordings with the correct channel convention softened
 the figures to 0.393 against 0.144 and spread the groups over 45 degrees in
-a sensible physical order. A wrong decode makes this worse; a right one
-does not fix it.
+a sensible physical order. A wrong decode makes the frame effect worse, and a correct one
+does not remove it.
 
 All of this describes one point of observation, read from a soundfield.
 The toolbox holds two sibling paradigms for other microphone layouts: a
@@ -100,5 +99,5 @@ The toolbox holds two sibling paradigms for other microphone layouts: a
 proxy from the arrival-time differences and coherence of a few spaced
 omnis in one room, and when several recorders cover several rooms of one
 building at once, the [multi-room acoustic network](network.md) makes the
-building itself the spatial object—rooms as nodes, walls and doors as
+building itself the spatial object, with rooms as nodes and walls and doors as
 edges.

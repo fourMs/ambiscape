@@ -11,7 +11,7 @@ Per take, cached as `.npz`:
 |---|---|
 | 125 ms | fast RMS level on W, unweighted and A-weighted (IEC 61672 bilinear IIR) |
 | 1 s | octave-band powers (31.5 Hz–16 kHz), spectral centroid and flatness (50 Hz–16 kHz), 96-band log-frequency spectrogram row, per-octave pseudo-intensity vectors, broadband DOA (azimuth/elevation, 80–3000 Hz), diffuseness ψ |
-| 1 min | full-resolution (5.9 Hz bins) mean power spectrum — for narrowband hum tracking, comb/fingerprint analysis, room modes |
+| 1 min | full-resolution (5.9 Hz bins) mean power spectrum, for narrowband hum tracking, comb/fingerprint analysis, room modes |
 
 Spectra come from Welch-style averaged 8192-point Hann FFTs at 0.1 s hops.
 
@@ -20,7 +20,7 @@ Spectra come from Welch-style averaged 8192-point Hann FFTs at 0.1 s hops.
 The pseudo-intensity vector is
 `I(f) = Re{ W*(f) · [X, Y, Z](f) }`, integrated over 80–3000 Hz (below the
 array's spatial-aliasing region, above wind/handling rumble). Azimuth and
-elevation come from its direction; diffuseness is
+elevation come from its direction, and diffuseness is
 
 ψ = 1 − 2‖⟨Re W*·v⟩‖ / ⟨|W|² + ‖v‖²⟩
 
@@ -33,7 +33,7 @@ Foreground/background splits use energy quartiles (loudest vs quietest
 ## Session descriptors (`summarize`)
 
 The conventions are frozen (matching the Intercontinental-database
-reports), so that rows stay comparable across studies:
+reports), so rows stay comparable across studies:
 
 - **Leq, LAeq** (energy means of the fast level), *LAeq trimmed* (the
   same A-weighted energy mean with the loudest 5 % of frames discarded,
@@ -48,25 +48,23 @@ reports), so that rows stay comparable across studies:
 
 ### Reading energy averages
 
-Leq and LAeq are means of squared pressure, so they are decided by the
-loudest frames in the span rather than by the typical one. In a quiet
-room the distance between those two is enormous: a single slammed door
-can carry more energy than the hour of background it interrupts, and the
-average then reports the door. For scale, replacing 0.02 % of the frames
-of a week-long domestic recording with full-scale material—sixteen frames
-in ninety-odd thousand—moves that week's LAeq by more than 4 dB and its
-Leq by nearly 3 dB, while L10, L50, L90, the dynamics L10−L90 and the
-trimmed LAeq stay bit-identical. Nothing about that arithmetic is peculiar to
-artefacts; a handful of genuine loud events does the same thing, which is
-why an energy average alone cannot be read as a description of a quiet
-space.
+Leq and LAeq are means of squared pressure, so the loudest frames in the
+span decide them, not the typical one. In a quiet room the distance between
+those two is large. A single slammed door can carry more energy than the
+hour of background it interrupts, and the average then reports the door.
+Replacing 0.02 % of the frames of a week-long domestic recording with
+full-scale material (sixteen frames in ninety-odd thousand) moves that
+week's LAeq by more than 4 dB and its Leq by nearly 3 dB. L10, L50, L90,
+the dynamics L10−L90 and the trimmed LAeq stay bit-identical. A handful of
+genuine loud events does the same as such artefacts, so an energy average
+alone cannot describe a quiet space.
 
 Practical consequences:
 
 - **Never quote LAeq on its own.** Report it beside the trimmed level
-  (`laeq_trim5_dbfs`) or a percentile. Agreement between the two says the
-  average describes the span; a large gap says it describes a few moments,
-  and both numbers are then worth printing.
+  (`laeq_trim5_dbfs`) or a percentile. Agreement between the two means the
+  average describes the span. A large gap means it describes a few moments,
+  and both numbers belong in the report.
 - **In quiet rooms, lead with the percentiles.** L50 and L90 and the
   dynamic range L10−L90 are the primary descriptors of a background, with
   LAeq as the supporting energy figure. Comparisons between periods, rooms
@@ -75,10 +73,10 @@ Practical consequences:
   quality being compared.
 - **Descriptors built on LAeq inherit the fragility.** Emergence
   (LAeq − LA90) and any level-based day/night or state contrast move with
-  the loudest frames; the trimmed level gives the same contrast without
+  the loudest frames. The trimmed level gives the same contrast without
   them.
 - **Percentile levels have their own failure mode.** A low percentile can
-  measure the recorder rather than the room—see the sensor-noise-floor
+  measure the recorder, not the room. Check the sensor-noise-floor
   guard below and the `floor_suspect` flag in `summary.json` before
   trusting L90 in a quiet high-band scene.
 
@@ -95,10 +93,10 @@ Practical consequences:
 (default: 10th percentile over 300 s), from the cached 1 Hz `logspec`, with
 no audio pass. On top of it:
 
-- **foreground fraction**—the share of total power sitting > 3 dB above
-  the spectral background, per second (steady scenes score low even when
-  loud; transient-dominated scenes score high even when quiet);
-- **spectral events**—connected time × band regions of ≥ 6 dB exceedance:
+- **foreground fraction**: the share of total power sitting > 3 dB above
+  the spectral background, per second. Steady scenes score low even when
+  loud, and transient-dominated scenes score high even when quiet;
+- **spectral events**: connected time × band regions of ≥ 6 dB exceedance,
   band-limited events (a distant bell over traffic, a bird band, a beep)
   that the broadband ±8 dB detector never sees. Each carries onset,
   duration, band span, and peak rise.
@@ -108,62 +106,60 @@ no audio pass. On top of it:
 
 ## Sensor-noise-floor guard
 
-A low-percentile level can measure the recorder rather than the room. In
+A low-percentile level can measure the recorder, not the room. In
 the SINS sensor-network corpus the 4–8 kHz background floor of a living
 room is flat to 0.8 dB across a full week (0.56 dB between six separate
 nights), while every band below 1 kHz varies by 2.4–5.3 dB over the same
-nights: the top of the spectrum is microphone self-noise, and A-weighting
-emphasises exactly that region, so LA90 there measures the recorder.
+nights. The top of the spectrum is microphone self-noise, and A-weighting
+emphasises that region, so LA90 there measures the recorder.
 
-`analysis.floor_suspicion` (run as part of every `summarize`) checks each
-octave band centred at 2 kHz and above: the session is cut into 300 s
-chunks, each chunk's 10th-percentile band level is its floor, and the
-temporal spread is taken as the median minus the 5th-percentile chunk
-floor — a low-tail statistic, so chunks whose floor is raised by activity
-do not hide a pinned quiet-time floor. A spread under *1.5 dB* flags the
-band: the threshold sits between the SINS self-noise band (≤ 0.8 dB) and
-the quietest genuinely acoustic bands there (≥ 2.4 dB), with at least
-0.7 dB of margin to each side. `summary.json` gains `floor_suspect`
-(boolean), the affected band range `floor_suspect_lo_hz` /
-`floor_suspect_hi_hz`, and `floor_spread_db`; when the flag fires, the
-session README carries a warning that L90-derived descriptors in that
+`analysis.floor_suspicion` (run by `summarize`) checks each
+octave band centred at 2 kHz and above. The session is cut into 300 s
+chunks, and each chunk's 10th-percentile band level is its floor. The
+temporal spread is the median minus the 5th-percentile chunk floor. This
+low-tail statistic keeps chunks whose floor is raised by activity from
+hiding a pinned quiet-time floor. A spread under *1.5 dB* flags the band.
+The threshold sits between the SINS self-noise band (≤ 0.8 dB) and the
+quietest acoustic bands there (≥ 2.4 dB), with at least 0.7 dB of margin
+to each side. `summary.json` gains `floor_suspect` (boolean), the affected
+band range `floor_suspect_lo_hz` / `floor_suspect_hi_hz`, and
+`floor_spread_db`. When the flag fires, the session README carries a warning that L90-derived descriptors in that
 range may reflect the recorder, not the room.
 
-This is an annotation, not a correction — no descriptor value changes.
+The guard annotates and does not correct, so no descriptor value changes.
 Sessions shorter than six chunks (30 min) are never flagged, and bands
 with no content below the Nyquist frequency are excluded.
 
 ### How much of the session is floor (`floor_occupancy`, 0.29.0)
 
 The guard above asks whether a *band's* floor is self-noise. Run across a
-whole sensor network it tends to fire for every node, because every
-recorder's top octaves are its own hiss during quiet hours — so it cannot
+whole sensor network it tends to fire for every node, because the top
+octaves of a recorder are its own hiss during quiet hours. It cannot
 separate "this band is the recorder" from "this room was empty all week".
 
-`analysis.floor_occupancy` asks the second question: what fraction of the
-session sits within a few dB of that session's own floor. Across the SINS
+`analysis.floor_occupancy` measures what fraction of the session sits
+within a few dB of that session's own floor. Across the SINS
 network the living-room and kitchen nodes read 0.28–0.56 while the bedroom
 node reads *0.96*, a median of 0.4 dB above its own floor against 2.4–9.8
 dB for rooms in use.
 
-That is a description of how a room is used, not a fault in the recorder —
-a distinction worth having, since a microphone in a mostly-empty bedroom
-otherwise looks exactly like a broken one. Being each session against its
-own floor, the measure does not move with recording gain, so it compares
-across uncalibrated instruments where an absolute level cannot.
+The value describes how a room is used, which separates a microphone in a
+mostly-empty bedroom from a broken one. Since each session is measured
+against its own floor, the value does not move with recording gain, and it
+compares across uncalibrated devices where an absolute level cannot.
 
 ### Which capsule to read (`quietest_channel`, 0.30.0)
 
 A multi-microphone node's capsules share a housing, a preamp and a gain
-setting, so they should agree. When one does not — a blocked port, a damaged
-capsule — it reaches the same peaks as its siblings on a raised floor, and so
+setting, so they should agree. A capsule that does not, because of a blocked
+port or damage, reaches the same peaks as its siblings on a raised floor and
 has less room to measure in. Reading channel 0 by convention is then a coin
 toss.
 
 `analysis.quietest_channel(x, fs)` returns the channel with the lowest floor
 and every channel's floor, so the caller can see whether the choice matters.
 In the SINS network one node's four capsules reached the same 98th-percentile
-level within 0.7 dB while channel 0's floor sat 5.5 dB higher: analysing
+level within 0.7 dB while channel 0's floor sat 5.5 dB higher. Analysing
 channel 0 halved that node's apparent dynamics and pushed its time-at-own-
 floor from about 75 % to 96 %. On nodes whose capsules agree, the function
 picks whichever is marginally lower, which is of no consequence.
@@ -174,18 +170,18 @@ Environmental rhythm at three scales from cached envelopes: micro
 (0.5–20 Hz strike/speech-rate rhythm, from the 20 ms `env_hi` envelope),
 meso (0.01–0.5 Hz: traffic waves, surf), macro (duty cycles below
 0.01 Hz). Per scale: a log-frequency modulation spectrum, the dominant
-modulation frequency and its prominence, and a band modulation depth; plus a
-windowed "rhythm spectrogram" of the session. Caches from extractor
+modulation frequency and its prominence, and a band modulation depth. A
+windowed "rhythm spectrogram" covers the whole session. Caches from extractor
 versions without `env_hi` fall back to the 8 Hz fast level (micro < 4 Hz).
 
 ## Tonality and harmonicity (`tonality`)
 
-From the per-minute mean PSD: prominent narrowband peaks are linked into
-tonal tracks (hums, bell partials and beeps, with duration and cents
-drift); a harmonic sieve finds the best f0 per minute and scores
-harmonicity (bells score low, since their partial series is not harmonic);
-tonal energy folds onto a 12-bin pitch-class profile ("what key does
-the soundscape hum in").
+Computed from the per-minute mean PSD. Prominent narrowband peaks are linked
+into tonal tracks (hums, bell partials and beeps, with duration and cents
+drift). A harmonic sieve finds the best f0 per minute and scores
+harmonicity, and bells score low, since their partial series is not
+harmonic. Tonal energy folds onto a 12-bin pitch-class profile ("what key
+does the soundscape hum in").
 
 ## Spatial dynamics (`spatial`)
 
@@ -199,16 +195,16 @@ windowed, energy-weighted circular concentration of the direction of arrival.
 
 Folds event streams at civic periods (minute, 5-min, quarter, half-hour,
 hour, day) and scores each with circular statistics. Read `n_cycles`
-before trusting a match: R is trivially 1 when all events fall inside one
+before trusting a match, since R is trivially 1 when all events fall inside one
 grid cycle. `schedule.clock_offset` turns an event of known wall-clock
 time into the `clock_offset_s` calibration value.
 
 ## Event timbre templates (`timbre`)
 
-Each spectral event gets a fingerprint—mel-band rise spectrum (what
-appeared) plus per-band decay slope (how it faded)—and fingerprints
-are clustered by correlation into recurring event classes: "the same sound
-again" across a session, transparent and corpus-comparable, no ML.
+Each spectral event gets a fingerprint, a mel-band rise spectrum (what
+appeared) plus a per-band decay slope (how it faded). Fingerprints are
+clustered by correlation into recurring event classes, "the same sound
+again" across a session, transparent and corpus-comparable, with no ML.
 
 ## Masking (`background.masking_index`)
 

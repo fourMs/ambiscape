@@ -13,11 +13,11 @@ ambiscape catalog CORPUS/ --sort diffuseness_median
 #         ...
 ```
 
-`catalog.csv` is session-per-row for analysis (pandas, R); `catalog.md` is
+`catalog.csv` is session-per-row for analysis (pandas, R), and `catalog.md` is
 the transposed descriptor-per-row table for a consolidated report. Sessions
-come with different descriptor sets, from older caches or optional modules,
-handled by taking the union of keys and blanking where a session
-lacks one, so that a growing corpus never breaks the table.
+come with different descriptor sets, from older caches or optional modules.
+The table takes the union of keys and leaves a cell blank where a session
+lacks one, so a growing corpus never breaks the table.
 
 Add `--states` (CLI) or `include_states=True` (`collect`) to expand each
 multi-state session into extra `"<session>::<state>"` rows drawn from its
@@ -37,9 +37,9 @@ catalog.outliers(col, "azimuth_R", z=1.5)   # what stands out, as z-scores
 
 `rank` returns `(session, value)` pairs sorted on any numeric descriptor;
 `outliers` flags sessions more than `z` standard deviations from the corpus
-mean, which is the cheap "which session is unusual, and on what axis" query.
+mean, a cheap query for which session is unusual, and on what axis.
 
 !!! note "Keep summaries current"
-    The catalog reflects whatever is in each `summary.json`. After
+    The catalogue reflects whatever is in each `summary.json`. After
     upgrading ambiscape, re-run `analyze` (or refresh the summaries) so
-    every session carries the same descriptor set before cataloguing.
+    all sessions carry the same descriptor set before cataloguing.

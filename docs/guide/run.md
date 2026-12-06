@@ -1,6 +1,6 @@
 # One folder per recording
 
-A recording arrives as one or more files; `ambiscape run` turns the folder
+A recording arrives as one or more files. `ambiscape run` turns the folder
 that holds them into a finished analysis, without anything else around it.
 Put the takes in a folder, describe them in a `session.json`, and run:
 
@@ -13,8 +13,8 @@ ambiscape run SESSION/
 The folder then holds everything: the ambiscape outputs in `analysis/`, the
 session `README.md` that `analyze` writes, listening clips in `listen/`, and,
 if a `REPORT.template.md` is present, a `REPORT.md` filled from `analysis/`.
-For a recording you keep making, such as a soundscape a day, the folder is the
-unit that is copied, moved and deposited; nothing it needs lives elsewhere.
+For a recurring recording, such as a soundscape a day, the folder is the
+unit that is copied, moved and deposited, and nothing it needs lives elsewhere.
 
 ## The stages
 
@@ -31,16 +31,16 @@ unit that is copied, moved and deposited; nothing it needs lives elsewhere.
 | `post` | energy concentration, tag groups and timeline, handled ends against the settled recording, supply pickup (B-format), tables, listening clips | `energy.json`, `tag_groups.json`, `tag_timeline.png`, `split.json`, `supply.json`, `tables.json`, `listen/` |
 | `report` | `report.fill_template` on `REPORT.template.md` | `REPORT.md` |
 
-Each pass of the first five stages runs in its own process. This matters
-for the machine-learning stages: importing tensorflow (BirdNET) before torch
+Each pass of the first five stages runs in its own process. In the
+machine-learning stages, importing tensorflow (BirdNET) before torch
 hides the GPU from torch, and in separate processes neither sees the other. A
 failed pass prints a `!!! failed` line and the run continues, so one missing
 extra does not cost the rest. The tag stage resumes: a take whose cache exists
 is skipped.
 
-A night takes about an hour, most of it in `birdnet`, `speechgate` and `iso`;
-run long sessions as a memory-capped service rather than in a terminal you
-might close, and send the output to a log, which then reads as the record of
+A night takes about an hour, most of it in `birdnet`, `speechgate` and `iso`.
+Run long sessions as a memory-capped service, not in a terminal that
+might be closed, and send the output to a log, which then serves as the record of
 the run.
 
 ## session.json
@@ -57,7 +57,7 @@ the run.
 The clock in `listen`, and every clock in the outputs, is the session clock:
 the recorder's own, moved by `calibration.json` where the recorder was off.
 A recorder that kept its home time zone abroad needs a `clock_offset_s` there,
-or every time in the report is an hour out.
+or all times in the report are an hour out.
 
 ## Handled ends
 
@@ -87,7 +87,7 @@ stored as text, such as a clock time or a table from `tables.json`, goes in as
 it is; numbers print with a true minus sign. A missing key or a null value
 stops the build with the placeholder's name, so a report never shows a blank
 where a measurement should be, and a number in it is never typed by hand. The
-prose around the placeholders is yours: `run` measures, the template says what
+prose around the placeholders is written by hand: `run` measures, and the template says what
 the measurement means.
 
 Analyses that only one recording needs, such as a breathing-rate test for a

@@ -27,7 +27,7 @@ a 12-bin `pitch_class_profile` and `top_pitch_classes`) and `tonality.png`
   warming engine drifts.
 - **Harmonic sieve** (`harmonic_sieve`): the best f0 that explains a
   minute's peaks as a harmonic series k·f0. `harmonicity` is the explained
-  power fraction; `1 − harmonicity` is the inharmonicity index. Voices,
+  power fraction, and `1 − harmonicity` is the inharmonicity index. Voices,
   engines and music score high; bells score low, since their partial
   series (roughly 1 : 2 : 2.4 : 3 : 4) is not harmonic.
 - **Pitch-class profile** (`pitch_class_profile`): tonal peak energy folded
@@ -69,7 +69,7 @@ segments does not. Use it to count lines, not to attribute them.
 ### On machinery, change all three defaults
 
 `harmonic_sieve` is tuned for voices and music, and its parameters choose
-between defensible answers rather than merely setting precision. A
+between defensible answers, not only the precision of one. A
 dishwasher's circulation pump, whose strong low peaks put its shaft near
 46 Hz, shows each:
 

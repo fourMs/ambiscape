@@ -2,8 +2,8 @@
 
 `ambiscape resynth` recreates a session's soundscape from layers of
 basic synthesis models and renders the result as one self-contained
-Web Audio page, with no samples and no external resources, one HTML file
-you can open anywhere or hand to students.
+Web Audio page with no samples and no external resources. The HTML file
+opens anywhere and can be handed to students.
 
 ```bash
 ambiscape resynth SESSION/        # writes SESSION/resynthesis/index.html
@@ -15,9 +15,9 @@ when one is missing.
 
 ## Why
 
-The page is teaching material: a real place, decomposed into the four
-canonical building blocks of a synthesis course, with every starting
-value measured from the recording. Students toggle layers to hear
+The page is teaching material. It decomposes a real place into the four
+canonical building blocks of a synthesis course, with all starting
+values measured from the recording. Students toggle layers to hear
 how a soundscape is assembled, then drag sliders to exaggerate or delete
 each ingredient. Comparing two sessions' pages (say, a station and a
 train carriage) shows how few parameters carry a place's identity.
@@ -35,8 +35,8 @@ train carriage) shows how few parameters carry a place's identity.
 
 The mapping lives in `resynthesis/recipe.json` (also embedded in the
 page), produced by `resynth.build_recipe(sess, F, analysis_dir)`. The recipe
-stays small and human-readable, since it *is* the lesson: a place,
-reduced to a couple of dozen numbers, remains recognisable.
+stays small and human-readable, since it is the lesson: a place
+reduced to a couple of dozen numbers remains recognisable.
 
 ```python
 from ambiscape import features, resynth

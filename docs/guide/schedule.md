@@ -37,13 +37,13 @@ schedule.match_periods(times_abs)      # times in ABSOLUTE session seconds
 schedule.grid_scan(F, period_s=3600, phase_s=0, band=(300, 1500))
 ```
 
-`match_periods` asks *which grid* fits; `grid_scan` is the complement, which
+`match_periods` asks *which grid* fits. `grid_scan` is the complement and
 looks *at each tick* of a known grid (every hour + `phase_s`) for energy in
 a band, catching a church clock in the bell band whether or not the
 broadband detector heard it. Times must be absolute seconds on the
 session clock (`take.start` + offset into the take), or the grid phases are
 meaningless.
 
-A consistent nonzero `offset_s` across ticks is recorder-clock error:
+A consistent nonzero `offset_s` across ticks is recorder-clock error.
 `schedule.clock_offset(observed_abs, true_clock_s)` turns one event of known
 wall-clock time into the `clock_offset_s` correction for `calibration.json`.

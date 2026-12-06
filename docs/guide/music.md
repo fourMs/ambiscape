@@ -4,8 +4,8 @@
 top of the built-in analyses: the tempogram (onset autocorrelation over
 time, in BPM) and the chromagram (12-bin pitch-class energy over time).
 They are the time-resolved, MIR-conventional counterparts of the built-in
-`rhythm` tempogram and `tonality.pitch_class_profile`, useful as an
-independent cross-check and for readers who expect the librosa picture.
+`rhythm` tempogram and `tonality.pitch_class_profile`, and serve as an
+independent cross-check and as the familiar librosa picture.
 
 ![librosa tempogram (BPM over time) above a chromagram (12 pitch classes over time).](../img/music.png)
 
@@ -15,7 +15,7 @@ ambiscape music <session-folder> --t0 60 --dur 1500   # needs the [music] extra
 
 Reads audio directly (not the feature cache), so it needs
 `pip install "ambiscape[music]"`. `--t0` and `--dur` (seconds into the first
-take) bound the analysed span; a 25-minute file takes on the order of a
+take) bound the analysed span. A 25-minute file takes on the order of a
 minute. Analysis runs on the mono W reference resampled to 22.05 kHz.
 
 Writes `music.json` (`tempo_bpm_global` and `tempo_period_s` from librosa's
@@ -50,13 +50,13 @@ music.pulse_clarity(y, sr)
 # {"R": 0.05, "period_s": 0.47, "period_bpm": 127.7, "rayleigh_p": ..., "n_onsets": 412}
 ```
 
-*`pulse_clarity`* measures *metric lock* rather than tempo: onsets are
+*`pulse_clarity`* measures *metric lock*, not tempo: onsets are
 folded at the dominant period and the strength-weighted resultant length R
 taken as the score, where 0 is free rubato and 1 metronomic. The period is chosen
 among the envelope-ACF peak and its metrical octaves by maximising R itself
 (folding 120 BPM onsets at the octave-below period would cancel the
 resultant). Use it where a BPM number would be meaningless: rubato playing,
-drones, ambient textures. One caveat: the single global period means slow
+drones, ambient textures. The single global period means that slow
 tempo drift also reads as low R.
 
 ```python
@@ -81,10 +81,10 @@ music.tartyp_profile(y, sr)
 ```
 
 *`tartyp_profile`* segments a recording into onset-bounded sound objects
-and classifies each on a simplified TARTYP grid—mass N (tonic) / Y
+and classifies each on a simplified TARTYP grid (mass N (tonic) / Y
 (variable) / X (complex) from spectral flatness and centroid drift, facture
 held / impulse (`'`) / iteration (`''`) from duration and 4–20 Hz envelope
-modulation—returning the share of sounding time per type. It is the
+modulation), and returns the share of sounding time per type. It is the
 object-level counterpart of the regime-level `draft.schaeffer_hint`, and
 feeds the same interpretive vocabulary as the
 [taxonomy](taxonomy.md) figures (N→tonic, Y→tonic-complex,

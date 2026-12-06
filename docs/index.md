@@ -5,26 +5,25 @@ rooms, streets, and landscapes, from any recording: mono, stereo,
 binaural, or first-order ambisonic. It brings level, spectral, spatial,
 temporal, ecological, and source-domain descriptors into one picture, and
 streams recordings of any length (minutes to whole nights) in constant memory.
-It is built for several kinds of reader at once: acousticians and soundscape
-ecologists, sound artists and composers, students, and anyone curious about
-the sound of a place.
+Its users include acousticians and soundscape ecologists, sound artists and
+composers, and students.
 
 ![Session overview figure: level timeline, spectrogram, anglegram, and diffuseness lane on one clock.](img/overview.png)
 
 ## Why
 
-Most audio analysis tooling assumes a file you can load whole. Long-form
+Most audio analysis tooling assumes a file that can be loaded whole. Long-form
 field recording produces something else: tens of gigabytes per session,
 split into 2 GB files by the recorder, in which the interesting structure
 lives at time scales of minutes to hours, such as machine duty cycles,
-diurnal traffic envelopes and day/night state changes. The *session*—a
-folder of WAVs on one absolute clock—is therefore the unit of analysis,
+diurnal traffic envelopes and day/night state changes. The *session*, a
+folder of WAVs on one absolute clock, is therefore the unit of analysis,
 and ambiscape produces:
 
 - **descriptors** in the environmental-acoustics idiom (Leq, LAeq,
   L10/L50/L90, event statistics), with a sensor-noise-floor guard that
   flags bands whose low-percentile levels measure the recorder's
-  self-noise rather than the room,
+  self-noise instead of the room,
 - **spatial timelines** when the recording carries direction: full
   direction of arrival, diffuseness and azimuthal concentration from
   ambisonics, a lateral left/right cue from stereo,
@@ -59,7 +58,7 @@ and ambiscape produces:
 - **publication exports** (non-identifying 1 Hz features; curated segment
   selection),
 - **multi-recorder networks**: one recorder per room of a building on a
-  common clock, read as a coupling graph—edge strengths and lead/lag
+  common clock, read as a coupling graph of edge strengths and lead/lag
   directions between rooms, the acoustic hub, and the graph's density
   over the day,
 - **corpus aggregation**: one cross-session table (CSV + Markdown) from
@@ -70,18 +69,18 @@ and ambiscape produces:
 ambiscape is the streaming companion to
 [ambiviz](https://github.com/fisheggg/ambiviz). ambiviz renders rich
 spatial visuals (AEM spherical energy maps, anglegrams, directograms) from
-audio it can load whole; ambiscape summarises recordings too long for that,
+audio it can load whole. ambiscape summarises recordings too long for that
 and selects the short representative excerpts that ambiviz then visualises
 in detail. ambiscape follows ambiviz's plot names and conventions where the
 two overlap.
 
 ## Where things are documented
 
-- **This site**—user guide, [command overview](cli.md), and API
+- **This site**: user guide, [command overview](cli.md), and API
   reference, versioned with the code.
-- **[README](https://github.com/fourMs/ambiscape#readme)**—install and
+- **[README](https://github.com/fourMs/ambiscape#readme)**: install and
   a one-page overview.
-- **[Wiki](https://github.com/fourMs/ambiscape/wiki)**—field-recording
+- **[Wiki](https://github.com/fourMs/ambiscape/wiki)**: field-recording
   protocol, recipes, worked case studies, design rationale, and research
   context.
 
@@ -92,4 +91,4 @@ Jensenius, A. R., & Guo, J. (2026). *ambiscape: analysis of soundscapes from mon
 <https://doi.org/10.5281/zenodo.21965234>
 
 That is the concept DOI and it always resolves to the newest version. Where the exact behaviour
-matters, add the version you ran; every release has its own DOI, listed on the Zenodo record.
+matters, add the version that was run. Every release has its own DOI, listed on the Zenodo record.

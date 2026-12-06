@@ -1,6 +1,6 @@
 # Anthrophony
 
-Beyond the privacy VAD gate ([Machine listening](ml.md)), a soundscape wants a
+Beyond the privacy VAD gate ([Machine listening](ml.md)), a soundscape needs a
 *descriptor* of human presence. Speech and conversation carry two signatures
 the cached features already hold: energy in the voice band (~250–2000 Hz) and,
 above all, amplitude modulation at the 3–8 Hz syllabic rate, which is the

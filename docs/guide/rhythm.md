@@ -48,27 +48,27 @@ per-cycle residual grid, and the inter-onset-interval histograms per stream.*
 `analysis/rhythm_overview.png` (onset tempogram, phase fold, cycle-grid
 residuals, IOI histograms) and `analysis/rhythm.json` (per-source partials,
 period, phase clusters, DOA, per-position variation statistics, plus
-circular statistics: per-stream `phase_stats`—R, circular SD, Rayleigh
-p—and `phase_lock`, the per-strike relative phase between sources'
-primary streams; R near 1 with a small circular SD means the sources are
-mechanically phase-locked).
+circular statistics: per-stream `phase_stats` (R, circular SD, Rayleigh
+p) and `phase_lock`, the per-strike relative phase between sources'
+primary streams). R near 1 with a small circular SD means the sources are
+mechanically phase-locked.
 
 ## Swing verification (`rhythm.partial_fm`)
 
-A genuinely swinging bell Doppler-modulates its partials by a few cents at
-the swing period; a chimed bell does not. `partial_fm` tracks a partial's
+A swinging bell Doppler-modulates its partials by a few cents at
+the swing period, and a chimed bell does not. `partial_fm` tracks a partial's
 instantaneous frequency and demodulates at the cycle rate against an
 off-rate control. In the Haarlem case study both bells show cycle-rate FM
 20–70x above control (2.4 and 1.3 cents at the nominals). Both bells
-physically swing, which makes their millisecond phase lock a genuine
-mechanical-synchronisation observation.
+physically swing, so their millisecond phase lock is an observation of
+mechanical synchronisation.
 
 ## Informed prior (distant / low-SNR sources)
 
 Blind partial detection needs the source to dominate the active-vs-quiet
 spectral rise. At two blocks' distance, under birds, bikes and traffic, it
 fails, since foreground events swamp the rise. Supply
-a fixed prior instead:
+a fixed prior for such sources:
 
 ```bash
 ambiscape rhythm <folder> --prior damiaatjes_prior.json --k 3.5 --min-gap 0.42
@@ -83,7 +83,7 @@ where the JSON carries a known partial list and A/B grouping:
 ```
 
 This bypasses `detect_partials` (the list becomes the tracked partials) and the
-blind clustering (the grouping is fixed), while `strike_k` raises the
+blind clustering (the grouping is fixed). `strike_k` raises the
 onset-picking threshold and `min_gap_floor` guards the intra-cycle
 separation, and both stabilise picking when the strike ODF is noisy.
 `rhythm.json` records the
@@ -95,8 +95,8 @@ distant 07-18 and 07-21 analyses unchanged.
 
 ## Caveats
 
-- Sources sharing most of their partials (unison bells) will merge into one
-  stream; check `crosstalk_suspects` and the rise spectra before interpreting
+- Sources sharing most of their partials (unison bells) merge into one
+  stream. Check `crosstalk_suspects` and the rise spectra before interpreting
   phase clusters as physical strikes. Coincident clusters are flagged on
   *both* sides, so use `rise_spectrum` on each to decide which one is the real
   strike (the artifact's rise spectrum shows the other source's partials).

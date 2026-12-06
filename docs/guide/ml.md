@@ -1,7 +1,7 @@
 # Machine listening (`[ml]` extra)
 
-Two assistants, both of which are positioned as *helpers around* the human
-ear rather than replacements for it. Both operate on the W (omni) channel,
+The module holds two assistants, both *helpers around* the human
+ear and not replacements for it. Both operate on the W (omni) channel,
 downmixed and resampled, since the models are trained on 16/32 kHz mono
 internet audio, and quiet domestic material is out of their training
 distribution.
@@ -18,7 +18,7 @@ classes into the draft's listening hints:
           {"label": "Door", "p": 0.49}]}
 ```
 
-For a whole recording rather than a handful of events, `ml.tag_frames`
+For a whole recording, not a handful of events, `ml.tag_frames`
 tiles it into windows and returns one row of posteriors per window:
 
 ```python
@@ -28,19 +28,19 @@ t, P, names = ml.tag_frames(x, fs, win_s=4.0, hop_s=2.0,
                             device="auto")
 ```
 
-`device` is `"cpu"` unless you say otherwise (`ml.PANNS_DEVICE` sets the
-default for a session); `"auto"` takes a CUDA GPU when torch sees one. CNN14
+`device` defaults to `"cpu"` (`ml.PANNS_DEVICE` sets the
+default for a session), and `"auto"` takes a CUDA GPU when torch sees one. CNN14
 is roughly two orders of magnitude faster on a GPU, which turns a 90-minute
 concert from half an hour of tagging into under a minute.
 
 `tag_frames` is what [avsegmenter](https://github.com/fourMs/avsegmenter) runs first on a concert or
-lecture recording; `musiscape.tagging` turns the array into music / talk / applause spans.
+lecture recording, and `musiscape.tagging` turns the array into music / talk / applause spans.
 
-AudioSet's taxonomy includes remarkably apt classes for indoor soundscape
+AudioSet's taxonomy includes classes that fit indoor soundscape
 work (*Air conditioning, Refrigerator, Church bell, Pigeon/dove, Water tap,
-Footsteps, Speech*). The intended reading is that the tagger says what and
+Footsteps, Speech*). The tagger says what and
 the intensity vector says from where, which together give a labelled
-spatial event. Confirm by ear; scores on low-SNR ambience are suggestions.
+spatial event. Confirm by ear, since scores on low-SNR ambience are suggestions.
 
 ## Speech privacy gate (silero-vad)
 
@@ -50,22 +50,22 @@ ambiscape speechgate segments/ --threshold 0.01
 ```
 
 Reports the fraction of speech per file and a PASS/FAIL verdict (default:
-fail above 1 % speech). Run it on every excerpt before publishing
+fail above 1 % speech). Run it on each excerpt before publishing
 (Freesound, Zenodo, supplementary material), since recordings made in homes
 routinely catch a few words the recordist forgot. Exit code 2 on any
 failure, so it slots into scripts.
 
-!!! warning "Level normalisation, and comparing recorders (0.29.0)"
+!!! warning "Level normalisation, and comparing recorders"
 
     silero applies a fixed probability threshold to whatever level reaches
-    it, so before 0.29.0 the result was a function of recording gain as much
-    as of speech. The same minute of a real recording measured 0.513 speech
+    it, so without normalisation the result depends on recording gain as much
+    as on speech. The same minute of a real recording measured 0.513 speech
     at unity gain, 0.289 at −12 dB, 0.110 at −24 dB and *0.000 at −30 dB*.
 
-    `speech_fraction` now scales its input to a fixed RMS first, and that
-    minute reads 0.537 at all four gains. Anything that compared speech
-    fractions *between* recorders before 0.29.0 was comparing their gains
-    too, and should be recomputed; a single recorder against itself over
+    `speech_fraction` scales its input to a fixed RMS first, and that
+    minute then reads 0.537 at all four gains. A comparison of speech
+    fractions *between* recorders made with a release before 0.29.0 also compared their gains,
+    and should be recomputed. A single recorder against itself over
     time is far less affected. `normalize=False` reproduces the old numbers.
 
 The gate detects *voice activity*, not intelligibility, which makes it a

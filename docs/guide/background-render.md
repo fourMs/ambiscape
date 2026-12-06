@@ -9,9 +9,9 @@ tools live behind `ambiscape background`:
   *original, untouched* audio that best summarises what the place sounds
   like when nothing in particular is happening.
 
-Use the bed when you need the background as a continuous signal (ambience
-beds, keynote study, masking analysis); use the excerpt when you need a
-compact, artefact-free *summary* of the space, a soundscape thumbnail.
+The bed serves where the background is needed as a continuous signal (ambience
+beds, keynote study, masking analysis). The excerpt serves as a compact,
+artefact-free *summary* of the space, a soundscape thumbnail.
 
 The excerpt's filename is prefixed with its wall clock, as
 `YYYYMMDD_HHMMSS`, which is the stamp `open_session` reads. A folder of
@@ -28,10 +28,9 @@ ambiscape background SESSION/ --margin-db 3   # strict continuous bed
 
 Method: the short-time spectrogram is compared against a per-frequency
 background surface, which is the median magnitude in 10 s blocks, followed
-by a running *minimum* over ±60 s of blocks. The minimum-statistics step is
-what makes it work on real material: a chime that rings for two minutes
-straight cannot raise its own ceiling. Every time-frequency cell is then
-capped at the surface plus the margin (phases untouched), the gain field
+by a running *minimum* over ±60 s of blocks. With the minimum-statistics step,
+a chime that rings for two minutes straight cannot raise its own ceiling.
+Every time-frequency cell is then capped at the surface plus the margin (phases untouched), the gain field
 is lightly smoothed against musical noise, and re-capped so smoothing can
 never lift a cell back above the surface. Output is a 24-bit WAV at the
 take's rate and channel count, plus `background_render.json` with the
@@ -43,10 +42,10 @@ survives (city hum, ventilation, room tone). At ~12 dB (the default),
 quiet iterative keynotes survive too, so that a tower clock's ticking keeps
 ~85 % of its envelope-periodicity prominence while chimes and speech
 flatten. On the Belfort machine-room recording the carillon's emergence
-drops from +36 dB to the cap; across a 26-session test corpus (cafés,
+drops from +36 dB to the cap. Across a 26-session test corpus (cafés,
 woods, escalators, an airplane cabin) residual exceedance is 0.00 %
-everywhere. The best sanity check is that a steady-state soundscape like
-the airplane passes through essentially unchanged, engine tones intact.
+everywhere. A steady-state soundscape such as the airplane cabin passes
+through unchanged, with its engine tones intact.
 
 Long takes are processed in `chunk_s` pieces (default 20 min) with the
 minimum-statistics context on each side and 50 ms crossfaded joins, so
@@ -72,11 +71,10 @@ the recorder's 2 GB limit, only windows inside one take are scored; the
 excerpt is named after the take it is cut from, and `take` and
 `t0_in_take_s` in the JSON locate it in that file.
 
-The picker's behaviour on real material is reassuringly boring: in a
-uniformly quiet night recording it takes the first window (anywhere is
-characteristic); in a 98-minute café it finds a calm stretch an hour in;
-in the Belfort machine room it independently selects the same calm
-post-chime minute a human picked for clock-tick analysis. That minute is
+In a uniformly quiet night recording the picker takes the first window,
+since anywhere is characteristic. In a 98-minute café it finds a calm stretch
+an hour in. In the Belfort machine room it selects the same calm post-chime
+minute a human picked for clock-tick analysis. That minute is
 ticking, room tone and distant city, at 0.5 dB spectral distance from the
 background profile.
 
@@ -108,5 +106,5 @@ print(ex["clock"], ex["out_path"])
   remain listenable, but exact spatial coherence under heavy capping is
   not guaranteed.
 - On takes much shorter than a minute the background estimate collapses
-  to a single block, so "background" is only weakly defined, and you
-  should expect gentler foreground suppression there.
+  to a single block, so "background" is only weakly defined and foreground
+  suppression is gentler.

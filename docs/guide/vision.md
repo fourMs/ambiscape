@@ -1,20 +1,20 @@
 # Visual features
 
-The AMBIENT project treats a room as an audio-*visual* subject, and a room's
-*look* has a diurnal rhythm just as its sound does. `ambiscape.vision`
+The AMBIENT project studies how a room looks as well as how it sounds, and a
+room's *look* has a diurnal rhythm as its sound does. `ambiscape.vision`
 extracts a compact descriptor from a single video frame, so a camera
-can log visual *behaviour* rather than store imagery. It takes the same
+can log visual *behaviour* without storing imagery. It takes the same
 "features, not recordings" stance as the [capture daemon](capture.md). It is
-numpy-only (no camera or OpenCV dependency): frame *grabbing* lives in the
-capture rig, the feature *definitions* live here so they are versioned and
-tested with ambiscape.
+numpy-only (no camera or OpenCV dependency). Frame *grabbing* lives in the
+capture rig, and the feature *definitions* live here, so they are versioned
+and tested with ambiscape.
 
 ```bash
 ambiscape vision video.mp4 --fps 1                # or a folder of frames
 ambiscape vision video.mp4 --merge SESSION/analysis/summary.json
 ```
 
-`--fps` sets the sampling rate (default one frame per second); `--merge`
+`--fps` sets the sampling rate (default one frame per second), and `--merge`
 folds the `vis_` keys into an existing audio `summary.json`. The command
 writes `vision.json` and `vision.png`.
 
@@ -42,7 +42,7 @@ Per frame:
 - **bright_centroid_x / _y**: the luma-weighted centre of light in the
   frame: *where* the light comes from, a visual direction-of-arrival.
 
-`frame_delta` is a motion proxy; `summarize_vision` rolls a day of per-frame
+`frame_delta` is a motion proxy. `summarize_vision` rolls a day of per-frame
 features into a `vis_`-prefixed summary that joins the audio `summary.json`,
 so a day's row can carry sound, light, and vision together.
 

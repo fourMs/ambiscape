@@ -4,8 +4,8 @@ How does a place sound across weeks, months, a year? The `longitudinal`
 module is a layer above the single session: trend and seasonal analysis of *dated*
 session summaries across a corpus.
 
-The design point matters for anyone planning a long study. The unit is
-the dated session summary rather than the audio. A year-long study is best
+The unit is
+the dated session summary, not the audio. A year-long study is best
 run as many short sessions, one a day, as in the StillStanding archive, each
 analysed to a small `summary.json`. A year is then 365 tiny rows, so the
 longitudinal analysis is inherently out-of-core no matter how large the
@@ -23,7 +23,7 @@ ambiscape longitudinal CORPUS/ --key ndsi --key leq_dbfs
 
 Each session needs a date. `ambiscape analyze` writes one into
 `summary.json` (from the recording's BWF timestamp); when a summary lacks a
-date, it is parsed from the session folder name (`YYYY-MM-DD…` or `YYYYMMDD…`).
+date, the date is parsed from the session folder name (`YYYY-MM-DD…` or `YYYYMMDD…`).
 
 ## In a notebook
 
@@ -41,12 +41,11 @@ lg.summarize_longitudinal(s["dates"], s["series"]["..."])
   averages out), a repeating seasonal component (the monthly
   climatology of the detrended series), and the residual.
 - **`seasonal_climatology`** and `trend_slope` give the two components
-  on their own; `summarize_longitudinal` reports trend-per-year,
+  on their own. `summarize_longitudinal` reports trend-per-year,
   seasonal amplitude, and the peak/trough months.
 - **`render`** draws the descriptor over time with its trend, beside the
   monthly climatology.
 
-The motivating example is already in the StillStanding data: bird mentions
-peak in July and fall to zero in winter, not because the birds leave, but
-because the windows close. A longitudinal run on the biophony descriptors
-recovers exactly that seasonal signature from the audio alone.
+The StillStanding data hold an example. Bird mentions
+peak in July and fall to zero in winter, because the windows close, not because the birds leave. A longitudinal run on the biophony descriptors
+recovers that seasonal signature from the audio alone.

@@ -1,9 +1,9 @@
 # Perceptual survey (ISO 12913-2)
 
-Everything else in the toolbox measures a soundscape; the `survey` command
-asks people. It ingests ISO 12913-2 *Method A* questionnaire responses —
-the eight perceived affective qualities *pleasant, chaotic, vibrant,
-uneventful, calm, annoying, eventful, monotonous* — and projects them onto
+The rest of the toolbox measures a soundscape, while the `survey` command
+asks people. It ingests ISO 12913-2 *Method A* questionnaire responses
+(the eight perceived affective qualities *pleasant, chaotic, vibrant,
+uneventful, calm, annoying, eventful, monotonous*) and projects them onto
 the ISO/TS 12913-3 two-dimensional circumplex:
 
 ```
@@ -31,10 +31,10 @@ ambiscape survey SESSION/ --responses responses.csv
 
 ## The response CSV
 
-One row per respondent; the eight scale names as columns
+The CSV has one row per respondent and the eight scale names as columns
 (case-insensitive, any order). The coded scale is auto-detected: values
 within 1–5 read as the printed 5-point Likert form, anything larger as
-the 0–100 digital slider — both normalise to the same circumplex. A
+the 0–100 digital slider, and both normalise to the same circumplex. A
 `respondent`/`participant`/`id`/`subject` column (if present) names the
 rows; *extra columns* such as appropriateness or loudness ratings ride
 along into `survey.json`, with numeric ones averaged into the summary.
@@ -48,16 +48,16 @@ berit,4,1,2,4,4,2,2,2,40
 
 ## Outputs
 
-- **`survey.png`** — the circumplex: one point per respondent, the mean
+- **`survey.png`**: the circumplex, one point per respondent, the mean
   as a diamond, and the 95% covariance ellipse of the respondent cloud
   (drawn for n ≥ 3).
-- **`survey.json`** — per-respondent coordinates and raw ratings, mean,
+- **`survey.json`**: per-respondent coordinates and raw ratings, mean,
   SD, dispersion (RMS distance from the mean point), quadrant, ellipse
   parameters, and extras.
 - **`summary.json`** gains `srv_`-prefixed keys (`srv_n`,
   `srv_pleasantness_mean`, `srv_eventfulness_mean`, `srv_dispersion`,
-  `srv_quadrant`, SDs) — the same join as the `vis_` keys from the
-  vision module — so [`ambiscape catalog`](catalog.md) ranks a corpus
+  `srv_quadrant`, SDs), the same join as the `vis_` keys from the
+  vision module, so [`ambiscape catalog`](catalog.md) ranks a corpus
   perceptually next to the acoustic descriptors:
 
 ```bash
@@ -67,10 +67,10 @@ ambiscape catalog CORPUS/ --sort srv_pleasantness_mean
 When the session already has an acoustic `summary.json` (from
 `analyze`), the command also prints a short *perception-vs-measurement
 table* pairing each available descriptor with the coordinate it is
-classically regressed against — LAeq, L90, and NDSI vs pleasantness,
-event rate vs eventfulness — and stores the rows in `survey.json` under
-`vs_measurement`. That is the dose–response view in miniature: does the
-quieter session actually *feel* more pleasant?
+classically regressed against (LAeq, L90, and NDSI vs pleasantness,
+event rate vs eventfulness), and stores the rows in `survey.json` under
+`vs_measurement`. This is a small dose–response view: does the
+quieter session *feel* more pleasant?
 
 ## In a notebook
 
@@ -84,9 +84,9 @@ survey.run_survey("SESSION/", "responses.csv") # files + summary join
 ```
 
 !!! note "Protocol vs software"
-    This closes the data-handling half of ISO 12913-2: collection
+    The command covers the data-handling half of ISO 12913-2. Collection
     remains a protocol matter (soundwalk design, instruction wording,
     translation of the scale labels). As with the
-    [psychoacoustic indicators](acoustics.md), the honest claim is
+    [psychoacoustic indicators](acoustics.md), the accurate claim is
     *"12913-2-informed collection, 12913-3 analysis"*, with the
     protocol documented alongside the numbers.

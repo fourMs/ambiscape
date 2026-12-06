@@ -90,8 +90,8 @@ been carrying feature work throughout a pre-1.0 life.
   impulses and dilated into a mask, wind as per-second low-band×diffuseness
   gusts; zones with clear gait report `leq_gated_dbfs` (what the place
   sounds like without the walker), `step_time_fraction` and
-  `wind_time_fraction`. On the Blindern reference walk the walkers were
-  2–4 dB of their own quiet zones.
+  `wind_time_fraction`. On the Blindern reference walk, gating lowered the
+  level of the zones with clear gait by 2–4 dB.
 
 
 ## [0.46.0] — 2026-08-30
@@ -798,6 +798,14 @@ been carrying feature work throughout a pre-1.0 life.
   running 60 % of the time reported at 17 % — and only then does the floor climb toward the
   machine. If the duty looks implausibly low for a machine you can hear, lengthen the window before
   believing the floor.
+
+### Documentation
+- The camera box in the acoustics guide is corrected. It had said that roughly half the
+  apparent clarity deficit of camera audio is the convenience track, from EDT +0.24 s and C50
+  −5.5 dB on the stereo track over 7 days. Both figures were artefacts: the windows were cut from
+  an alignment, not from the transient, and the stereo layer was measured on its left
+  channel while the ambisonic layers were measured on W. Measured on the mid signal (L+R)/2, with
+  windows centred on the clap, the difference between the layers' bias disappears.
 
 ## [0.30.1] — 2026-08-09
 

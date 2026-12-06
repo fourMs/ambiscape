@@ -49,8 +49,8 @@ frame, class, source, azimuth, elevation[, distance]
 ```
 
 - **frame**: integer index of 100 ms intervals from the clip start;
-- **class**: index into the 13 STARSS sound-event classes (female/male
-  speech, clapping, telephone, laughter, domestic sounds, footsteps, door,
+- **class**: index into the 13 STARSS sound-event classes (female speech,
+  male speech, clapping, telephone, laughter, domestic sounds, footsteps, door,
   music, musical instrument, water tap, bell, knock);
 - **source**: integer distinguishing simultaneous instances of a class;
 - **azimuth**: degrees in [−180, 180], zero at the front, increasing

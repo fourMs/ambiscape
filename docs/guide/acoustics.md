@@ -52,15 +52,10 @@ against failure modes common in field recordings:
     `.LRV` proxy carries *only* the stereo mix, so it cannot stand in for
     ambisonic work.
 
-    *Corrected 2026-08-09.* This box previously said that "roughly half the
-    apparent clarity deficit is the convenience track", from EDT +0.24 s and
-    C50 −5.5 dB on the stereo track over 7 days. Both figures were artefacts:
-    the windows were cut from an alignment instead of from the
-    transient, and the stereo layer was measured on its *left channel*
-    while the ambisonic layers were measured on W. A directional channel
-    collects a different share of the direct sound, which is exactly what
-    C50 measures. Measured on the mid signal (L+R)/2, with windows centred
-    on the clap, the difference between the layers' bias disappears.
+    Measure the stereo layer on its mid signal (L+R)/2 and the ambisonic
+    layers on W, with windows centred on the clap transient. A single
+    directional channel collects a different share of the direct sound,
+    which is exactly what C50 measures.
 
     Cameras are often the recorder with
     full coverage, and consumer cameras do not document their processing, so

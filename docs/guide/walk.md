@@ -41,8 +41,9 @@ track, `route_map.png` (the route coloured by zone).
   (per-second low-band × diffuseness gusts) are masked out of a gated
   level. Zones with clear gait report `leq_gated_dbfs` (what the place
   sounds like without the walker), plus `step_time_fraction` and
-  `wind_time_fraction`. On the reference walk the walking group was
-  2–4 dB of its own quiet zones.
+  `wind_time_fraction`. On the reference walk, gating lowered the level
+  of the zones with clear gait by 2–4 dB, the walking group's own
+  footfalls and wind.
 - **GPS** (`--gps track.gpx`): GPX track points give each zone a
   distance, mean speed and midpoint position. Track speed is an
   independent cross-check on the acoustic cadence. `--gps-offset` shifts

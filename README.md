@@ -42,7 +42,7 @@ For a recording kept as a folder of its own, `ambiscape init my-session/` writes
 
 ambiscape analyses sound; its sister toolbox [MGT-python](https://github.com/fourMs/MGT-python) analyses video. The two meet at file boundaries, described in [Working with other packages](https://fourms.github.io/ambiscape/interop/).
 
-## What can be reused
+## Reusable parts
 
 Parts of the toolbox that work on their own:
 

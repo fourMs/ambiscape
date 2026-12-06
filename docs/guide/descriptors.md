@@ -130,7 +130,7 @@ The guard annotates and does not correct, so no descriptor value changes.
 Sessions shorter than six chunks (30 min) are never flagged, and bands
 with no content below the Nyquist frequency are excluded.
 
-### How much of the session is floor (`floor_occupancy`, 0.29.0)
+### How much of the session is floor (`floor_occupancy`)
 
 The guard above asks whether a *band's* floor is self-noise. Run across a
 whole sensor network it tends to fire for every node, because the top
@@ -148,7 +148,7 @@ mostly-empty bedroom from a broken one. Since each session is measured
 against its own floor, the value does not move with recording gain, and it
 compares across uncalibrated devices where an absolute level cannot.
 
-### Which capsule to read (`quietest_channel`, 0.30.0)
+### Which capsule to read (`quietest_channel`)
 
 A multi-microphone node's capsules share a housing, a preamp and a gain
 setting, so they should agree. A capsule that does not, because of a blocked

@@ -1,6 +1,6 @@
 # Quickstart
 
-## Run something now, with no recordings of your own
+## A first run with the bundled examples
 
 The examples below point at `2026-07-15-Haarlem`, a session that is not distributed.
 This writes a local demo session:

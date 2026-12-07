@@ -844,14 +844,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../acoustics/" class="md-nav__link">
+      <a href="../reverberation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Room acoustics & ISO
+    Reverberation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recorder floor, calibration & ISO
   
 
     
@@ -1790,6 +1818,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#an-action-begins-before-its-sound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An action begins before its sound
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2119,6 +2158,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#an-action-begins-before-its-sound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An action begins before its sound
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2246,6 +2296,49 @@ pairs known not to belong together and quote the difference.</p>
 <p><code>join</code> returns the aligned series themselves (<code>t</code>, <code>level_db</code>, <code>qom</code>,
 <code>az_deg</code>, <code>sway_deg</code>, <code>sway_pow</code> at 8 Hz) for custom analyses beyond the
 three standard measures.</p>
+<h2 id="an-action-begins-before-its-sound">An action begins before its sound</h2>
+<p>A sound-producing action does not start when the sound does. An intention
+becomes a signal in the nervous system, then activity in muscle and fibre,
+then motion in the arm and the object, and only at the end does the air move.
+A sound object therefore <em>embeds</em> an action, and the silence before the attack
+is the part of the event a microphone cannot capture.</p>
+<div class="highlight"><pre><span></span><code><span class="n">r</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">onset_lead</span><span class="p">(</span><span class="n">motion_series</span><span class="p">,</span> <span class="n">audio_energy</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">25</span><span class="p">)</span>
+<span class="c1"># {'lead_s': 0.72, 'first_onset_s': 0.44, 'second_onset_s': 1.16, 'leads': 'first'}</span>
+</code></pre></div>
+<p><code>lead_s</code> is the main output. The two onset times are returned for
+inspection and are not reliable <em>times</em> at the default <code>rise</code> (see the third
+design point below).</p>
+<p>Measured on 180 clips of a corpus recorded with both video and audio, <em>motion
+leads sound by a median 0.72 s, in 84 % of clips.</em> The remaining sixth is
+real and not error. An object already moving when it is struck, or an
+action performed out of frame, has no visible beginning to find.</p>
+<p>The function rests on three design points.</p>
+<p><em>Same rule, both series.</em> Each onset is the first point passing a fixed
+fraction of that series' <em>own</em> floor-to-peak range. A rule with an absolute
+threshold would compare the units (pixels against acoustic energy) and not
+the events.</p>
+<p><em>The default rise may find a different onset than intended.</em> By default an onset is
+the first point passing a quarter of that series' floor-to-peak range. On
+a recording of a person, that point is reached by the action's own handling
+noises, such as an object picked up or a step, well before the sound the clip
+is of. On the Sound Actions clips the default lands a median 1.78 s earlier than
+hand-checked onsets and agrees within a quarter second on 17 % of them, where
+<code>rise=0.75</code> lands +0.01 s and agrees on 77 %. The difference lies in which
+sound counts as the onset.</p>
+<p><em>That evidence is about audio, and motion behaves the opposite way.</em> The same rule
+goes to the motion series in <code>onset_lead</code>, and there a high fraction is late.
+Checked against onsets marked by eye from video frames, <code>0.10</code> and <code>0.25</code> land
+within a median 0.06 s of what a viewer calls the beginning, while <code>0.50</code> and
+<code>0.75</code> are late on every clip checked, by a median 0.46 s and 0.66 s. Audio
+carries a noise floor that a low fraction fires on, and motion has a still
+lead-in that a high fraction sits through. Raise <code>rise</code> for an audio onset time
+and leave it low for a motion one. Where a lead uses both, report it as a
+difference between two differently defined onsets, without assuming the bias
+cancels.</p>
+<p><em>It takes series, not files.</em> Motion is computed elsewhere, and this function
+is the seam between toolboxes, not a video function hidden in an audio one.
+This makes audio–video analysis more than two analyses side by side, since the
+lead belongs to the <em>action</em> and neither data type carries it alone.</p>
 
 
 
@@ -2268,7 +2361,7 @@ three standard measures.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:45:18 UTC">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 07:42:57 UTC">December 7, 2026</span>
   </span>
 
     

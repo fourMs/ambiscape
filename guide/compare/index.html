@@ -844,14 +844,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../acoustics/" class="md-nav__link">
+      <a href="../reverberation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Room acoustics & ISO
+    Reverberation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recorder floor, calibration & ISO
   
 
     
@@ -2159,8 +2187,8 @@ building, <a href="../network/"><code>network</code></a> reads the sessions as a
   axis. Sessions whose spans bridge (a night flowing into the next morning)
   share a row and line up end to end, and separate visits get their own rows. The
   <code>--state</code> intervals are shaded.</li>
-<li><strong>Per-state LTAS overlay</strong>: median band spectra split by each session's
-  detected states, so a machine's broadband signature (or its absence) is
+<li><strong>Per-state LTAS overlay</strong>: median power spectral density per band
+  (dBFS/Hz, flat for white noise), split by each session's detected states, so a machine's broadband signature (or its absence) is
   visible at a glance.</li>
 <li><strong>Azimuth roses</strong>: foreground energy by azimuth, one panel per session.
   Mic frames usually differ between visits, so compare <em>shapes</em>, not bearings.</li>
@@ -2227,13 +2255,6 @@ is the peakiest node and may be the quietest one in the building. Ranking on
 it lets a quiet recorder with a sharp evening take every awarded bin from
 louder neighbours (observed on a four-node domestic day, where one node took
 110 of 113 awarded bins while having the lowest floor of the four).</p>
-<p>Fast feature caches written by ambiscape ≤ 0.24.1 carry a few <em>unfilled</em>
-125 ms frames past the last whole second of each take, stored as exactly
-0 dBFS (full scale). Left in, they would read as a false click at every take
-boundary and paint thin bright columns onto such heatmaps. <code>extract_take</code>
-does not write those frames, and <code>load_features</code> drops them from old caches
-on load, so descendants of the fast streams (this module, <code>network</code>, LAeq
-timelines) are clean without re-analysis.</p>
 
 
 
@@ -2256,7 +2277,7 @@ timelines) are clean without re-analysis.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 22:03:04 UTC">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 07:42:57 UTC">December 7, 2026</span>
   </span>
 
     

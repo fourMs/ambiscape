@@ -735,10 +735,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
+  <a href="#analysing-a-walking-recording" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Usage
+        Analysing a walking recording
       
     </span>
   </a>
@@ -2098,10 +2098,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
+  <a href="#analysing-a-walking-recording" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Usage
+        Analysing a walking recording
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@ soundwalk the non-stationarity <em>is</em> the signal, so <code>walk</code> inve
 pipeline: segment the recording into sub-soundscape <em>zones</em> first, then
 describe each zone as a short stationary session, the way ISO/TS 12913-2
 soundwalks treat their stop points.</p>
-<h2 id="usage">Usage</h2>
+<h2 id="analysing-a-walking-recording">Analysing a walking recording</h2>
 <div class="highlight"><pre><span></span><code>ambiscape<span class="w"> </span>analyze<span class="w"> </span>WALK/<span class="w">                     </span><span class="c1"># cache features first</span>
 ambiscape<span class="w"> </span>walk<span class="w"> </span>WALK/<span class="w">                        </span><span class="c1"># zones, cadence, regimes</span>
 ambiscape<span class="w"> </span>walk<span class="w"> </span>WALK/<span class="w"> </span>--gps<span class="w"> </span>track.gpx<span class="w">        </span><span class="c1"># + distance, speed, route map</span>
@@ -2177,6 +2177,7 @@ ambiscape<span class="w"> </span>walk<span class="w"> </span>WALK/<span class="w
 <code>walk_zones.tsv</code> (one row per zone), <code>route_profile.png</code> (spectrogram,
 level, cadence and diffuseness strips with zone boundaries), and, with a
 track, <code>route_map.png</code> (the route coloured by zone).</p>
+<p><img alt="Route profile of a five-minute synthetic walk past a road, through a park and into a courtyard: spectrogram, level, step cadence and diffuseness (ψ), with the two detected zone boundaries as vertical lines (documentation demo data)." src="../../img/route_profile.png" /></p>
 <h2 id="what-it-computes">What it computes</h2>
 <ul>
 <li><strong>Zones</strong> from multivariate change-point detection on the cached 1 Hz
@@ -2245,7 +2246,7 @@ campus (MUS2640, 2026-08-24).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 16:57:21 UTC">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 22:03:04 UTC">December 6, 2026</span>
   </span>
 
     

@@ -69,7 +69,7 @@ The summary also carries `fluctuation_index`, a broadband 4 Hz-weighted
 modulation-depth index from the cached 20 ms envelope (≈ 0 for a steady
 drone, high for a ~4 Hz wobble). It is the cheap companion to the approximate
 `iso.fluctuation_strength` (vacil) computed per ear by `ambiscape iso`
-(see the room-acoustics page).
+(see [ISO 12913-3 indicators](calibration.md#iso-12913-3-indicators-ambiscape-iso)).
 
 ![Percentile long-term spectra of the demo scene with the most prominent tones marked by dotted lines: the mains hum and the bell partials stand out of the background (documentation demo data).](../img/ltas_percentiles.png)
 

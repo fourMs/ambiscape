@@ -23,8 +23,8 @@ Always:
   axis. Sessions whose spans bridge (a night flowing into the next morning)
   share a row and line up end to end, and separate visits get their own rows. The
   `--state` intervals are shaded.
-- **Per-state LTAS overlay**: median band spectra split by each session's
-  detected states, so a machine's broadband signature (or its absence) is
+- **Per-state LTAS overlay**: median power spectral density per band
+  (dBFS/Hz, flat for white noise), split by each session's detected states, so a machine's broadband signature (or its absence) is
   visible at a glance.
 - **Azimuth roses**: foreground energy by azimuth, one panel per session.
   Mic frames usually differ between visits, so compare *shapes*, not bearings.
@@ -95,11 +95,3 @@ is the peakiest node and may be the quietest one in the building. Ranking on
 it lets a quiet recorder with a sharp evening take every awarded bin from
 louder neighbours (observed on a four-node domestic day, where one node took
 110 of 113 awarded bins while having the lowest floor of the four).
-
-Fast feature caches written by ambiscape ≤ 0.24.1 carry a few *unfilled*
-125 ms frames past the last whole second of each take, stored as exactly
-0 dBFS (full scale). Left in, they would read as a false click at every take
-boundary and paint thin bright columns onto such heatmaps. `extract_take`
-does not write those frames, and `load_features` drops them from old caches
-on load, so descendants of the fast streams (this module, `network`, LAeq
-timelines) are clean without re-analysis.

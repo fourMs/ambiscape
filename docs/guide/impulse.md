@@ -1,9 +1,9 @@
 # Impulse response & auralization
 
-Clap-based T60 ([`decay_time`](acoustics.md)) serves for incidental
+Clap-based T60 ([`decay_time`](reverberation.md#reverberation-from-claps-decay_time)) serves for incidental
 impulses, and a deliberate measurement needs a deliberate excitation. Where the only
 recording of a room is a camera's, see the substitution warning in the
-[clap-based guide](acoustics.md): T60 survives it, the early field does not.
+[clap-based guide](reverberation.md#reverberation-from-claps-decay_time): T60 survives it, the early field does not.
 The `impulse` module implements Farina's exponential sine sweep (ESS)
 method. It gives tens of decibels more dynamic range than any clap, and the
 loudspeaker's harmonic distortion is pushed *ahead* of the linear

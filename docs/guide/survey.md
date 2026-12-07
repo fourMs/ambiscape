@@ -87,6 +87,6 @@ survey.run_survey("SESSION/", "responses.csv") # files + summary join
     The command covers the data-handling half of ISO 12913-2. Collection
     remains a protocol matter (soundwalk design, instruction wording,
     translation of the scale labels). As with the
-    [psychoacoustic indicators](acoustics.md), the accurate claim is
+    [psychoacoustic indicators](calibration.md#iso-12913-3-indicators-ambiscape-iso), the accurate claim is
     *"12913-2-informed collection, 12913-3 analysis"*, with the
     protocol documented alongside the numbers.

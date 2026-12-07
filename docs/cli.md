@@ -32,7 +32,7 @@ See [Sessions & conventions](guide/sessions.md), [One folder per recording](guid
 | `ambiscape releases <recording>` | Reverberation per octave band from the releases of sustained notes (wind, brass, voice), without an impulse response; median T60 with a 90% interval per band. |
 | `ambiscape auralize <dry.wav> --ir <ir.wav>` | Convolve dry audio with a measured impulse response. |
 
-See [Spatial analysis](guide/spatial.md), [Spaced-microphone array](guide/array.md), [Room acoustics & ISO](guide/acoustics.md), [Perceptual survey](guide/survey.md), and [Impulse response & auralization](guide/impulse.md).
+See [Spatial analysis](guide/spatial.md), [Spaced-microphone array](guide/array.md), [Reverberation](guide/reverberation.md), [Recorder floor, calibration & ISO](guide/calibration.md), [Perceptual survey](guide/survey.md), and [Impulse response & auralization](guide/impulse.md).
 
 ## Time & rhythm
 

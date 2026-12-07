@@ -44,7 +44,8 @@ nav:
       - Spatial analysis: guide/spatial.md
       - Multi-room acoustic network: guide/network.md
       - Spaced-microphone array: guide/array.md
-      - Room acoustics & ISO: guide/acoustics.md
+      - Reverberation: guide/reverberation.md
+      - Recorder floor, calibration & ISO: guide/calibration.md
       - Perceptual survey (ISO 12913-2): guide/survey.md
       - Impulse response & auralization: guide/impulse.md
   - Time & rhythm:
@@ -89,6 +90,7 @@ plugins:
   - redirects:
       redirect_maps:
         guide/anthropophony.md: guide/anthrophony.md
+        guide/acoustics.md: guide/reverberation.md
   - mkdocstrings:
       handlers:
         python:

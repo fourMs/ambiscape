@@ -894,31 +894,21 @@ def main(argv=None):
         summary = enf_mod.enf_summary(track, nominal=args.nominal)
         doc = {"nominal_hz": args.nominal, **summary}
         (out / "enf.json").write_text(json.dumps(doc, indent=2, default=float))
-        if len(track["t"]):
-            import matplotlib
-            matplotlib.use("Agg")
-            import matplotlib.pyplot as plt
-            k0 = sorted(track["f"])[0]
-            good = track["rise"][k0] >= 6.0
-            th = (track["t"] - track["t"][0]) / 3600
-            fig, ax = plt.subplots(figsize=(11, 3.6), dpi=130)
-            ax.axhline(args.nominal, color="0.7", lw=0.8, ls="--")
-            ax.plot(th[good], track["f"][k0][good], ".-", ms=4, lw=0.8,
-                    color="#2a78d6")
-            ax.set(xlabel="time (h)", ylabel=f"mains freq (Hz, ÷{k0})",
-                   title=f"{sess.name} — ENF trace "
-                         f"(mean {summary.get('mean_hz')} Hz, "
-                         f"coverage {summary.get('coverage')})")
-            ax.grid(alpha=0.25, lw=0.5)
-            fig.tight_layout()
-            fig.savefig(out / "enf.png")
-            plt.close(fig)
+        png = enf_mod.trace_figure(track, summary, out / "enf.png",
+                                   nominal=args.nominal, title=sess.name)
         print(f"  nominal {args.nominal} Hz: mean {summary.get('mean_hz')} Hz, "
               f"coverage {summary.get('coverage')}, "
               f"rise {summary.get('median_rise_db')} dB, "
               f"harmonic agreement {summary.get('harmonic_agreement_mhz')} mHz")
+        if png is None:
+            held = sum(tk.end - tk.start for tk in sess.takes)
+            print(f"  too little data for an ENF trace: "
+                  f"{summary.get('n_windows', 0)} window(s) of {args.win:g} s "
+                  f"every {args.step:g} s in {held:.0f} s of audio, and a "
+                  f"trace needs at least 2 with a detected hum; rerun with a "
+                  f"shorter --step (and --win) to draw one")
         print(f"wrote {out/'enf.json'}"
-              + (f" and {out/'enf.png'}" if len(track['t']) else ""))
+              + (f" and {png}" if png is not None else ""))
         return 0
 
     if args.cmd == "compare":

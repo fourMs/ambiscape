@@ -90,7 +90,7 @@ Practical consequences:
     "leans" one way). Low ψ + high R = a point-source room (one running
     machine). Low R with any ψ = scattered sources.
 
-![Percentile long-term spectra: the 10th (background), 50th (median), and 90th (foreground) percentile levels per log-frequency band, the shaded band showing the scene's spectral dynamics.](../img/ltas_percentiles.png)
+![Percentile long-term spectra: the 10th (background), 50th (median), and 90th (foreground) percentiles of the power spectral density per log-frequency band in dBFS/Hz, the shaded band showing the scene's spectral dynamics.](../img/ltas_percentiles.png)
 
 ## Spectral foreground (per-band background)
 

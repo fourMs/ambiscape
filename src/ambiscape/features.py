@@ -332,3 +332,34 @@ def load_features(npz_paths: list[str | Path]) -> dict:
         out["mode"] = str(parts[0]["mode"])
         out["channels"] = int(parts[0]["channels"])
     return out
+
+
+def band_psd(F: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Power spectral density of each ``logspec`` band, in full scale²/Hz.
+
+    A ``logspec`` cell is the sum of the window-normalised FFT powers of
+    the bins that fall in the band, so its value grows with the number of
+    bins: white noise reads higher in every wider band. Dividing by the
+    bin count and scaling to a one-sided density gives the mean power per
+    hertz in the band, the quantity whose white-noise spectrum is flat.
+    The reference is a mean square of 1, the full scale of the package's
+    other dBFS levels, so ``10 * log10`` of the result is in dBFS/Hz:
+    white noise of RMS ``r`` sampled at ``fs`` reads
+    ``10 * log10(r**2 / (fs / 2))`` in every band.
+
+    Returns ``(centres_hz, psd)``: the geometric band centres and an array
+    shaped like ``F["logspec"]``. Bands too narrow to hold an FFT bin (the
+    lowest few at 48 kHz) carry NaN, since nothing was measured there.
+    """
+    freqs = np.asarray(F["freqs"], float)
+    logf = np.asarray(F["logf"], float)
+    nband = len(logf) - 1
+    df = float(freqs[1] - freqs[0])
+    fs = df * 2 * (len(freqs) - 1)
+    # the band assignment of the extractor, bin for bin
+    idx = np.clip(np.searchsorted(logf, freqs) - 1, -1, nband - 1)
+    count = np.bincount(idx[idx >= 0], minlength=nband).astype(float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        scale = np.where(count > 0, 2.0 / (fs * count), np.nan)
+    psd = np.asarray(F["logspec"], np.float64) * scale
+    return np.sqrt(logf[:-1] * logf[1:]), psd

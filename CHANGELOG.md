@@ -27,13 +27,24 @@ been carrying feature work throughout a pre-1.0 life.
 - `ml.tag_session`, `ml.tag_groups`, `ml.TAG_GROUPS`: frame-wise tags over every take with a per-take cache, pooled into groups on the session clock; `figures.tag_timeline` (2026-10-04).
 - `analysis.energy_concentration`, `resolve.handling_states` and `ambiscape resolve --by handling`: how few frames carry an energy average, and the handled ends as their own state (2026-10-04).
 - `io.listening_clips`, `report.fill_template`, `report.markdown_table` (2026-10-04).
+- `features.band_psd`: the power spectral density of each cached log-frequency band in dBFS/Hz, with NaN for bands that hold no FFT bin; white noise reads flat at its density (2026-12-07).
+- `enf.trace_figure`: the ENF trace as a figure, or none when fewer than two windows detect the hum (2026-12-07).
 - `python -m ambiscape` runs the command line (2026-10-04).
 
 ### Fixed
+- `compare.ltas_figure` labelled its axis "Median band level (dBFS)" and `figures.ltas_percentiles` "PSD (dB)" for a sum of per-bin powers that rises with band width (+11.5 "dBFS" on a scene below 0.35 of full scale). Both now plot power spectral density in dBFS/Hz from `features.band_psd`, so a white floor is flat, and `compare.ltas_by_state` returns the same density (2026-12-07).
+- `timescales.figure()`: the band headers and subtitles no longer overlap (alternate bands on two tiers, the axis extended to ten years so the archival band has width); the row about the book's long-form recordings is gone from `timescales.CONVENTIONS` (2026-12-07).
+- `compare.xnode_figure()`: the caption is wrapped to the figure width instead of being cut at both ends (2026-12-07).
+- Modulation profile: a session shorter than one 10-minute window gets the spectra alone and a line saying why, instead of an empty spectrogram panel; `modulation.render` takes `win_s` and `step_s` and closes its figure (2026-12-07).
+- Soundwalk route profile: the spectrogram shows power spectral density against frequency in hertz. Bands without an FFT bin merge into the band above instead of showing as white stripes, and the strips are labelled with words and units (2026-12-07).
+- `ambiscape enf` says there is too little data and draws no figure when fewer than two windows detect the hum, instead of one point on an offset axis. The trace's frequency axis has no offset (2026-12-07).
+- Figure titles and drawn labels use a colon instead of a spaced em dash across the package (2026-12-07).
 - `enf.supply_signature` combines its windows by the median across windows instead of the mean of powers, so the recordist's voice and the handling in the first and last window of a short take can no longer bury the line; `enf.line_bearing` counts each window once, as a unit vector (2026-10-04).
 - `enf.supply_signature` returns the verdict `empty` for a file that holds no frames (a broken header), instead of failing with an IndexError (2026-10-04).
 
 ### Changed
+- Documentation: the room-acoustics guide page is split into Reverberation and Recorder floor, calibration & ISO; periodicity (`dominant_cycles`, `period_ratios`, `cycle_residual`) moved to the modulation page and the action–sound lead (`onset_lead`) to the entrainment page. The old address redirects to the reverberation page (2026-12-07).
+- `docs/generate_figures.py` skips the music figure with a note when musiscape is not installed, keeping the committed image, and runs the command line with its own interpreter (2026-12-07).
 - `ambiscape speechgate` reads a session folder take by take, decoding where needed, and `--json` writes its results (2026-10-04).
 
 ### Fixed

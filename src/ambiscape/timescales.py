@@ -81,7 +81,7 @@ BANDS = {
     "archival": {
         "t_lo": 365 * 86400.0, "t_hi": float("inf"),
         "space_body": "a life", "space_room": "the building's own lifetime",
-        "memory": "documentary — outside the body",
+        "memory": "documentary, outside the body",
     },
 }
 
@@ -387,8 +387,6 @@ CONVENTIONS = [
      "steady middle. Deposited as 1 Hz non-identifying features rather "
      "than audio, the publication unit private interiors allow",
      "measured"),
-    ("this book's own long-form recordings", 600.0, 604800.0,
-     "Intercontinental sessions, minutes to a continuous week", "measured"),
 ]
 
 #: The gap the figure exists to show.
@@ -430,13 +428,13 @@ def figure(out_path, dpi: int = 150):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
 
-    lo, hi = 1e-3, 3.2e7
-    fig, ax = plt.subplots(figsize=(11.0, 6.4), dpi=dpi)
+    lo, hi = 1e-3, 3.2e8          # a millisecond to ten years
+    fig, ax = plt.subplots(figsize=(11.0, 7.0), dpi=dpi)
 
     # alternating tints so a new band cannot render as a missing key
     _tints = ("#eef2f7", "#dbe6f0")
     band_col = {n: _tints[i % 2] for i, n in enumerate(BANDS)}
-    for name, b in BANDS.items():
+    for i, (name, b) in enumerate(BANDS.items()):
         a, z = max(b["t_lo"], lo), min(b["t_hi"], hi)
         if z <= a:
             continue
@@ -445,15 +443,19 @@ def figure(out_path, dpi: int = 150):
         # is itself worth seeing: a great deal of perception happens in it
         mid = (a * z) ** 0.5
         anchor = mid if name != "meso" else 1.6
-        ax.text(anchor, 1.105, name.upper(), ha="center",
-                transform=ax.get_xaxis_transform(), fontsize=10.5,
-                color="#33506e", weight="bold")
-        ax.text(anchor, 1.062, b["space_room"], ha="center",
-                transform=ax.get_xaxis_transform(), fontsize=8,
-                color="#55708c")
-        ax.text(anchor, 1.022, b["memory"], ha="center",
-                transform=ax.get_xaxis_transform(), fontsize=8,
-                color="#55708c", style="italic")
+        # Neighbouring bands are a decade or two wide while their headers
+        # are wider than that, so alternate bands sit on two tiers.
+        y0 = 1.022 + 0.135 * (i % 2)
+        for dy, text, kw in ((0.083, name.upper(),
+                              dict(fontsize=10.5, color="#33506e",
+                                   weight="bold")),
+                             (0.040, b["space_room"],
+                              dict(fontsize=8, color="#55708c")),
+                             (0.0, b["memory"],
+                              dict(fontsize=8, color="#55708c",
+                                   style="italic"))):
+            ax.text(anchor, y0 + dy, text, ha="center",
+                    transform=ax.get_xaxis_transform(), **kw)
 
     rows = [("WHAT ROOMS DO", [(n, a, b, sc) for n, a, b, _w, sc in PHENOMENA],
              "#2b6cb0"),
@@ -498,9 +500,10 @@ def figure(out_path, dpi: int = 150):
         ax.spines[spine].set_visible(False)
     ax.tick_params(axis="y", length=0)
 
-    ticks = [1e-3, 1e-2, 1e-1, 1, 10, 60, 600, 3600, 86400, 604800, 3.15e7]
+    ticks = [1e-3, 1e-2, 1e-1, 1, 10, 60, 600, 3600, 86400, 604800, 3.15e7,
+             3.15e8]
     names = ["1 ms", "10 ms", "0.1 s", "1 s", "10 s", "1 min", "10 min",
-             "1 h", "1 day", "1 week", "1 year"]
+             "1 h", "1 day", "1 week", "1 year", "10 years"]
     ax.set_xticks(ticks)
     ax.set_xticklabels(names, fontsize=8)
     ax.grid(axis="x", alpha=.25, lw=.5, zorder=0)

@@ -209,13 +209,13 @@ def _overlap_shares(spans, activities) -> list:
 def activity_suffix(spans, activities, max_classes: int = 3,
                     min_share: float = 0.05) -> str:
     """Label suffix naming the dominant concurrent activities by time share,
-    e.g. ``" — during: absence 71%, sleeping 22%"``; empty when nothing
+    e.g. ``", during: absence 71%, sleeping 22%"``; empty when nothing
     overlaps."""
     top = [(c, s) for c, s in _overlap_shares(spans, activities)[:max_classes]
            if s >= min_share]
     if not top:
         return ""
-    return " — during: " + ", ".join(f"{c} {round(100 * s)}%" for c, s in top)
+    return ", during: " + ", ".join(f"{c} {round(100 * s)}%" for c, s in top)
 
 
 def _dominant_activity(o: dict, activities):
@@ -305,10 +305,10 @@ def _fmt_dur(s: float) -> str:
 
 def _lane_label(name: str, acts: list, F=None) -> str:
     """Activity-lane label carrying the acoustic summary, e.g.
-    ``"watching tv — 2.1 h, median −41 dBFS"``; without a feature cache the
+    ``"watching tv: 2.1 h, median −41 dBFS"``; without a feature cache the
     level part is omitted."""
     dur = sum(a["stop"] - a["start"] for a in acts)
-    txt = f"{name} — {_fmt_dur(dur)}"
+    txt = f"{name}: {_fmt_dur(dur)}"
     if F is not None and "t_fast" in F:
         t = np.asarray(F["t_fast"], float)
         m = np.zeros(len(t), bool)
@@ -672,7 +672,7 @@ def schaeffer_map(source, out_path, title="", activities=None,
                 if text and activities:
                     dom = _dominant_activity(o, activities)
                     if dom:
-                        text += f" — during {dom}"
+                        text += f" (during {dom})"
                 if text:
                     ax.annotate(text, (x + dx, y + dy),
                                 xytext=(0, -15), ha="center",
@@ -689,7 +689,7 @@ def schaeffer_map(source, out_path, title="", activities=None,
         ax.set_ylabel("← mass  (Schaeffer morphology)")
         by = ("coloured by dominant concurrent activity" if activities
               else "coloured by Schafer function")
-        head = (f"{title} — {n_placed} sound objects "
+        head = (f"{title}: {n_placed} sound objects "
                 f"({stats['min_dur_s']:g}–{stats['max_dur_s']:g} s) in "
                 f"Schaeffer's typo-morphology, {by}, opacity by level")
         line2 = _census_line(stats)
@@ -741,7 +741,7 @@ def _census_line(stats: dict) -> str:
         if out:
             s += (f" ({stats['n_short']} shorter than "
                   f"{stats['min_dur_s']:g} s, {stats['n_long']} longer than "
-                  f"{stats['max_dur_s']:g} s — not sound objects)")
+                  f"{stats['max_dur_s']:g} s, not sound objects)")
         bits.append(s)
     if stats.get("n_hand"):
         bits.append(f"{stats['n_hand']} hand-authored")
@@ -929,7 +929,7 @@ def _acoustic_timeline(ann: dict, out_path, title="", session=None,
             o = next((o for o in objects if o["name"] == lab.get_text()), None)
             if o and o["kind"] == "keynote":
                 lab.set_color("#1c5cab")
-        head = (f"{title} — Schafer soundscape timeline: keynotes (blue "
+        head = (f"{title}: Schafer soundscape timeline; keynotes (blue "
                 "lanes), signals (green), soundmarks (magenta), "
                 "incidental figures (grey)")
         notes = []
@@ -993,7 +993,7 @@ def _activity_timeline(ann: dict, out_path, title="", session=None,
             else "#c9c7c1"
 
     n_bed_spans = sum(len(o.get("spans", [])) for o in beds)
-    bed_lane = (f"keynote beds — machine draft, {n_bed_spans} "
+    bed_lane = (f"keynote beds: machine draft, {n_bed_spans} "
                 f"span{'s' if n_bed_spans != 1 else ''}")
     rows = [("act", _lane_label(c, acts, F), acts)
             for c, acts in _activity_lanes(activities)]
@@ -1081,7 +1081,7 @@ def _activity_timeline(ann: dict, out_path, title="", session=None,
             if kind == "beds" or (kind == "obj"
                                   and payload.get("kind") == "keynote"):
                 lab.set_color("#1c5cab")
-        head = (f"{title} — Schafer soundscape timeline, activity-first: one "
+        head = (f"{title}: Schafer soundscape timeline, activity-first; one "
                 "lane per human activity, spans coloured by the fast level "
                 "re the day median; machine keynote beds as one strip, "
                 "events at the foot")

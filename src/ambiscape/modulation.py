@@ -149,14 +149,28 @@ def modulation_spectrogram(env: np.ndarray, dt: float, win_s: float = 600.0,
     return np.array(ts), grid, np.array(rows)
 
 
-def render(F: dict, prof: dict, out_path, title="", clock=None):
-    """Combined figure: per-scale spectra + rhythm spectrogram."""
+def render(F: dict, prof: dict, out_path, title="", clock=None,
+           win_s: float = 600.0, step_s: float = 120.0):
+    """Combined figure: per-scale spectra + rhythm spectrogram.
+
+    The rhythm spectrogram needs at least one ``win_s`` window. A shorter
+    session gets the spectra alone and a line under them saying why the
+    spectrogram is missing, not an empty panel.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, (ax0, ax1) = plt.subplots(
-        2, 1, figsize=(12.8, 7.2), dpi=130,
-        gridspec_kw=dict(height_ratios=[1, 1.3]))
+    env, dt = (F["env_hi"], float(F["hi_dt"])) if "env_hi" in F else \
+        (10 ** (F["fast_db"].astype(np.float64) / 10),
+         float(np.median(np.diff(F["t_fast"]))))
+    t0 = float(F["t_hi"][0] if "t_hi" in F else F["t_fast"][0])
+    ts, mf, S = modulation_spectrogram(env, dt, win_s=win_s, step_s=step_s)
+    if len(ts):
+        fig, (ax0, ax1) = plt.subplots(
+            2, 1, figsize=(12.8, 7.2), dpi=130,
+            gridspec_kw=dict(height_ratios=[1, 1.3]))
+    else:
+        fig, ax0 = plt.subplots(figsize=(12.8, 3.6), dpi=130)
     colors = {"micro": "#2a78d6", "meso": "#d66a2a", "macro": "#3d9970"}
     for scale in SCALES:
         sp = prof["spectra"].get(scale)
@@ -176,29 +190,34 @@ def render(F: dict, prof: dict, out_path, title="", clock=None):
         ax0.axvline(edge, color="0.75", lw=0.8, ls=":", zorder=0)
     ax0.set(xscale="log", xlabel="modulation frequency (Hz)",
             ylabel="PSD (dB re 1/Hz)\nunit-mean power envelope",
-            title=f"{title} — envelope modulation spectrum "
+            title=f"{title}: envelope modulation spectrum "
             "(macro | meso | micro, shared normalisation)")
     ax0.legend(fontsize=8)
     ax0.grid(alpha=0.2, which="both")
 
-    env, dt = (F["env_hi"], float(F["hi_dt"])) if "env_hi" in F else \
-        (10 ** (F["fast_db"].astype(np.float64) / 10),
-         float(np.median(np.diff(F["t_fast"]))))
-    t0 = float(F["t_hi"][0] if "t_hi" in F else F["t_fast"][0])
-    ts, mf, S = modulation_spectrogram(env, dt)
+    win_txt = f"{win_s / 60:g} min" if win_s >= 60 else f"{win_s:g} s"
     if len(ts):
         pc = ax1.pcolormesh(t0 + ts, mf, S.T, cmap="magma", shading="auto",
                             vmin=0, vmax=max(6, np.percentile(S, 99)))
         ax1.set(yscale="log", ylabel="modulation frequency (Hz)",
-                title="rhythm spectrogram (10 min windows, dB re window median)")
+                title=f"rhythm spectrogram ({win_txt} windows, "
+                      "dB re window median)")
         if clock is not None:
             xt = ax1.get_xticks()
             ax1.set_xticks(xt)
             ax1.set_xticklabels([clock(x)[7:] for x in xt], fontsize=8)
             ax1.set_xlim(t0 + ts[0], t0 + ts[-1])
         fig.colorbar(pc, ax=ax1, pad=0.01)
-    fig.tight_layout()
+        fig.tight_layout()
+    else:
+        dur = len(env) * dt
+        fig.tight_layout(rect=(0, 0.07, 1, 1))
+        fig.text(0.01, 0.015,
+                 f"No rhythm spectrogram: it needs at least one {win_txt} "
+                 f"window, and the session is {dur:.0f} s.",
+                 fontsize=8.5, color="0.35")
     fig.savefig(out_path)
+    plt.close(fig)
     return out_path
 
 

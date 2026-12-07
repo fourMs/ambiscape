@@ -533,7 +533,7 @@ def _overview_figure(P, streams, grid, t_stop, out_path, title=""):
         TG[i] = a / (a[0] + EPS)
     ax[0].pcolormesh((starts + win // 2) * dt, np.arange(max_lag) * dt, TG.T,
                      cmap="magma", vmin=0, vmax=0.35, shading="auto")
-    ax[0].set(ylabel="lag (s)", title=f"{title} — onset tempogram")
+    ax[0].set(ylabel="lag (s)", title=f"{title}: onset tempogram")
 
     for i, (n, tk) in enumerate(streams.items()):
         if n not in grid["streams"]:

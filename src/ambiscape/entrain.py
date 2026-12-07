@@ -363,7 +363,7 @@ def render(J: dict, doc: dict, out_path, title="", clock=None):
     ax0 = fig.add_subplot(gs[0, :])
     ax0.plot(tt, J["level_db"], color="#2a78d6", lw=0.8, label="fast level")
     ax0.set(ylabel="level (dBFS)",
-            title=f"{title} — sound and motion on one clock "
+            title=f"{title}: sound and motion on one clock "
                   f"(r {doc['temporal']['r']}, p {doc['temporal']['p']})")
     axq = ax0.twinx()
     axq.plot(tt, 10 * np.log10(J["qom"] + EPS), color="#d66a2a", lw=0.8,

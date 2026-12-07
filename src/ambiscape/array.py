@@ -228,8 +228,8 @@ def bearing_figure(b: dict, out_path: str | Path,
                 va="center", color="0.4")
     ax.set(xlabel="time (s)", ylabel="bearing from array axis (°)",
            ylim=(-5, 185), yticks=(0, 45, 90, 135, 180),
-           title=(title or "") + " — bearing track (front–back ambiguous; "
-           "sides of the axis fold together)")
+           title=(f"{title}: " if title else "") + "bearing track (front–back "
+           "ambiguous; sides of the axis fold together)")
     fig.colorbar(sc, ax=ax, pad=0.06, label="confidence (GCC prominence)")
     ax.grid(alpha=0.2, lw=0.5)
     fig.tight_layout()
@@ -391,8 +391,8 @@ def coherence_figure(c: dict, out_path: str | Path,
                    label=f"{i}–{j} ({100 * c['d_m'][p]:.0f} cm)")
         ax[0].plot(c["f"], c["msc_diffuse"][p], color=col, lw=0.8, ls="--")
     ax[0].set(xlabel="frequency (Hz)", ylabel="MSC", ylim=(0, 1.02),
-              title=(title or "") + " — coherence vs the diffuse-field "
-              "curve (dashed) per spacing")
+              title=(f"{title}: " if title else "") + "coherence vs the "
+              "diffuse-field curve (dashed) per spacing")
     ax[0].legend(frameon=False, fontsize=7, ncol=2, title="pair")
     ax[0].grid(alpha=0.2, lw=0.5)
     ax[1].plot(c["win_t"], c["gamma_array"], ".-", ms=4, lw=1.0,
@@ -566,7 +566,7 @@ def triangulate_figure(tri: dict, plan, out_path: str | Path,
                        label="ambiguous (mirror fits equally)")
             ax.legend(frameon=False, fontsize=8, loc="upper right")
     ax.set(xlabel="x (m)", ylabel="y (m)",
-           title=(title or "") + " — triangulated positions "
+           title=(f"{title}: " if title else "") + "triangulated positions "
            "(arrows = array axes)")
     ax.set_aspect("equal")
     ax.grid(alpha=0.25, lw=0.5)

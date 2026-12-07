@@ -142,7 +142,7 @@ def run_session(sess, out_dir, max_events=150) -> dict:
         for b in np.flatnonzero(np.diff(lab[order]) != 0):
             ax.axvline(b + 0.5, color="w", lw=0.8)
         ax.set(yscale="log", xlabel="event (grouped by class)",
-               ylabel="Hz", title=f"{sess.name} — event rise-spectrum "
+               ylabel="Hz", title=f"{sess.name}: event rise-spectrum "
                f"fingerprints, {len(classes)} classes")
         fig.colorbar(pc, ax=ax, pad=0.01, label="rise (dB)")
         fig.tight_layout()

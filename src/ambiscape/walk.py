@@ -215,28 +215,48 @@ def _route_profile(F: dict, r: dict, out_path: Path) -> None:
     t0 = t[0]
     fig, axes = plt.subplots(4, 1, figsize=(12, 8), sharex=True,
                              gridspec_kw={"height_ratios": [2, 1, 1, 1]})
-    if "logspec" in F:
-        sp = 10 * np.log10(np.asarray(F["logspec"], float) + 1e-12).T
-        axes[0].imshow(sp, aspect="auto", origin="lower", cmap="Blues",
-                       extent=(0, t[-1] - t0, 0, sp.shape[0]))
-    axes[0].set_ylabel("log-f bin")
+    if "logspec" in F and "freqs" in F:
+        from .features import band_psd
+        _fc, psd = band_psd(F)
+        # Bands too narrow to hold an FFT bin carry no measurement. Each
+        # measured band is drawn from the top of the last measured band
+        # below it, so the empty ones merge upwards instead of showing as
+        # white stripes.
+        logf = np.asarray(F["logf"], float)
+        keep = np.isfinite(psd).all(0)
+        top = logf[1:][keep]
+        edges = np.r_[logf[:-1][keep][0], top]
+        sp = 10 * np.log10(psd[:, keep] + 1e-20).T
+        t_edges = np.linspace(0.0, t[-1] - t0 + 1.0, sp.shape[1] + 1)
+        mesh = axes[0].pcolormesh(t_edges, edges, sp, cmap="Blues",
+                                  shading="flat", rasterized=True)
+        axes[0].set_yscale("log")
+        axes[0].set_ylim(edges[0], edges[-1])
+        ticks = [v for v in (50, 100, 200, 500, 1000, 2000, 5000, 10000,
+                             20000) if edges[0] <= v <= edges[-1]]
+        axes[0].set_yticks(ticks, [f"{v:g}" for v in ticks])
+        axes[0].minorticks_off()
+        # an inset colourbar keeps the four panels the same width
+        cax = axes[0].inset_axes([1.01, 0.0, 0.012, 1.0])
+        fig.colorbar(mesh, cax=cax, label="PSD (dBFS/Hz)")
+    axes[0].set_ylabel("frequency (Hz)")
     tf = np.asarray(F["t_fast"], float) - t0
     axes[1].plot(tf, F["fast_db"], lw=0.4, color="#3567b0")
-    axes[1].set_ylabel("dBFS")
+    axes[1].set_ylabel("fast level (dBFS)")
     tr = r["cadence"]
     good = tr["salience"] > 3.0
     axes[2].plot(tr["t"][good] - t0, tr["cadence_hz"][good] * 60, ".",
                  ms=3, color="#3567b0")
-    axes[2].set_ylabel("steps/min")
+    axes[2].set_ylabel("cadence (steps/min)")
     axes[2].set_ylim(40, 200)
     axes[3].plot(t - t0, F["diffuse"], lw=0.6, color="#2e7d32")
-    axes[3].set_ylabel("ψ")
+    axes[3].set_ylabel("diffuseness (0 to 1)")
     axes[3].set_ylim(0, 1)
     axes[3].set_xlabel("time (s)")
     for ax in axes:
         for b in r["boundaries"]:
             ax.axvline(b - t0, color="#b0413e", lw=0.8, alpha=0.7)
-    fig.suptitle("route profile — zones from feature novelty")
+    fig.suptitle("route profile: zones from feature novelty")
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)

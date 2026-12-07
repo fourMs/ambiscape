@@ -13,7 +13,7 @@ run; no audio is reopened.
   onto common clock-aligned rows;
 - ``timeline_figure`` --- LAeq rows on a shared hour-of-day axis, detected
   states shaded;
-- ``ltas_by_state`` / ``ltas_figure`` --- median band spectra split by each
+- ``ltas_by_state`` / ``ltas_figure`` --- median spectral density split by each
   session's detected states, overlaid;
 - ``line_prominence`` --- how strongly a known tonal line (a machine
   fingerprint) stands out of the per-minute minimum spectrum;
@@ -67,7 +67,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .features import load_features
+from .features import band_psd, load_features
 from .longitudinal import parse_date
 
 EPS = 1e-12
@@ -242,13 +242,19 @@ def band_centers(F: dict) -> np.ndarray:
 
 
 def ltas_by_state(sess: dict, min_state_s: float = 0.0) -> dict:
-    """Median band spectra (dB) for the whole session and each state."""
-    ls = sess["F"]["logspec"]
-    out = {"all": 10 * np.log10(np.median(ls, 0) + EPS)}
+    """Median power spectral density per band (dBFS/Hz), for the whole
+    session and for each state.
+
+    The density comes from :func:`ambiscape.features.band_psd`, so a white
+    noise floor is flat and a band without an FFT bin is NaN.
+    """
+    _fc, ls = band_psd(sess["F"])
+    floor = 1e-20          # far below a 16-bit floor of about -140 dBFS/Hz
+    out = {"all": 10 * np.log10(np.median(ls, 0) + floor)}
     for name in (sess["states"] or {}):
         m = state_mask(sess, name, min_state_s)
         if m is not None and m.any():
-            out[name] = 10 * np.log10(np.median(ls[m], 0) + EPS)
+            out[name] = 10 * np.log10(np.median(ls[m], 0) + floor)
     return out
 
 
@@ -256,7 +262,8 @@ def ltas_figure(sessions: list[dict], out_path: str | Path,
                 min_state_s: float = 0.0, fmin: float = 90.0, colors=None):
     """Overlay per-state median spectra of every session on one axis.
 
-    Sessions keep their colour; the whole-session curve is drawn only when a
+    The level is power spectral density in dBFS/Hz (see
+    :func:`ltas_by_state`). Sessions keep their colour; the whole-session curve is drawn only when a
     session has no states, and states are distinguished by line style.
     """
     import matplotlib
@@ -267,8 +274,8 @@ def ltas_figure(sessions: list[dict], out_path: str | Path,
     fig, ax = plt.subplots(figsize=(9, 5.5))
     for i, s in enumerate(sessions):
         fc = band_centers(s["F"])
-        sel = fc >= fmin
         curves = ltas_by_state(s, min_state_s)
+        sel = (fc >= fmin) & np.isfinite(curves["all"])
         names = [n for n in curves if n != "all"] or ["all"]
         for j, name in enumerate(names):
             label = s["name"] if name == "all" else f"{s['name']}: {name}"
@@ -277,7 +284,7 @@ def ltas_figure(sessions: list[dict], out_path: str | Path,
     ax.set_xscale("log")
     ax.set_xlim(fmin, fc[-1])
     ax.set_xlabel("Frequency (Hz)")
-    ax.set_ylabel("Median band level (dBFS)")
+    ax.set_ylabel("Median power spectral density (dBFS/Hz)")
     ax.grid(alpha=0.25, lw=0.5, which="both")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
@@ -678,19 +685,27 @@ def xnode_figure(names: list, H: np.ndarray, loudest: list,
     # they are silently clipped rather than shrunk
     longest = max((len(str((labels or {}).get(n, n))) for n in names),
                   default=6)
+    # The caption is wrapped to the figure width, and the bottom margin
+    # grows with its line count so it sits below the hour labels.
+    import textwrap
+    caption = textwrap.fill(
+        f"NOT which room is loudest: nodes are uncalibrated, so this "
+        f"ranks each node's level above its own noise floor, which "
+        f"favours the deepest-floored node. Marked only where the "
+        f"inter-node margin exceeds "
+        f"{margin_db:g} dB (normalised levels) and the level clears "
+        f"the node's floor_suspect-adjusted noise floor by "
+        f"{floor_clear_db:g} dB; blank = near-tie or near-floor. "
+        f"Grey = no data. {awarded} of {nbin} bins awarded.",
+        width=int(fig.get_figwidth() * 16))   # 7 pt: about 16 per inch
+    n_lines = caption.count("\n") + 1
+    height = fig.get_figheight()
     fig.subplots_adjust(left=min(0.06 + 0.008 * longest, 0.22),
-                        right=0.93, top=0.93, bottom=0.16)
-    fig.text(0.5, 0.02,
-             f"NOT which room is loudest: nodes are uncalibrated, so this "
-             f"ranks each node's level above its own noise floor, which "
-             f"favours the deepest-floored node. Marked only where the "
-             f"inter-node margin exceeds "
-             f"{margin_db:g} dB (normalized levels) and the level clears "
-             f"the node's floor_suspect-adjusted noise floor by "
-             f"{floor_clear_db:g} dB; blank = near-tie or near-floor. "
-             f"Grey = no data. {awarded} of {nbin} bins awarded.",
-             ha="center", fontsize=7, color="0.35")
-    fig.savefig(out_path)
+                        right=0.93, top=0.93,
+                        bottom=(0.62 + 0.13 * n_lines) / height)
+    fig.text(0.5, 0.06 / height, caption, ha="center", va="bottom",
+             fontsize=7, color="0.35")
+    fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return Path(out_path)
 

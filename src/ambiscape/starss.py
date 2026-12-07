@@ -368,7 +368,7 @@ def run_validation(folder: str | Path, ann_dir: str | Path,
                                                      default=float))
     o = doc["overall"]
     _figure(doc, out / "doavalidate.png",
-            f"{folder.name} — energy DOA vs STARSS labels: "
+            f"{folder.name}: energy DOA vs STARSS labels, "
             f"n={o['n_frames']} single-source frames, "
             f"median |err| {o['median_abs_deg']}°")
     return slim

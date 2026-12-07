@@ -185,7 +185,7 @@ def render(env, env_fs, t, amps, beat_s, stats, out_path, title="",
                   alpha=0.6)
     ax[0, 0].axhline(1000 * beat_s, color="0.4", lw=0.8)
     ax[0, 0].set(ylabel="beat interval (ms)",
-                 title=f"{title} — beat {beat_s:.3f} s "
+                 title=f"{title}: beat {beat_s:.3f} s "
                        f"({3600 / beat_s:.0f} beats/h), "
                        f"jitter {stats.get('fast_sd_ms', float('nan'))} ms")
     if clock is not None:

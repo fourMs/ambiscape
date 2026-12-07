@@ -16,11 +16,12 @@ ambiscape walk WALK/ --gps track.gpx        # + distance, speed, route map
 ```
 
 Outputs land in `WALK/analysis/`: `walk.md` (the zone table), 
-`walk_zones.tsv` (one row per zone), `route_profile.png` (spectrogram,
-level, cadence and diffuseness strips with zone boundaries), and, with a
+`walk_zones.tsv` (one row per zone), `route_profile.png` (spectrogram as
+power spectral density on a frequency axis in hertz, level, cadence and
+diffuseness strips with zone boundaries), and, with a
 track, `route_map.png` (the route coloured by zone).
 
-![Route profile of a five-minute synthetic walk past a road, through a park and into a courtyard: spectrogram, level, step cadence and diffuseness (ψ), with the two detected zone boundaries as vertical lines (documentation demo data).](../img/route_profile.png)
+![Route profile of a five-minute synthetic walk past a road, through a park and into a courtyard: spectrogram, level, step cadence and diffuseness, with the two detected zone boundaries as vertical lines (documentation demo data).](../img/route_profile.png)
 
 ## What it computes
 

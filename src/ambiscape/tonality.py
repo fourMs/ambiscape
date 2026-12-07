@@ -361,7 +361,7 @@ def run_session(sess, out_dir) -> dict:
                    [tr["f_median_hz"]] * 2, lw=max(0.8, tr["prominence_db"] / 6),
                    color="#2a78d6", alpha=0.7, solid_capstyle="butt")
     ax[0].set(yscale="log", xlabel="minute of session", ylabel="Hz",
-              title=f"{sess.name} — tonal tracks (width = prominence)")
+              title=f"{sess.name}: tonal tracks (width = prominence)")
     ax[0].grid(alpha=0.2, which="both")
     ax[1].bar(range(12), pcp, color="#2a78d6")
     ax[1].set_xticks(range(12), NOTE, fontsize=8)

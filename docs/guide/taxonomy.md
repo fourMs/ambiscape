@@ -325,7 +325,7 @@ Which layout applies:
   material drawn as a compact ribbon of coloured class spans along the top (class legend shared
   with the map; `absence` and `other` deliberately muted so that colour means somebody was doing
   something), and each machine keynote bed's label gains its dominant concurrent activities by time
-  share: `"quiet bed, -60 to -54 dBFS, 23 spans — during: absence 71%, sleeping 22%"`.
+  share: `"quiet bed, -60 to -54 dBFS, 23 spans, during: absence 71%, sleeping 22%"`.
 
 In the library this is `schafer_timeline(..., F=..., layout=...)`, where `F` is the features dict
 from `features.load_features`; `render` loads the session's cached features itself when the

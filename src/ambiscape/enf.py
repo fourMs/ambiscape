@@ -17,7 +17,9 @@ of the recorder clock.
   session, one or more harmonics, all scaled to the fundamental;
 - ``enf_summary`` — mean/SD/max deviation, coverage, and cross-harmonic
   agreement — the latter is the authenticity check (independent acoustic
-  lines reporting the same electrical frequency).
+  lines reporting the same electrical frequency);
+- ``trace_figure`` — the trace as a figure, or none when fewer than two
+  windows detect the hum.
 
 Needs raw audio (one streaming pass over the W channel); the cached
 per-minute spectra are far too coarse (5.9 Hz bins) for millihertz work.
@@ -172,6 +174,45 @@ def enf_summary(track: dict, nominal: float = 50.0,
             out["harmonic_agreement_mhz"] = round(float(np.median(d) * 1000),
                                                   2)
     return out
+
+
+def trace_figure(track: dict, summary: dict, out_path, nominal: float = 50.0,
+                 title: str = "", min_rise_db: float = 6.0,
+                 min_points: int = 2):
+    """Draw the ENF trace, or nothing when there is too little of it.
+
+    Plots the fundamental-scaled frequency of the lowest tracked harmonic
+    in every window where it rises ``min_rise_db`` above the floor. A
+    trace needs ``min_points`` such windows; with fewer, a single point
+    on an axis scaled around it reads as a measured flat line, so no file
+    is written and the function returns None. The frequency axis shows
+    hertz as written, without an offset.
+    """
+    from pathlib import Path
+    if not len(track["t"]):
+        return None
+    k0 = sorted(track["f"])[0]
+    good = track["rise"][k0] >= min_rise_db
+    if int(good.sum()) < min_points:
+        return None
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    th = (track["t"] - track["t"][0]) / 3600
+    fig, ax = plt.subplots(figsize=(11, 3.6), dpi=130)
+    ax.axhline(nominal, color="0.7", lw=0.8, ls="--")
+    ax.plot(th[good], track["f"][k0][good], ".-", ms=4, lw=0.8,
+            color="#2a78d6")
+    ax.ticklabel_format(axis="y", useOffset=False, style="plain")
+    head = f"{title}: ENF trace" if title else "ENF trace"
+    ax.set(xlabel="time (h)", ylabel=f"mains frequency (Hz, ÷{k0})",
+           title=f"{head} (mean {summary.get('mean_hz')} Hz, "
+                 f"coverage {summary.get('coverage')})")
+    ax.grid(alpha=0.25, lw=0.5)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return Path(out_path)
 
 
 # --- Supply pickup: is the hum in the air or in the cable? -------------------

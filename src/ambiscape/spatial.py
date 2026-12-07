@@ -316,7 +316,7 @@ def run_session(sess, out_dir) -> dict:
     ax[0].set_yticks(range(len(OCT_CENTERS)),
                      [str(int(c)) for c in OCT_CENTERS], fontsize=7)
     ax[0].set(ylabel="octave (Hz)",
-              title=f"{sess.name} — directness per octave (1=plane wave, "
+              title=f"{sess.name}: directness per octave (1=plane wave, "
                     "0=diffuse)")
     ax[1].plot(ts, Rs, color="#2a78d6", lw=1.2)
     for e in pb:

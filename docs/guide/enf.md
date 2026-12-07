@@ -14,7 +14,10 @@ ambiscape enf SESSION/ --nominal 50      # 60 in the Americas
 
 `--step` and `--win` set the seconds between windows (default 300) and
 the window length (default 60). The command writes `enf.json` and
-`enf.png` into `analysis/`.
+`enf.png` into `analysis/`. A trace needs at least two windows in which the
+hum is detected; with fewer, as in a session shorter than two steps, the
+command says so and draws no figure. Rerun with a shorter `--step` to
+trace a short session.
 
 The cached per-minute spectra are far too coarse for this (5.9 Hz bins), so
 `ambiscape.enf` makes its own pass over the raw W channel.

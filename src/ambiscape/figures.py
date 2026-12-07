@@ -129,7 +129,7 @@ def overview(F, out_path, title="", clock=None):
         axes[1][0].set_ylabel("frequency (Hz)")
         axes[2][0].set_ylabel("azimuth (°)\nanglegram")
         axes[3][0].set_ylabel("diffuseness ψ")
-        fig.suptitle(f"{title} — level (blue), running background (yellow), "
+        fig.suptitle(f"{title}: level (blue), running background (yellow), "
                      f"L10/L50/L90 (grey); {n_events_total} events",
                      x=0.01, ha="left", fontsize=10, color=INK)
         fig.tight_layout(rect=(0, 0, 1, 0.985))
@@ -140,13 +140,18 @@ def overview(F, out_path, title="", clock=None):
 def ltas_percentiles(F, out_path, title=""):
     """10/50/90th percentile long-term spectra (background vs foreground).
 
+    The level is power spectral density in dBFS/Hz, from
+    :func:`ambiscape.features.band_psd`, so a white noise floor is flat.
+
     Persistent DIN 45681-style prominent tones (ventilation hums, appliance
     whines) are marked with their frequency and decibel prominence ΔL.
     """
+    from .features import band_psd
     with plt.rc_context(RC):
-        nonempty = F["logspec"].sum(0) > 0
-        S = db(F["logspec"][:, nonempty])
-        fc = np.sqrt(F["logf"][:-1] * F["logf"][1:])[nonempty]
+        fc, psd = band_psd(F)
+        measured = np.isfinite(psd).all(0)       # bands holding an FFT bin
+        S = db(psd[:, measured], eps=1e-20)
+        fc = fc[measured]
         fig, ax = plt.subplots(figsize=(8, 4), dpi=130)
         p10, p50, p90 = (np.percentile(S, q, axis=0) for q in (10, 50, 90))
         ax.fill_between(fc, p10, p90, color=BLUE, alpha=0.18, lw=0)
@@ -170,8 +175,8 @@ def ltas_percentiles(F, out_path, title=""):
                     fontsize=8, xytext=(0, -12), textcoords="offset points")
         ax.set_xscale("log")
         ax.set_xlabel("frequency (Hz)")
-        ax.set_ylabel("PSD (dB)")
-        ax.set_title(f"{title} — percentile LTAS", loc="left", fontsize=10)
+        ax.set_ylabel("power spectral density (dBFS/Hz)")
+        ax.set_title(f"{title}: percentile LTAS", loc="left", fontsize=10)
         fig.tight_layout()
         fig.savefig(out_path, bbox_inches="tight")
         plt.close(fig)
@@ -197,7 +202,7 @@ def directogram(F, out_path, title=""):
         ax.set_thetagrids([0, 90, 180, 270],
                           ["front", "left", "rear", "right"], fontsize=8.5)
         ax.set_rticks([])
-        ax.set_title(f"{title} — directogram", fontsize=10, pad=14)
+        ax.set_title(f"{title}: directogram", fontsize=10, pad=14)
         ax.legend(loc="lower left", bbox_to_anchor=(-0.1, -0.12),
                   frameon=False, fontsize=8)
         fig.tight_layout()

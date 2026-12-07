@@ -331,7 +331,7 @@ def run_session(sess, out_dir, t0=0.0, dur=None, fmin=110.0, n_octaves=5,
                        ha="center", fontsize=7, rotation=90, color="#8a3d10")
     ax[0].set(xlim=(fcq[0], fcq[-1]), ylim=(0, 1.12),
               ylabel="bell-template salience (norm.)",
-              title=f"{sess.name} — carillon bell inventory: "
+              title=f"{sess.name}: carillon bell inventory, "
                     f"{len(bells)} bells detected"
                     + (f", {doc['range']['low']}–{doc['range']['high']}"
                        if bells else ""))
@@ -342,7 +342,7 @@ def run_session(sess, out_dir, t0=0.0, dur=None, fmin=110.0, n_octaves=5,
     ax[1].bar(range(12), chroma, color="#2a78d6")
     ax[1].set_xticks(range(12)); ax[1].set_xticklabels(NOTE, fontsize=8)
     ax[1].set(ylabel="pitch-class\nenergy",
-              title=f"pitch-class profile — centre on "
+              title=f"pitch-class profile: centre on "
                     f"{', '.join(doc['top_pitch_classes'])}")
     fig.tight_layout()
     fig.savefig(out_dir / "carillon.png")

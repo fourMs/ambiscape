@@ -31,7 +31,7 @@ acoustic descriptors. When the session already has an acoustic summary,
 the returned doc also carries a short perception-vs-measurement table
 (LAeq vs pleasantness, events/min vs eventfulness).
 
-The usual honesty note applies (see the acoustics guide): this supports
+The usual honesty note applies (see the calibration and ISO guide): this supports
 12913-2 *data handling and reporting*, it does not make a survey
 protocol-conformant by itself.
 """
@@ -313,7 +313,7 @@ def render(doc: dict, out_path: str | Path, title: str = "") -> Path:
         ax.spines[["left", "bottom"]].set_visible(False)
         ax.set_xlabel("pleasantness")
         ax.set_ylabel("eventfulness")
-        ax.set_title(f"{title} — ISO 12913-3 circumplex "
+        ax.set_title(f"{title}: ISO 12913-3 circumplex "
                      f"({doc['scale']}, {doc['quadrant']})",
                      loc="left", fontsize=10)
         ax.legend(loc="lower left", frameon=False, fontsize=8)

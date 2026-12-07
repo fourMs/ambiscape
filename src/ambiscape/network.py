@@ -409,7 +409,7 @@ def network_figure(names: list[str], res: dict, out_path: str | Path,
     axd.set_ylim(-0.05, 1.05)
     axd.grid(alpha=0.25, lw=0.5)
     axd.legend(frameon=False, fontsize=8, loc="upper right")
-    fig.suptitle("Acoustic network — node size = strength, edge width = "
+    fig.suptitle("Acoustic network: node size = strength, edge width = "
                  "coupling, arrows lead → lag", fontsize=11)
     fig.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close(fig)

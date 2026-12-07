@@ -12,11 +12,14 @@ summaries, a three-zone soundwalk, a compressed day of room frames and a
 clip in the STARSS format, each seeded and described where it is made.
 
 Usage:  python docs/generate_figures.py
-Deps:   ambiscape[music]  (librosa) for the music/carillon figures;
-        Pillow for the room frames and for scaling wide figures down.
+Deps:   ambiscape[music]  (librosa) for the carillon figure; musiscape for
+        the music figure, which is skipped with a note when musiscape is
+        not installed, keeping the committed image; Pillow for the room
+        frames and for scaling wide figures down.
 """
 from __future__ import annotations
 
+import importlib.util
 import shutil
 import struct
 import subprocess
@@ -398,7 +401,8 @@ def synth_starss(root, seed=10, fs=24000, dur=60.0):
 # --------------------------------------------------------------- driving
 def run(*args, cwd=None):
     print("  $ ambiscape", *args)
-    r = subprocess.run(["ambiscape", *args], cwd=cwd,
+    # the interpreter running this script, so its environment is the one used
+    r = subprocess.run([sys.executable, "-m", "ambiscape", *args], cwd=cwd,
                        capture_output=True, text=True)
     if r.returncode != 0:
         print("    ! failed:", (r.stderr or r.stdout).strip().splitlines()[-1:])
@@ -528,8 +532,16 @@ def main():
     print("synthesised", sess)
 
     run("analyze", str(sess))
-    for cmd in ("spatial", "modspec", "tonality", "timbre",
-                "music", "carillon"):
+    cmds = ["spatial", "modspec", "tonality", "timbre", "music", "carillon"]
+    skipped = set()
+    # `ambiscape music` is a bridge to musiscape, an optional sibling that
+    # ambiscape's own environment does not install
+    if importlib.util.find_spec("musiscape") is None:
+        cmds.remove("music")
+        skipped.add("music.png")
+        print("  skipping music.png: `ambiscape music` needs musiscape, "
+              "which is not installed here; the committed image is kept")
+    for cmd in cmds:
         run(cmd, str(sess))
 
     import json
@@ -612,6 +624,8 @@ def main():
 
     got, missing = [], []
     for src_name, dst_name in COLLECT.items():
+        if src_name in skipped:
+            continue
         if src_name in produced:
             shutil.copy(produced[src_name], IMG / dst_name)
             fit_width(IMG / dst_name)

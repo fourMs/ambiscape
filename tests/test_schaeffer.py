@@ -187,7 +187,7 @@ def test_activity_suffix_time_shares():
     acts = [{"class": "absence", "start": 0, "stop": 710},
             {"class": "sleeping", "start": 710, "stop": 1000}]
     assert activity_suffix([(0.0, 1000.0)], acts) == \
-        " — during: absence 71%, sleeping 29%"
+        ", during: absence 71%, sleeping 29%"
     assert activity_suffix([(0.0, 1000.0)], []) == ""     # nothing concurrent
 
 
@@ -283,13 +283,13 @@ def test_lane_label_duration_and_level_stats():
     lab = _lane_label("cooking",
                       [{"class": "cooking", "start": 1800.0, "stop": 3000.0}],
                       F)
-    assert lab == "cooking — 20 min, median −30 dBFS"   # typographic minus
+    assert lab == "cooking: 20 min, median −30 dBFS"   # typographic minus
     long = _lane_label("absence", [{"class": "absence", "start": 3600.0,
                                     "stop": 3600.0 + 2.1 * 3600}], F)
-    assert long == "absence — 2.1 h, median −60 dBFS"
+    assert long == "absence: 2.1 h, median −60 dBFS"
     # without a feature cache the level stat is omitted, never invented
     assert _lane_label("cooking", [{"class": "cooking", "start": 0,
-                                    "stop": 600}]) == "cooking — 10 min"
+                                    "stop": 600}]) == "cooking: 10 min"
 
 
 def test_span_level_colouring():

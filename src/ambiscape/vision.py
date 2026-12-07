@@ -243,7 +243,7 @@ def render(result: dict, out_path, title: str = ""):
         ax[2].plot([a for a, _ in mt], [b for _, b in mt], color="tab:red")
     ax[2].set_ylabel("motion")
     ax[2].set_xlabel("time (s)")
-    fig.suptitle(f"visual features — {title}")
+    fig.suptitle(f"{title}: visual features" if title else "visual features")
     fig.tight_layout()
     fig.savefig(out_path, dpi=110)
     plt.close(fig)

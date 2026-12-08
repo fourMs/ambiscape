@@ -152,9 +152,11 @@ is still an impulse. The attack is measured above the quietest point before
 the peak, so a noisy floor a few decibels down does not read as a slow attack.
 
 Measured against three listeners' consensus on 334 clips of everyday sound
-actions (8 December 2026), `clip_facture` agrees on 164, where typing each
-whole clip as one object agreed on 85; chance is about a third. Agreement is
-higher where all three listeners agree than where two do. The type is a
+actions (8 December 2026), `clip_facture` agrees on 164, and `object_facture`
+on each whole clip on 163; with the earlier duration rule and an attack
+measured from zero, whole clips agreed on 85. Chance is about a third. Most of
+the gain is the hold-time rule and the floor-relative attack; what
+`clip_facture` adds is the evidence, the units and the interval between them. The type is a
 proposal to confirm by listening, and the two coordinates are often more
 useful than the label: the continuum between impulsive and sustained, and
 repetition as a separate dimension.

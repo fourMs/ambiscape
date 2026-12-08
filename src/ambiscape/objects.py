@@ -27,6 +27,11 @@ on Schaeffer's two axes from its own signature in the cached features:
   / sustained (unlimited), from the object's own amplitude envelope, via
   :func:`object_facture`.
 
+A recording of one deliberate action (a clip) is typed with
+:func:`clip_facture`, which first splits the clip into units on its own quiet
+floor and types the units, since a clip holds silence, a decay tail and often
+several repetitions of the action.
+
 Both rules are written out in the two functions' docstrings and their
 thresholds are module constants, so any proposal can be traced to the number
 that produced it. They remain machine-drafted proposals: no public domestic
@@ -58,7 +63,8 @@ SPREAD_OCT_NOISE = 1.2     # octaves of energy spread that read as broadband
 
 # --- facture rule (temporal axis) -----------------------------------------
 SUSTAIN_MAX_S = 5.0     # sustainment past this outlasts the attention horizon
-IMPULSE_MAX_S = 1.0     # an impulse is over almost as soon as it starts
+HOLD_DB = 10.0          # "held" means within this many dB of the peak
+IMPULSE_HOLD_S = 0.2    # an impulse is over almost as soon as it starts
 ATTACK_MAX_S = 0.08     # ... and gets there in one step
 ITER_MIN_S = 0.4        # shorter than this, periodicity cannot be measured
 ITER_LO_HZ, ITER_HI_HZ = 3.0, 20.0   # iteration rate band (grain, rattle, roll)
@@ -180,36 +186,51 @@ def object_facture(env: np.ndarray, dt: float, dur: float) -> tuple:
 
     ``env`` is the object's own amplitude envelope (linear, one value every
     ``dt`` seconds; the 20 ms broadband envelope of the feature cache when it
-    is available) and ``dur`` the object's duration in seconds. Two things are
-    read off it: the **attack time**, the conventional 10-to-90 per cent rise
-    of the envelope towards its peak, and the **iteration strength**, the
-    normalised envelope autocorrelation at its best repetition lag between
-    ``ITER_LO_HZ`` and ``ITER_HI_HZ`` (see :func:`_iteration_strength`).
+    is available) and ``dur`` the object's duration in seconds. Three things
+    are read off it: the **attack time**, the conventional 10-to-90 per cent
+    rise of the envelope towards its peak, above the quietest point before the
+    peak; the **hold time**, how long the
+    envelope stays within ``HOLD_DB`` (10 dB) of its peak; and the
+    **iteration strength**, the normalised envelope autocorrelation at its
+    best repetition lag between ``ITER_LO_HZ`` and ``ITER_HI_HZ`` (see
+    :func:`_iteration_strength`).
+
+    Sustainment is judged by the hold time, not by the duration, because a
+    strike in a reverberant room or on a resonant object decays for seconds
+    after its energy has arrived; the tail lengthens the object without
+    sustaining it, and listeners still hear an impulse.
 
     The rules, applied in order:
 
-    1. duration >= 5 s — the sustainment outlasts what attention holds whole;
+    1. hold time >= 5 s — the sustainment outlasts what attention holds whole;
        the object has no audible end within its own present. This is
        Schaeffer's excentric case: **sustained (unlimited)**;
     2. iteration strength >= 0.35 over at least 0.4 s — energy is maintained by
        repetition, not continuously: **iteration**;
-    3. attack <= 0.08 s and duration <= 1 s — all the energy arrives at once
-       and nothing maintains it: **impulse**;
+    3. attack <= 0.08 s and hold time <= 0.2 s — all the energy arrives at
+       once and nothing maintains it, however long it then decays:
+       **impulse**;
     4. otherwise — energy held continuously between a beginning and an end:
        **sustained (delimited)**.
 
     Returns ``(facture, evidence)``.
     """
     x = np.asarray(env, np.float64)
-    ev = {"attack_s": None, "iter_strength": 0.0, "iter_rate_hz": None,
-          "dur_s": round(float(dur), 2)}
-    if dur >= SUSTAIN_MAX_S:
+    ev = {"attack_s": None, "hold_s": None, "iter_strength": 0.0,
+          "iter_rate_hz": None, "dur_s": round(float(dur), 2)}
+    hold = _hold_s(x, dt)
+    ev["hold_s"] = None if hold is None else round(hold, 3)
+    if hold is not None and hold >= SUSTAIN_MAX_S:
         return "unlimited", ev
     if len(x):
+        # the rise is measured above the quietest point before the peak, so
+        # a noisy floor a few dB down does not read as a slow attack
+        pk = int(np.argmax(x))
+        base = float(x[:pk + 1].min())
         top = float(x.max())
-        hi = np.flatnonzero(x >= 0.9 * top)
-        end = int(hi[0]) if len(hi) else int(np.argmax(x))
-        below = np.flatnonzero(x[:end + 1] <= 0.1 * top)
+        hi = np.flatnonzero(x >= base + 0.9 * (top - base))
+        end = int(hi[0]) if len(hi) else pk
+        below = np.flatnonzero(x[:end + 1] <= base + 0.1 * (top - base))
         start = int(below[-1]) if len(below) else 0
         ev["attack_s"] = round((end - start) * dt, 3)
     strength, rate = _iteration_strength(x, dt)
@@ -218,9 +239,117 @@ def object_facture(env: np.ndarray, dt: float, dur: float) -> tuple:
     if dur >= ITER_MIN_S and strength >= ITER_ACF:
         return "iteration", ev
     if ev["attack_s"] is not None and ev["attack_s"] <= ATTACK_MAX_S \
-            and dur <= IMPULSE_MAX_S:
+            and hold is not None and hold <= IMPULSE_HOLD_S:
         return "impulse", ev
     return "sustained", ev
+
+
+def _hold_s(env: np.ndarray, dt: float, hold_db: float = HOLD_DB):
+    """Seconds the amplitude envelope spends within ``hold_db`` of its peak."""
+    x = np.asarray(env, np.float64)
+    x = x[np.isfinite(x)]
+    if not len(x) or float(x.max()) <= 0:
+        return None
+    lim = float(x.max()) * 10 ** (-hold_db / 20)
+    return float(np.sum(x >= lim) * dt)
+
+
+# --- clips: one deliberate action per recording ---------------------------
+CLIP_THRESH_DB = 12.0   # a unit rises this far over the clip's own quiet floor
+CLIP_FLOOR_PCT = 10.0   # the floor: this percentile of the clip's level
+CLIP_GAP_S = 0.1        # shorter gaps than this do not split a unit
+CLIP_PREROLL_S = 0.1    # attack measured from the quiet before each unit
+CLIP_ITER_UNITS = 5     # a series of at least this many units ...
+CLIP_ITER_IOI_S = 1.0   # ... no further apart than this, is an iteration
+
+
+def clip_units(env: np.ndarray, dt: float, thresh_db: float = CLIP_THRESH_DB,
+               gap_s: float = CLIP_GAP_S,
+               floor_pct: float = CLIP_FLOOR_PCT) -> list:
+    """Split a clip into units: stretches that rise over its own quiet floor.
+
+    ``env`` is the clip's amplitude envelope, one value every ``dt`` seconds.
+    The floor is the ``floor_pct`` percentile of its level, so the threshold
+    follows the recording rather than an absolute level, and no running
+    background is needed (a clip is too short for one). Stretches above
+    ``floor + thresh_db`` closer than ``gap_s`` are joined. Returns a list of
+    ``(i0, i1)`` index pairs, inclusive; an empty list when nothing rises
+    over the floor.
+    """
+    x = np.asarray(env, np.float64)
+    if len(x) < 3 or float(np.max(x)) <= 0:
+        return []
+    db = 20 * np.log10(np.maximum(x, EPS))
+    on = np.flatnonzero(db > np.percentile(db, floor_pct) + thresh_db)
+    if not len(on):
+        return []
+    gap = max(1, int(round(gap_s / dt)))
+    units, s, p = [], int(on[0]), int(on[0])
+    for i in on[1:]:
+        if i - p > gap:
+            units.append((s, p))
+            s = int(i)
+        p = int(i)
+    units.append((s, p))
+    return units
+
+
+def clip_facture(env: np.ndarray, dt: float,
+                 thresh_db: float = CLIP_THRESH_DB, gap_s: float = CLIP_GAP_S,
+                 iter_units: int = CLIP_ITER_UNITS,
+                 iter_ioi_s: float = CLIP_ITER_IOI_S) -> tuple:
+    """Schaeffer facture of a clip holding one deliberate action, with evidence.
+
+    A clip is not one sound object: it holds quiet before and after, the
+    decay of each strike, and often the action done several times. Typing the
+    whole envelope as one object therefore calls almost every clip sustained.
+    Instead the clip is split into units (:func:`clip_units`) and two things
+    are read:
+
+    1. **repetition between units** --- at least ``iter_units`` units with a
+       median onset interval of at most ``iter_ioi_s`` form a series, and the
+       clip is an **iteration**: the units come fast enough to be one object
+       made of repetitions;
+    2. otherwise each unit is typed by :func:`object_facture` and the clip
+       takes the commonest unit type (ties go to the type with the longer
+       total duration; an unlimited unit counts as sustained).
+
+    The evidence carries the two coordinates the type is drawn from, so
+    clips can be compared without the label: ``hold_s``, the median unit
+    hold time (the impulsive-to-sustained continuum), and ``n_units`` with
+    ``ioi_s``, the median onset interval (repetition). Returns
+    ``(facture, evidence)``; the facture is ``None`` when nothing rises over
+    the floor.
+    """
+    x = np.asarray(env, np.float64)
+    units = clip_units(x, dt, thresh_db=thresh_db, gap_s=gap_s)
+    ev = {"n_units": len(units), "ioi_s": None, "hold_s": None,
+          "unit_factures": {}}
+    if not units:
+        return None, ev
+    pre = int(round(CLIP_PREROLL_S / dt))
+    counts: dict[str, int] = {}
+    durs: dict[str, float] = {}
+    holds = []
+    for i0, i1 in units:
+        seg = x[max(0, i0 - pre):i1 + 1]
+        d = (i1 - i0 + 1) * dt
+        f, fev = object_facture(seg, dt, d)
+        f = "sustained" if f == "unlimited" else f
+        counts[f] = counts.get(f, 0) + 1
+        durs[f] = durs.get(f, 0.0) + d
+        if fev.get("hold_s") is not None:
+            holds.append(fev["hold_s"])
+    ev["unit_factures"] = counts
+    ev["hold_s"] = round(float(np.median(holds)), 3) if holds else None
+    if len(units) > 1:
+        ev["ioi_s"] = round(float(np.median(np.diff([u[0] for u in units])))
+                            * dt, 3)
+    if len(units) >= iter_units and ev["ioi_s"] is not None \
+            and ev["ioi_s"] <= iter_ioi_s:
+        return "iteration", ev
+    return max(counts, key=lambda k: (counts[k], durs[k])), ev
+
 
 
 def object_profile(env: np.ndarray, dt: float, dur: float | None = None,
@@ -512,14 +641,19 @@ def profile_clips(folder, verbose: bool = False) -> list[dict]:
     from :func:`object_profile` and the spectral set from
     :func:`object_spectrum`.
 
-    Taking the clip whole is the assumption to be aware of. It is right for a
-    corpus of single actions, each recorded deliberately, and wrong for a clip
-    that happens to contain three events; for those, run
-    :func:`extract_objects` over a session instead and let the detector find
-    the boundaries.
+    The envelope and spectral sets take the clip whole, which is the
+    assumption to be aware of: right for a corpus of single actions, each
+    recorded deliberately, and wrong for a clip that happens to contain three
+    unrelated events; for those, run :func:`extract_objects` over a session
+    instead and let the detector find the boundaries.
+
+    Each clip is also typed by :func:`clip_facture`, which splits it into
+    units first: ``facture``, ``n_units``, ``unit_hold_s`` (the median unit
+    hold time, the impulsive-to-sustained continuum) and ``unit_ioi_s`` (the
+    median onset interval between units, the repetition).
 
     Returns one dict per clip, in sorted filename order, each carrying
-    ``clip`` and the two descriptor sets. ``n_frames`` will be small --- the
+    ``clip`` and the descriptor sets. ``n_frames`` will be small --- the
     cached log spectrogram has one row per second, so a six-second clip gives
     six --- and the spectral fields should be read as indicative below about
     five.
@@ -536,10 +670,14 @@ def profile_clips(folder, verbose: bool = False) -> list[dict]:
                 print(f"  {tk.path.name}: unreadable ({e})")
             continue
         env = np.sqrt(np.asarray(F["env_hi"], float))
+        dt = float(F["hi_dt"])
         row = {"clip": tk.path.name}
-        row.update(object_profile(env, float(F["hi_dt"]),
+        row.update(object_profile(env, dt,
                                   logspec=F.get("logspec"),
                                   logf=F.get("logf")))
+        fac, ev = clip_facture(env, dt)
+        row.update({"facture": fac, "n_units": ev["n_units"],
+                    "unit_hold_s": ev["hold_s"], "unit_ioi_s": ev["ioi_s"]})
         out.append(row)
         if verbose:
             print(f"  {tk.path.name}: {row.get('duration_s')} s")

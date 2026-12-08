@@ -17,6 +17,10 @@ been carrying feature work throughout a pre-1.0 life.
 ## [Unreleased]
 
 ### Added
+- `objects.clip_facture` and `objects.clip_units`: Schaeffer facture of a clip of one action, from its units rather than the whole envelope, with the unit hold time and onset interval as evidence; `ambiscape objects` writes `facture`, `n_units`, `unit_hold_s` and `unit_ioi_s` per clip (2026-12-08).
+
+### Changed
+- `objects.object_facture` judges sustainment by hold time (within 10 dB of the peak), not duration: a strike with a long decay is an impulse, and the excentric case needs five seconds held. The attack is measured above the quietest point before the peak. Session objects with long tails therefore move from sustained to impulse; `IMPULSE_MAX_S` is replaced by `IMPULSE_HOLD_S` and `HOLD_DB` (2026-12-08).
 - Figures on the guide pages for cross-session comparison, longitudinal analysis, soundwalks, visual features, STARSS validation and prominent tones, and on the quickstart, all drawn by `docs/generate_figures.py` from seeded synthetic data; the ENF figure is redrawn from an hour of synthetic hum on a wandering grid, so it shows a trace instead of one point (2026-12-06).
 - Tested on Python 3.13 and 3.14 as well as 3.10 and 3.12; the suite passes on 3.14 (2026-12-06).
 - `analysis.decay_from_releases`, `analysis.release_candidates` and `ambiscape releases`: reverberation per octave band from the releases of sustained notes, the ISO 3382 interrupted-source method with a wind player or singer as the source. Bands are filtered in reversed time, the chain's own decay is measured and decays shorter than twice it are refused, the fit skips a taper before the stop, and every refused release is counted by reason. On a synthetic note train in a room of known T60 the median comes within 15 % in every octave band from 125 Hz to 8 kHz; a dry, legato, short-gap or noisy signal returns nothing (2026-12-05).

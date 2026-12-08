@@ -569,3 +569,54 @@ def test_tag_budget_is_a_parameter(tmp_path):
     if ev:
         n_expected += len(ev[0]["_hints"])
     assert len(calls) == n_expected
+
+
+def test_reverberant_strike_is_an_impulse():
+    """A strike that decays for two seconds is still an impulse: sustainment
+    is judged by how long the energy is held near its peak, not by how long
+    the tail lasts."""
+    from ambiscape.objects import object_facture
+    dt = 0.02
+    t = np.arange(0, 2.0, dt)
+    strike = np.concatenate([np.full(5, 1e-3), np.exp(-t * 12)])
+    fac, ev = object_facture(strike, dt, len(strike) * dt)
+    assert fac == "impulse"
+    assert ev["hold_s"] <= 0.2 and ev["dur_s"] > 1.0
+
+
+def test_attack_measured_above_a_noisy_floor():
+    """A floor only 12 dB below the peak does not lengthen the attack."""
+    from ambiscape.objects import object_facture
+    dt = 0.02
+    floor = np.full(10, 0.25)                  # 12 dB below a peak of 1
+    strike = np.concatenate([floor, [1.0], 0.25 + 0.75 * np.exp(-np.arange(10) / 1.5)])
+    fac, ev = object_facture(strike, dt, 0.5)
+    assert ev["attack_s"] <= 0.04
+    assert fac == "impulse"
+
+
+def _clip(units, gap_s, dt=0.02, kind="strike"):
+    t = np.arange(0, 0.3, dt)
+    unit = np.exp(-t * 25) if kind == "strike" else np.ones(int(1.0 / dt))
+    quiet = np.full(int(gap_s / dt), 1e-3)
+    parts = [np.full(25, 1e-3)]
+    for _ in range(units):
+        parts += [np.full(5, 1e-3), unit, quiet]
+    return np.concatenate(parts)
+
+
+def test_clip_facture_types_units_not_the_whole_clip():
+    from ambiscape.objects import clip_facture, clip_units
+    dt = 0.02
+    # two strikes a second apart in a six-second clip: impulsive, not unlimited
+    fac, ev = clip_facture(_clip(2, 1.0), dt)
+    assert fac == "impulse" and ev["n_units"] == 2
+    # eight strikes at about 3 Hz: a series, so iterative
+    fac, ev = clip_facture(_clip(8, 0.1), dt)
+    assert fac == "iteration" and ev["ioi_s"] <= 1.0
+    # one held tone: sustained, with a long hold
+    fac, ev = clip_facture(_clip(1, 0.5, kind="held"), dt)
+    assert fac == "sustained" and ev["hold_s"] >= 0.5
+    # nothing over the floor: no type, and no units
+    fac, ev = clip_facture(np.full(200, 1e-3), dt)
+    assert fac is None and ev["n_units"] == 0 and clip_units(np.full(200, 1e-3), dt) == []

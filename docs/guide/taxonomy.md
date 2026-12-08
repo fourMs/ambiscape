@@ -114,6 +114,51 @@ assumption is right for a corpus of single deliberate actions and wrong for a
 clip holding three events. For those, run `extract_objects` over a session and
 let the detector find the boundaries.
 
+### Typing a clip (`objects.clip_facture`)
+
+A clip of one action is not one sound object. It holds quiet before and
+after, the decay of each strike, and often the action done several times, so
+typing the whole envelope with `object_facture` calls almost every clip
+sustained. `clip_facture` splits the clip into units first, on the clip's own
+quiet floor, and then reads two things:
+
+```python
+from ambiscape.objects import clip_facture
+facture, ev = clip_facture(env, dt)   # env: the clip's amplitude envelope
+```
+
+1. Repetition between units. At least five units with a median onset
+   interval of at most one second form a series, and the clip is an
+   iteration.
+2. Otherwise each unit is typed with `object_facture`, and the clip takes the
+   commonest unit type.
+
+The evidence carries the coordinates behind the type, so clips compare without
+the label:
+
+| field | what it says |
+|---|---|
+| `n_units` | units rising at least 12 dB over the clip's floor, gaps under 0.1 s joined |
+| `hold_s` | median unit hold time: how long the energy stays within 10 dB of its peak; the impulsive-to-sustained continuum |
+| `ioi_s` | median onset interval between units: the repetition |
+| `unit_factures` | the type of each unit, counted |
+
+`ambiscape objects <folder>` writes `facture`, `n_units`, `unit_hold_s` and
+`unit_ioi_s` beside the profile.
+
+Two rules in `object_facture` matter here. Sustainment is judged by the hold
+time, not by the duration, so a strike that rings or reverberates for seconds
+is still an impulse. The attack is measured above the quietest point before
+the peak, so a noisy floor a few decibels down does not read as a slow attack.
+
+Measured against three listeners' consensus on 334 clips of everyday sound
+actions (8 December 2026), `clip_facture` agrees on 164, where typing each
+whole clip as one object agreed on 85; chance is about a third. Agreement is
+higher where all three listeners agree than where two do. The type is a
+proposal to confirm by listening, and the two coordinates are often more
+useful than the label: the continuum between impulsive and sustained, and
+repetition as a separate dimension.
+
 The cached log spectrogram has one row per second, so a six-second clip gives
 six and the command says how many clips fell under five rows. `open_clips`
 skips and names a file it cannot read instead of failing the batch.

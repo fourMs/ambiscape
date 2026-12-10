@@ -16,6 +16,8 @@ been carrying feature work throughout a pre-1.0 life.
 
 ## [Unreleased]
 
+## [0.50.0] — 2026-12-10
+
 ### Added
 - `objects.clip_facture` and `objects.clip_units`: Schaeffer facture of a clip of one action, from its units rather than the whole envelope, with the unit hold time and onset interval as evidence; `ambiscape objects` writes `facture`, `n_units`, `unit_hold_s` and `unit_ioi_s` per clip (2026-12-08).
 
@@ -55,8 +57,6 @@ been carrying feature work throughout a pre-1.0 life.
 - `render.characteristic_excerpt` (`ambiscape background --excerpt`) in sessions of several takes: the excerpt is named after the take it is cut from, `t0_in_take_s` is measured from that take, a new `take` key names the file, and windows that straddle a take boundary are no longer scored. The exported audio was already correct; the filename and offset pointed at the first take (2026-10-03).
 
 - Documentation: README gains "What you can reuse" and "What it does not do", naming Kinetics Toolkit, PyEyesWeb and librosa as the tools for what this package leaves out (2026-09-18).
-
-## [0.50.0] — 2026-09-12
 
 ### Added
 - `ml.tag_frames(x, fs, win_s, hop_s, wanted, device, batch)`: frame-wise AudioSet posteriors for a

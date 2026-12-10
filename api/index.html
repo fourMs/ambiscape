@@ -5571,6 +5571,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ambiscape.objects.clip_units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clip_units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.objects.clip_facture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clip_facture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ambiscape.objects.object_profile" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9967,6 +9989,28 @@
     <span class="md-ellipsis">
       
         object_facture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.objects.clip_units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clip_units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiscape.objects.clip_facture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clip_facture
       
     </span>
   </a>
@@ -37813,6 +37857,10 @@ on Schaeffer's two axes from its own signature in the cached features:</p>
   / sustained (unlimited), from the object's own amplitude envelope, via
   :func:<code>object_facture</code>.</li>
 </ul>
+<p>A recording of one deliberate action (a clip) is typed with
+:func:<code>clip_facture</code>, which first splits the clip into units on its own quiet
+floor and types the units, since a clip holds silence, a decay tail and often
+several repetitions of the action.</p>
 <p>Both rules are written out in the two functions' docstrings and their
 thresholds are module constants, so any proposal can be traced to the number
 that produced it. They remain machine-drafted proposals: no public domestic
@@ -37893,13 +37941,7 @@ the background, in which case there is no object spectrum to type.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 87</span>
 <span class="normal"> 88</span>
 <span class="normal"> 89</span>
 <span class="normal"> 90</span>
@@ -37960,7 +38002,13 @@ the background, in which case there is no object spectrum to type.</p>
 <span class="normal">145</span>
 <span class="normal">146</span>
 <span class="normal">147</span>
-<span class="normal">148</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_mass</span><span class="p">(</span><span class="n">excess</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">bands_per_octave</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_mass</span><span class="p">(</span><span class="n">excess</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">bands_per_octave</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Schaeffer mass from an object's excess spectrum, with its evidence.</span>
 
 <span class="sd">    ``excess`` is linear power per log-frequency band, background already</span>
@@ -38048,20 +38096,28 @@ the background, in which case there is no object spectrum to type.</p>
         <p>Schaeffer facture from an object's amplitude envelope, with evidence.</p>
 <p><code>env</code> is the object's own amplitude envelope (linear, one value every
 <code>dt</code> seconds; the 20 ms broadband envelope of the feature cache when it
-is available) and <code>dur</code> the object's duration in seconds. Two things are
-read off it: the <strong>attack time</strong>, the conventional 10-to-90 per cent rise
-of the envelope towards its peak, and the <strong>iteration strength</strong>, the
-normalised envelope autocorrelation at its best repetition lag between
-<code>ITER_LO_HZ</code> and <code>ITER_HI_HZ</code> (see :func:<code>_iteration_strength</code>).</p>
+is available) and <code>dur</code> the object's duration in seconds. Three things
+are read off it: the <strong>attack time</strong>, the conventional 10-to-90 per cent
+rise of the envelope towards its peak, above the quietest point before the
+peak; the <strong>hold time</strong>, how long the
+envelope stays within <code>HOLD_DB</code> (10 dB) of its peak; and the
+<strong>iteration strength</strong>, the normalised envelope autocorrelation at its
+best repetition lag between <code>ITER_LO_HZ</code> and <code>ITER_HI_HZ</code> (see
+:func:<code>_iteration_strength</code>).</p>
+<p>Sustainment is judged by the hold time, not by the duration, because a
+strike in a reverberant room or on a resonant object decays for seconds
+after its energy has arrived; the tail lengthens the object without
+sustaining it, and listeners still hear an impulse.</p>
 <p>The rules, applied in order:</p>
 <ol>
-<li>duration &gt;= 5 s — the sustainment outlasts what attention holds whole;
+<li>hold time &gt;= 5 s — the sustainment outlasts what attention holds whole;
    the object has no audible end within its own present. This is
    Schaeffer's excentric case: <strong>sustained (unlimited)</strong>;</li>
 <li>iteration strength &gt;= 0.35 over at least 0.4 s — energy is maintained by
    repetition, not continuously: <strong>iteration</strong>;</li>
-<li>attack &lt;= 0.08 s and duration &lt;= 1 s — all the energy arrives at once
-   and nothing maintains it: <strong>impulse</strong>;</li>
+<li>attack &lt;= 0.08 s and hold time &lt;= 0.2 s — all the energy arrives at
+   once and nothing maintains it, however long it then decays:
+   <strong>impulse</strong>;</li>
 <li>otherwise — energy held continuously between a beginning and an end:
    <strong>sustained (delimited)</strong>.</li>
 </ol>
@@ -38070,13 +38126,7 @@ normalised envelope autocorrelation at its best repetition lag between
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">184</span>
 <span class="normal">185</span>
 <span class="normal">186</span>
 <span class="normal">187</span>
@@ -38115,41 +38165,77 @@ normalised envelope autocorrelation at its best repetition lag between
 <span class="normal">220</span>
 <span class="normal">221</span>
 <span class="normal">222</span>
-<span class="normal">223</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_facture</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dur</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_facture</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dur</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Schaeffer facture from an object's amplitude envelope, with evidence.</span>
 
 <span class="sd">    ``env`` is the object's own amplitude envelope (linear, one value every</span>
 <span class="sd">    ``dt`` seconds; the 20 ms broadband envelope of the feature cache when it</span>
-<span class="sd">    is available) and ``dur`` the object's duration in seconds. Two things are</span>
-<span class="sd">    read off it: the **attack time**, the conventional 10-to-90 per cent rise</span>
-<span class="sd">    of the envelope towards its peak, and the **iteration strength**, the</span>
-<span class="sd">    normalised envelope autocorrelation at its best repetition lag between</span>
-<span class="sd">    ``ITER_LO_HZ`` and ``ITER_HI_HZ`` (see :func:`_iteration_strength`).</span>
+<span class="sd">    is available) and ``dur`` the object's duration in seconds. Three things</span>
+<span class="sd">    are read off it: the **attack time**, the conventional 10-to-90 per cent</span>
+<span class="sd">    rise of the envelope towards its peak, above the quietest point before the</span>
+<span class="sd">    peak; the **hold time**, how long the</span>
+<span class="sd">    envelope stays within ``HOLD_DB`` (10 dB) of its peak; and the</span>
+<span class="sd">    **iteration strength**, the normalised envelope autocorrelation at its</span>
+<span class="sd">    best repetition lag between ``ITER_LO_HZ`` and ``ITER_HI_HZ`` (see</span>
+<span class="sd">    :func:`_iteration_strength`).</span>
+
+<span class="sd">    Sustainment is judged by the hold time, not by the duration, because a</span>
+<span class="sd">    strike in a reverberant room or on a resonant object decays for seconds</span>
+<span class="sd">    after its energy has arrived; the tail lengthens the object without</span>
+<span class="sd">    sustaining it, and listeners still hear an impulse.</span>
 
 <span class="sd">    The rules, applied in order:</span>
 
-<span class="sd">    1. duration &gt;= 5 s — the sustainment outlasts what attention holds whole;</span>
+<span class="sd">    1. hold time &gt;= 5 s — the sustainment outlasts what attention holds whole;</span>
 <span class="sd">       the object has no audible end within its own present. This is</span>
 <span class="sd">       Schaeffer's excentric case: **sustained (unlimited)**;</span>
 <span class="sd">    2. iteration strength &gt;= 0.35 over at least 0.4 s — energy is maintained by</span>
 <span class="sd">       repetition, not continuously: **iteration**;</span>
-<span class="sd">    3. attack &lt;= 0.08 s and duration &lt;= 1 s — all the energy arrives at once</span>
-<span class="sd">       and nothing maintains it: **impulse**;</span>
+<span class="sd">    3. attack &lt;= 0.08 s and hold time &lt;= 0.2 s — all the energy arrives at</span>
+<span class="sd">       once and nothing maintains it, however long it then decays:</span>
+<span class="sd">       **impulse**;</span>
 <span class="sd">    4. otherwise — energy held continuously between a beginning and an end:</span>
 <span class="sd">       **sustained (delimited)**.</span>
 
 <span class="sd">    Returns ``(facture, evidence)``.</span>
 <span class="sd">    """</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="n">ev</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"attack_s"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"iter_strength"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"iter_rate_hz"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-          <span class="s2">"dur_s"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dur</span><span class="p">),</span> <span class="mi">2</span><span class="p">)}</span>
-    <span class="k">if</span> <span class="n">dur</span> <span class="o">&gt;=</span> <span class="n">SUSTAIN_MAX_S</span><span class="p">:</span>
+    <span class="n">ev</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"attack_s"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"hold_s"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"iter_strength"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+          <span class="s2">"iter_rate_hz"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"dur_s"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dur</span><span class="p">),</span> <span class="mi">2</span><span class="p">)}</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="n">_hold_s</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">ev</span><span class="p">[</span><span class="s2">"hold_s"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">hold</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">round</span><span class="p">(</span><span class="n">hold</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">hold</span> <span class="o">&gt;=</span> <span class="n">SUSTAIN_MAX_S</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"unlimited"</span><span class="p">,</span> <span class="n">ev</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="c1"># the rise is measured above the quietest point before the peak, so</span>
+        <span class="c1"># a noisy floor a few dB down does not read as a slow attack</span>
+        <span class="n">pk</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="n">pk</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
         <span class="n">top</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">top</span><span class="p">)</span>
-        <span class="n">end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">hi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">hi</span><span class="p">)</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
-        <span class="n">below</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="n">end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">top</span><span class="p">)</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="n">base</span> <span class="o">+</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="p">(</span><span class="n">top</span> <span class="o">-</span> <span class="n">base</span><span class="p">))</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">hi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">hi</span><span class="p">)</span> <span class="k">else</span> <span class="n">pk</span>
+        <span class="n">below</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="n">end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">base</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="p">(</span><span class="n">top</span> <span class="o">-</span> <span class="n">base</span><span class="p">))</span>
         <span class="n">start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">below</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">below</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
         <span class="n">ev</span><span class="p">[</span><span class="s2">"attack_s"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">round</span><span class="p">((</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
     <span class="n">strength</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="n">_iteration_strength</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
@@ -38158,9 +38244,246 @@ normalised envelope autocorrelation at its best repetition lag between
     <span class="k">if</span> <span class="n">dur</span> <span class="o">&gt;=</span> <span class="n">ITER_MIN_S</span> <span class="ow">and</span> <span class="n">strength</span> <span class="o">&gt;=</span> <span class="n">ITER_ACF</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"iteration"</span><span class="p">,</span> <span class="n">ev</span>
     <span class="k">if</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"attack_s"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"attack_s"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">ATTACK_MAX_S</span> \
-            <span class="ow">and</span> <span class="n">dur</span> <span class="o">&lt;=</span> <span class="n">IMPULSE_MAX_S</span><span class="p">:</span>
+            <span class="ow">and</span> <span class="n">hold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">hold</span> <span class="o">&lt;=</span> <span class="n">IMPULSE_HOLD_S</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"impulse"</span><span class="p">,</span> <span class="n">ev</span>
     <span class="k">return</span> <span class="s2">"sustained"</span><span class="p">,</span> <span class="n">ev</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="ambiscape.objects.clip_units" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">clip_units</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">thresh_db</span><span class="o">=</span><span class="n">CLIP_THRESH_DB</span><span class="p">,</span> <span class="n">gap_s</span><span class="o">=</span><span class="n">CLIP_GAP_S</span><span class="p">,</span> <span class="n">floor_pct</span><span class="o">=</span><span class="n">CLIP_FLOOR_PCT</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Split a clip into units: stretches that rise over its own quiet floor.</p>
+<p><code>env</code> is the clip's amplitude envelope, one value every <code>dt</code> seconds.
+The floor is the <code>floor_pct</code> percentile of its level, so the threshold
+follows the recording rather than an absolute level, and no running
+background is needed (a clip is too short for one). Stretches above
+<code>floor + thresh_db</code> closer than <code>gap_s</code> are joined. Returns a list of
+<code>(i0, i1)</code> index pairs, inclusive; an empty list when nothing rises
+over the floor.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clip_units</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">thresh_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_THRESH_DB</span><span class="p">,</span>
+               <span class="n">gap_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_GAP_S</span><span class="p">,</span>
+               <span class="n">floor_pct</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_FLOOR_PCT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Split a clip into units: stretches that rise over its own quiet floor.</span>
+
+<span class="sd">    ``env`` is the clip's amplitude envelope, one value every ``dt`` seconds.</span>
+<span class="sd">    The floor is the ``floor_pct`` percentile of its level, so the threshold</span>
+<span class="sd">    follows the recording rather than an absolute level, and no running</span>
+<span class="sd">    background is needed (a clip is too short for one). Stretches above</span>
+<span class="sd">    ``floor + thresh_db`` closer than ``gap_s`` are joined. Returns a list of</span>
+<span class="sd">    ``(i0, i1)`` index pairs, inclusive; an empty list when nothing rises</span>
+<span class="sd">    over the floor.</span>
+<span class="sd">    """</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="ow">or</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">x</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">EPS</span><span class="p">))</span>
+    <span class="n">on</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">db</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">floor_pct</span><span class="p">)</span> <span class="o">+</span> <span class="n">thresh_db</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">on</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">gap_s</span> <span class="o">/</span> <span class="n">dt</span><span class="p">)))</span>
+    <span class="n">units</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">int</span><span class="p">(</span><span class="n">on</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">on</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">on</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">-</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="n">gap</span><span class="p">:</span>
+            <span class="n">units</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">p</span><span class="p">))</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">units</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">p</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">units</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="ambiscape.objects.clip_facture" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">clip_facture</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">thresh_db</span><span class="o">=</span><span class="n">CLIP_THRESH_DB</span><span class="p">,</span> <span class="n">gap_s</span><span class="o">=</span><span class="n">CLIP_GAP_S</span><span class="p">,</span> <span class="n">iter_units</span><span class="o">=</span><span class="n">CLIP_ITER_UNITS</span><span class="p">,</span> <span class="n">iter_ioi_s</span><span class="o">=</span><span class="n">CLIP_ITER_IOI_S</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Schaeffer facture of a clip holding one deliberate action, with evidence.</p>
+<p>A clip is not one sound object: it holds quiet before and after, the
+decay of each strike, and often the action done several times. Typing the
+whole envelope as one object therefore calls almost every clip sustained.
+Instead the clip is split into units (:func:<code>clip_units</code>) and two things
+are read:</p>
+<ol>
+<li><strong>repetition between units</strong> --- at least <code>iter_units</code> units with a
+   median onset interval of at most <code>iter_ioi_s</code> form a series, and the
+   clip is an <strong>iteration</strong>: the units come fast enough to be one object
+   made of repetitions;</li>
+<li>otherwise each unit is typed by :func:<code>object_facture</code> and the clip
+   takes the commonest unit type (ties go to the type with the longer
+   total duration; an unlimited unit counts as sustained).</li>
+</ol>
+<p>The evidence carries the two coordinates the type is drawn from, so
+clips can be compared without the label: <code>hold_s</code>, the median unit
+hold time (the impulsive-to-sustained continuum), and <code>n_units</code> with
+<code>ioi_s</code>, the median onset interval (repetition). Returns
+<code>(facture, evidence)</code>; the facture is <code>None</code> when nothing rises over
+the floor.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clip_facture</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                 <span class="n">thresh_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_THRESH_DB</span><span class="p">,</span> <span class="n">gap_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_GAP_S</span><span class="p">,</span>
+                 <span class="n">iter_units</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">CLIP_ITER_UNITS</span><span class="p">,</span>
+                 <span class="n">iter_ioi_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">CLIP_ITER_IOI_S</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Schaeffer facture of a clip holding one deliberate action, with evidence.</span>
+
+<span class="sd">    A clip is not one sound object: it holds quiet before and after, the</span>
+<span class="sd">    decay of each strike, and often the action done several times. Typing the</span>
+<span class="sd">    whole envelope as one object therefore calls almost every clip sustained.</span>
+<span class="sd">    Instead the clip is split into units (:func:`clip_units`) and two things</span>
+<span class="sd">    are read:</span>
+
+<span class="sd">    1. **repetition between units** --- at least ``iter_units`` units with a</span>
+<span class="sd">       median onset interval of at most ``iter_ioi_s`` form a series, and the</span>
+<span class="sd">       clip is an **iteration**: the units come fast enough to be one object</span>
+<span class="sd">       made of repetitions;</span>
+<span class="sd">    2. otherwise each unit is typed by :func:`object_facture` and the clip</span>
+<span class="sd">       takes the commonest unit type (ties go to the type with the longer</span>
+<span class="sd">       total duration; an unlimited unit counts as sustained).</span>
+
+<span class="sd">    The evidence carries the two coordinates the type is drawn from, so</span>
+<span class="sd">    clips can be compared without the label: ``hold_s``, the median unit</span>
+<span class="sd">    hold time (the impulsive-to-sustained continuum), and ``n_units`` with</span>
+<span class="sd">    ``ioi_s``, the median onset interval (repetition). Returns</span>
+<span class="sd">    ``(facture, evidence)``; the facture is ``None`` when nothing rises over</span>
+<span class="sd">    the floor.</span>
+<span class="sd">    """</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="n">clip_units</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">thresh_db</span><span class="o">=</span><span class="n">thresh_db</span><span class="p">,</span> <span class="n">gap_s</span><span class="o">=</span><span class="n">gap_s</span><span class="p">)</span>
+    <span class="n">ev</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"n_units"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">units</span><span class="p">),</span> <span class="s2">"ioi_s"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"hold_s"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+          <span class="s2">"unit_factures"</span><span class="p">:</span> <span class="p">{}}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">units</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ev</span>
+    <span class="n">pre</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">CLIP_PREROLL_S</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">durs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">holds</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i1</span> <span class="ow">in</span> <span class="n">units</span><span class="p">:</span>
+        <span class="n">seg</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">i0</span> <span class="o">-</span> <span class="n">pre</span><span class="p">):</span><span class="n">i1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">i1</span> <span class="o">-</span> <span class="n">i0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">dt</span>
+        <span class="n">f</span><span class="p">,</span> <span class="n">fev</span> <span class="o">=</span> <span class="n">object_facture</span><span class="p">(</span><span class="n">seg</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="s2">"sustained"</span> <span class="k">if</span> <span class="n">f</span> <span class="o">==</span> <span class="s2">"unlimited"</span> <span class="k">else</span> <span class="n">f</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">f</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">durs</span><span class="p">[</span><span class="n">f</span><span class="p">]</span> <span class="o">=</span> <span class="n">durs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">d</span>
+        <span class="k">if</span> <span class="n">fev</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hold_s"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">holds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fev</span><span class="p">[</span><span class="s2">"hold_s"</span><span class="p">])</span>
+    <span class="n">ev</span><span class="p">[</span><span class="s2">"unit_factures"</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span>
+    <span class="n">ev</span><span class="p">[</span><span class="s2">"hold_s"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">holds</span><span class="p">)),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">holds</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">units</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">ev</span><span class="p">[</span><span class="s2">"ioi_s"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">([</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">units</span><span class="p">])))</span>
+                            <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">units</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">iter_units</span> <span class="ow">and</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"ioi_s"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> \
+            <span class="ow">and</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"ioi_s"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">iter_ioi_s</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"iteration"</span><span class="p">,</span> <span class="n">ev</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">durs</span><span class="p">[</span><span class="n">k</span><span class="p">])),</span> <span class="n">ev</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -38217,89 +38540,89 @@ morphology from :func:<code>object_spectrum</code> in the same dict.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_profile</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dur</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span>
+<span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span>
+<span class="normal">426</span>
+<span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_profile</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dur</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="n">eps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="n">logspec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="n">logf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Morphology of one sound object, as numbers rather than as a type.</span>
@@ -38440,77 +38763,77 @@ should not be used for typing.
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span>
-<span class="normal">314</span>
-<span class="normal">315</span>
-<span class="normal">316</span>
-<span class="normal">317</span>
-<span class="normal">318</span>
-<span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
-<span class="normal">325</span>
-<span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
-<span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
-<span class="normal">370</span>
-<span class="normal">371</span>
-<span class="normal">372</span>
-<span class="normal">373</span>
-<span class="normal">374</span>
-<span class="normal">375</span>
-<span class="normal">376</span>
-<span class="normal">377</span>
-<span class="normal">378</span>
-<span class="normal">379</span>
-<span class="normal">380</span>
-<span class="normal">381</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_spectrum</span><span class="p">(</span><span class="n">logspec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">logf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">object_spectrum</span><span class="p">(</span><span class="n">logspec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">logf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
                     <span class="n">eps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Spectral morphology of one object: where it sits, where it goes.</span>
 
@@ -38615,83 +38938,83 @@ into the taxonomy figures.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">410</span>
-<span class="normal">411</span>
-<span class="normal">412</span>
-<span class="normal">413</span>
-<span class="normal">414</span>
-<span class="normal">415</span>
-<span class="normal">416</span>
-<span class="normal">417</span>
-<span class="normal">418</span>
-<span class="normal">419</span>
-<span class="normal">420</span>
-<span class="normal">421</span>
-<span class="normal">422</span>
-<span class="normal">423</span>
-<span class="normal">424</span>
-<span class="normal">425</span>
-<span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span>
-<span class="normal">476</span>
-<span class="normal">477</span>
-<span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span>
-<span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span>
-<span class="normal">486</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_objects</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">min_dur</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">OBJECT_MIN_S</span><span class="p">,</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span>
+<span class="normal">542</span>
+<span class="normal">543</span>
+<span class="normal">544</span>
+<span class="normal">545</span>
+<span class="normal">546</span>
+<span class="normal">547</span>
+<span class="normal">548</span>
+<span class="normal">549</span>
+<span class="normal">550</span>
+<span class="normal">551</span>
+<span class="normal">552</span>
+<span class="normal">553</span>
+<span class="normal">554</span>
+<span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span>
+<span class="normal">558</span>
+<span class="normal">559</span>
+<span class="normal">560</span>
+<span class="normal">561</span>
+<span class="normal">562</span>
+<span class="normal">563</span>
+<span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_objects</span><span class="p">(</span><span class="n">F</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">min_dur</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">OBJECT_MIN_S</span><span class="p">,</span>
                     <span class="n">max_dur</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">OBJECT_MAX_S</span><span class="p">,</span>
                     <span class="n">thresh_db</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">8.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Sound objects of a session, typed on Schaeffer's two axes.</span>
@@ -38790,15 +39113,15 @@ into the taxonomy figures.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">495</span>
-<span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span>
-<span class="normal">501</span>
-<span class="normal">502</span>
-<span class="normal">503</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cell_counts</span><span class="p">(</span><span class="n">objects</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cell_counts</span><span class="p">(</span><span class="n">objects</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``{(facture, mass): n}`` over typed objects — the map's full census."""</span>
     <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">objects</span><span class="p">:</span>
@@ -38831,13 +39154,17 @@ returns <code>None</code> for a six-second recording. Here each clip is taken wh
 as one object and given the meso-band descriptors --- the envelope set
 from :func:<code>object_profile</code> and the spectral set from
 :func:<code>object_spectrum</code>.</p>
-<p>Taking the clip whole is the assumption to be aware of. It is right for a
-corpus of single actions, each recorded deliberately, and wrong for a clip
-that happens to contain three events; for those, run
-:func:<code>extract_objects</code> over a session instead and let the detector find
-the boundaries.</p>
+<p>The envelope and spectral sets take the clip whole, which is the
+assumption to be aware of: right for a corpus of single actions, each
+recorded deliberately, and wrong for a clip that happens to contain three
+unrelated events; for those, run :func:<code>extract_objects</code> over a session
+instead and let the detector find the boundaries.</p>
+<p>Each clip is also typed by :func:<code>clip_facture</code>, which splits it into
+units first: <code>facture</code>, <code>n_units</code>, <code>unit_hold_s</code> (the median unit
+hold time, the impulsive-to-sustained continuum) and <code>unit_ioi_s</code> (the
+median onset interval between units, the repetition).</p>
 <p>Returns one dict per clip, in sorted filename order, each carrying
-<code>clip</code> and the two descriptor sets. <code>n_frames</code> will be small --- the
+<code>clip</code> and the descriptor sets. <code>n_frames</code> will be small --- the
 cached log spectrogram has one row per second, so a six-second clip gives
 six --- and the spectral fields should be read as indicative below about
 five.</p>
@@ -38845,48 +39172,57 @@ five.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/ambiscape/objects.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">505</span>
-<span class="normal">506</span>
-<span class="normal">507</span>
-<span class="normal">508</span>
-<span class="normal">509</span>
-<span class="normal">510</span>
-<span class="normal">511</span>
-<span class="normal">512</span>
-<span class="normal">513</span>
-<span class="normal">514</span>
-<span class="normal">515</span>
-<span class="normal">516</span>
-<span class="normal">517</span>
-<span class="normal">518</span>
-<span class="normal">519</span>
-<span class="normal">520</span>
-<span class="normal">521</span>
-<span class="normal">522</span>
-<span class="normal">523</span>
-<span class="normal">524</span>
-<span class="normal">525</span>
-<span class="normal">526</span>
-<span class="normal">527</span>
-<span class="normal">528</span>
-<span class="normal">529</span>
-<span class="normal">530</span>
-<span class="normal">531</span>
-<span class="normal">532</span>
-<span class="normal">533</span>
-<span class="normal">534</span>
-<span class="normal">535</span>
-<span class="normal">536</span>
-<span class="normal">537</span>
-<span class="normal">538</span>
-<span class="normal">539</span>
-<span class="normal">540</span>
-<span class="normal">541</span>
-<span class="normal">542</span>
-<span class="normal">543</span>
-<span class="normal">544</span>
-<span class="normal">545</span>
-<span class="normal">546</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">profile_clips</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span>
+<span class="normal">650</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">profile_clips</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Profile every clip in a folder as one sound object each.</span>
 
 <span class="sd">    A corpus of short clips is the case the session-scale descriptors cannot</span>
@@ -38896,14 +39232,19 @@ five.</p>
 <span class="sd">    from :func:`object_profile` and the spectral set from</span>
 <span class="sd">    :func:`object_spectrum`.</span>
 
-<span class="sd">    Taking the clip whole is the assumption to be aware of. It is right for a</span>
-<span class="sd">    corpus of single actions, each recorded deliberately, and wrong for a clip</span>
-<span class="sd">    that happens to contain three events; for those, run</span>
-<span class="sd">    :func:`extract_objects` over a session instead and let the detector find</span>
-<span class="sd">    the boundaries.</span>
+<span class="sd">    The envelope and spectral sets take the clip whole, which is the</span>
+<span class="sd">    assumption to be aware of: right for a corpus of single actions, each</span>
+<span class="sd">    recorded deliberately, and wrong for a clip that happens to contain three</span>
+<span class="sd">    unrelated events; for those, run :func:`extract_objects` over a session</span>
+<span class="sd">    instead and let the detector find the boundaries.</span>
+
+<span class="sd">    Each clip is also typed by :func:`clip_facture`, which splits it into</span>
+<span class="sd">    units first: ``facture``, ``n_units``, ``unit_hold_s`` (the median unit</span>
+<span class="sd">    hold time, the impulsive-to-sustained continuum) and ``unit_ioi_s`` (the</span>
+<span class="sd">    median onset interval between units, the repetition).</span>
 
 <span class="sd">    Returns one dict per clip, in sorted filename order, each carrying</span>
-<span class="sd">    ``clip`` and the two descriptor sets. ``n_frames`` will be small --- the</span>
+<span class="sd">    ``clip`` and the descriptor sets. ``n_frames`` will be small --- the</span>
 <span class="sd">    cached log spectrogram has one row per second, so a six-second clip gives</span>
 <span class="sd">    six --- and the spectral fields should be read as indicative below about</span>
 <span class="sd">    five.</span>
@@ -38920,10 +39261,14 @@ five.</p>
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">tk</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: unreadable (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
             <span class="k">continue</span>
         <span class="n">env</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">F</span><span class="p">[</span><span class="s2">"env_hi"</span><span class="p">],</span> <span class="nb">float</span><span class="p">))</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">[</span><span class="s2">"hi_dt"</span><span class="p">])</span>
         <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"clip"</span><span class="p">:</span> <span class="n">tk</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">}</span>
-        <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">object_profile</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">[</span><span class="s2">"hi_dt"</span><span class="p">]),</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">object_profile</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span>
                                   <span class="n">logspec</span><span class="o">=</span><span class="n">F</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"logspec"</span><span class="p">),</span>
                                   <span class="n">logf</span><span class="o">=</span><span class="n">F</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"logf"</span><span class="p">)))</span>
+        <span class="n">fac</span><span class="p">,</span> <span class="n">ev</span> <span class="o">=</span> <span class="n">clip_facture</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"facture"</span><span class="p">:</span> <span class="n">fac</span><span class="p">,</span> <span class="s2">"n_units"</span><span class="p">:</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"n_units"</span><span class="p">],</span>
+                    <span class="s2">"unit_hold_s"</span><span class="p">:</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"hold_s"</span><span class="p">],</span> <span class="s2">"unit_ioi_s"</span><span class="p">:</span> <span class="n">ev</span><span class="p">[</span><span class="s2">"ioi_s"</span><span class="p">]})</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">tk</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'duration_s'</span><span class="p">)</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>

@@ -1,5 +1,7 @@
 # ambiscape
 
+![Header collage of ambiscape outputs made from synthetic and public example sound: a long-term log-frequency spectrogram (logspec), an anglegram of source azimuth, the level curve with its running background, percentile long-term spectra, a synthetic two-year longitudinal trend, and a modulation spectrum.](img/ambiscape_readme.png)
+
 A holistic toolbox for analysing soundscapes, the sonic ambiences of
 rooms, streets, and landscapes, from any recording: mono, stereo,
 binaural, or first-order ambisonic. It brings level, spectral, spatial,
@@ -79,11 +81,51 @@ two overlap.
 - **This site**: user guide, [command overview](cli.md), and API
   reference, versioned with the code.
 - **[README](https://github.com/fourMs/ambiscape#readme)**: install and
-  a one-page overview.
+  a quickstart.
 - **[Wiki](https://github.com/fourMs/ambiscape/wiki)**: field-recording
   protocol, recipes, worked case studies, design rationale, and research
   context.
 
+
+## Reusable parts
+
+Parts of the toolbox that work on their own:
+
+- the streaming reader, which walks a recording of any length in constant memory and yields frames
+- the level and spectral feature extractors (Leq, LAeq, percentile levels, log and mel spectra) as functions on arrays
+- the ambisonic direction and diffuseness estimators, which take a first-order AmbiX block and return where the energy comes from
+- the session model, a folder of files on one clock with a per-take feature cache, which any batch analysis can adopt
+- the ISO 12913-2 perceptual survey tools and the impulse-response and auralisation functions
+- the FLAC hand-off convention, a leading `YYYYMMDD_HHMMSS` stamp in local time, which the other three toolboxes read
+
+## What it does not do
+
+ambiscape describes places. Per-track music analysis lives in musiscape, and deeper music information retrieval in [librosa](https://librosa.org/) or the MIR Toolbox. It streams long files but is not a real-time engine: the `capture` extra records and does not react. It does not read motion or video, which go to micromotion and musicalgestures.
+
+## The four toolboxes
+
+Four packages from the fourMs lab, each released separately on PyPI. The choice between them
+depends on the data in hand:
+
+| data in hand | package | output |
+|---|---|---|
+| a recording of a place (mono, stereo, binaural or ambisonic) | ambiscape (this one) | the sonic ambience of that place: level, spectrum, space, rhythm, sources |
+| a motion time series from a body (optical markers, an accelerometer, a respiration belt, a force plate) | [micromotion](https://github.com/fourMs/micromotion) | quantity of motion, posture, balance, and the band conventions the others follow |
+| a video file, with or without its sound | [musicalgestures](https://github.com/fourMs/MGT-python) | motiongrams, videograms, motion analysis from ordinary video |
+| a folder of music, or a concert recording | [musiscape](https://github.com/fourMs/musiscape) | many tracks and albums compared at a glance |
+
+Where a measure appears in more than one package it has a single owner and a single
+implementation, so the answer does not depend on which package was called. micromotion owns
+filtering, lag estimation and circular statistics, ambiscape owns the soundscape descriptors,
+and musicalgestures owns everything that starts from pixels. Music analysis belongs to musiscape,
+and a release of either package from before 2026-08-12 may still carry the other's functions.
+
+ambiscape installs and runs without any of the others. It keeps its own copy of six short
+circular-statistics primitives instead of a dependency, a deliberate exception to the
+single-owner rule. `tests/test_circstats_agreement.py` checks them against micromotion's and
+skips when micromotion is not installed. Two published Rayleigh approximations, Zar's series
+expansion and Wilkie's, disagree on about a fifth of random cases, and the test keeps both
+packages on Wilkie's.
 
 ## Citing
 
@@ -92,3 +134,5 @@ Jensenius, A. R., & Guo, J. (2026). *ambiscape: analysis of soundscapes from mon
 
 That is the concept DOI and it always resolves to the newest version. Where the exact behaviour
 matters, add the version that was run. Every release has its own DOI, listed on the Zenodo record.
+
+An older concept DOI, https://doi.org/10.5281/zenodo.21948997, is frozen at 0.42.0. It holds a hand deposit dated 2026-08-15, and every later release is under the DOI above. Zenodo cannot merge two concepts, so both records exist and only one of them advances.
